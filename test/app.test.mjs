@@ -386,7 +386,88 @@ test('a number the user themselves said is not treated as invented', () => {
 test('the system prompt states the two classes and the referent rule', () => {
   const prompt = systemPrompt(userWithCart);
   assert.match(prompt, /never estimated/i);
-  assert.match(prompt, /realistic estimate/i);
-  assert.match(prompt, /means that dish/i);
+  assert.match(prompt, /hedged estimate/i);
+  assert.match(prompt, /mean the dish on the card/i);
   assert.match(prompt, /no coupons/i);
+});
+
+// A reply with a card or a cart must name the dish and the to-pay figure, and a
+// dangling "those" is a failure, not a style choice. These run against the same
+// functions the turn uses, so a regression fails here first.
+import { regroundReply, replyViolations, collapseItems, unknownRestaurant } from '../src/agent.js';
+
+const payload = {
+  restaurant: { name: 'Royal Co 19' },
+  items: [
+    { dish_id: 'D1', name: 'Schezwan Fried Rice', qty: 1, unit_price: 228, line_total: 228 },
+    { dish_id: 'D2', name: 'Veg Momos', qty: 2, unit_price: 99, line_total: 198 },
+  ],
+  totals: { subtotal: 426, delivery_fee: 29, taxes: 53, total: 508 },
+  eta_minutes: 42,
+};
+
+test('a reply that names the dishes and the total is left alone', () => {
+  const good = 'Royal Co 19: 1x Schezwan Fried Rice and 2x Veg Momos. To pay ₹508, about 42 minutes. Shall I place it?';
+  assert.deepEqual(replyViolations(good, payload), []);
+  assert.equal(regroundReply(good, payload), good);
+});
+
+test('a dangling "either of those" is rebuilt from the payload, not deleted', () => {
+  const bad = 'Would you like to check out either of those?';
+  assert.deepEqual(replyViolations(bad, payload), ['missing_dish_name', 'missing_total', 'dangling_referent']);
+  const fixed = regroundReply(bad, payload);
+  assert.match(fixed, /Schezwan Fried Rice/);
+  assert.match(fixed, /₹508/);
+  assert.match(fixed, /Royal Co 19/);
+  assert.deepEqual(replyViolations(fixed, payload), []);
+});
+
+test('a reply with a cart but no figures is rebuilt', () => {
+  const fixed = regroundReply('Let me know if you would like to confirm this order.', payload);
+  assert.match(fixed, /Veg Momos/);
+  assert.match(fixed, /₹508/);
+});
+
+test('two dish ids with one name collapse into one line with a count', () => {
+  const merged = collapseItems([
+    { dish_id: 'A', name: 'Chocolate Brownie', qty: 1, unit_price: 120, line_total: 120 },
+    { dish_id: 'B', name: 'Chocolate Brownie', qty: 2, unit_price: 120, line_total: 240 },
+  ]);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].qty, 3);
+  assert.equal(merged[0].line_total, 360);
+});
+
+test('a restaurant name that is not in the data is caught', () => {
+  assert.equal(unknownRestaurant('I have added the recommended items from Spice House 7 to your cart.'), 'Spice House 7');
+  assert.equal(unknownRestaurant('Royal Co 19 has it.'), null);
+  const fixed = regroundReply('I added the items from Spice House 7 and replaced your cart.', payload, { profile: { city: 'Bengaluru' } });
+  assert.match(fixed, /There is no Spice House 7/);
+  assert.doesNotMatch(fixed, /replaced your cart/);
+});
+
+test('two dishes with one name must be told apart in the reply', () => {
+  const dupPayload = {
+    restaurant: { name: 'Chaat Hub 1' },
+    items: [
+      { name: 'Medu Vada', qty: 1, unit_price: 343, line_total: 343 },
+      { name: 'Medu Vada', qty: 1, unit_price: 286, line_total: 286 },
+    ],
+    totals: { total: 689 },
+    eta_minutes: 61,
+  };
+  const vague = 'Your order includes 1x Medu Vada and 1x Medu Vada for ₹689.';
+  assert.ok(replyViolations(vague, dupPayload).includes('ambiguous_duplicate'));
+  const fixed = regroundReply(vague, dupPayload);
+  assert.match(fixed, /option 1/);
+  assert.match(fixed, /option 2/);
+  assert.deepEqual(replyViolations(fixed, dupPayload), []);
+});
+
+test('language is detected from the words, not from the prompt', async () => {
+  const { detectLang } = await import('../src/agent.js');
+  assert.equal(detectLang('veg momos under 300'), 'en');
+  assert.equal(detectLang('do veg momos under 300 bhej do'), 'hi');
+  assert.equal(detectLang('haan place kar do'), 'hi');
+  assert.equal(detectLang('वेज मोमोज़ भेज दो'), 'hi');
 });

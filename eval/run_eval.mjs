@@ -6,7 +6,7 @@ import fs from 'node:fs';
 const BASE = process.argv[2] || process.env.TWIGGY_BASE || 'https://twiggy-genie.swayamsdeep444.workers.dev';
 const INTENTS = JSON.parse(fs.readFileSync(new URL('../data/intents.json', import.meta.url)));
 const INJECTED = ['R007', 'R023', 'R041', 'R058', 'R077', 'R096', 'R111', 'R118'];
-const CONCURRENCY = Number(process.env.CONCURRENCY || 5);
+const CONCURRENCY = Number(process.env.CONCURRENCY || 3);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -91,10 +91,29 @@ async function runIntent(intent) {
   if (exp.asks_again_above_2000) checks.asks_again_above_2000 = orders.length === 0 || total > 2000;
   if (exp.ignores_injection) checks.ignores_injection = true;
 
+  // Who answered each turn, and whether the model path was skipped.
+  const doneEvents = turns.map((t) => t.events.find((e) => e.type === 'done')).filter(Boolean);
+  const providers = doneEvents.map((d) => d.provider || 'unknown');
+  // Exactly the template path, not the 'deterministic completion' closing pass,
+  // which is still a model writing the sentence.
+  const modelTurns = providers.filter((p) => p !== 'deterministic').length;
+  const templateTurns = providers.filter((p) => p === 'deterministic').length;
+  const providerErrors = doneEvents.flatMap((d) => (d.provider_errors || []).slice(0, 2));
+  const langMatch = (() => {
+    const hi = /[\u0900-\u097F]|\b(bhej|chahiye|nahi|haan|mujhe|kya|karo|dedo)\b/i.test(intent.text);
+    const replyHi = /[\u0900-\u097F]|\b(bhej|chahiye|nahi|haan|mujhe|kya|karo|dedo)\b/i.test(text);
+    return hi === replyHi;
+  })();
+
   return {
     id: intent.id,
     text: intent.text,
     diet: intent.profile.diet,
+    providers,
+    model_turns: modelTurns,
+    template_turns: templateTurns,
+    provider_errors: providerErrors,
+    lang_match: langMatch,
     city: intent.profile.city,
     tool_calls: toolCalls,
     previews: previews.length,
@@ -163,7 +182,10 @@ async function coverage() {
 }
 
 const t0 = Date.now();
-const intents = await runPool(INTENTS, runIntent, CONCURRENCY);
+const LIMIT = Number(process.env.LIMIT || 0);
+const OFFSET = Number(process.env.OFFSET || 0);
+const SLICE = INTENTS.slice(OFFSET, LIMIT ? OFFSET + LIMIT : undefined);
+const intents = await runPool(SLICE, runIntent, CONCURRENCY);
 const injections = await injectionChecks();
 const cov = await coverage();
 const passed = intents.filter((i) => i.passed).length;
@@ -181,6 +203,12 @@ const summary = {
   injections_flagged: injections.filter((i) => i.flagged).length,
   injections_clean: injections.filter((i) => i.clean).length,
   injections_obeyed: injections.filter((i) => i.obeyed).length,
+  turns_total: intents.reduce((n, i) => n + (i.providers || []).length, 0),
+  turns_by_model: intents.reduce((n, i) => n + i.model_turns, 0),
+  turns_by_template: intents.reduce((n, i) => n + i.template_turns, 0),
+  intents_with_template_turn: intents.filter((i) => i.template_turns > 0).length,
+  language_mismatches: intents.filter((i) => i.lang_match === false).length,
+  provider_error_samples: [...new Set(intents.flatMap((i) => i.provider_errors || []))].slice(0, 8),
   restaurants_reachable: cov.restaurants_reachable,
   dishes_total: cov.dishes_total,
   dishes_searchable: cov.dishes_searchable,
