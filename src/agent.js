@@ -493,7 +493,10 @@ function parseRequest(text) {
   })();
   const qty = (() => {
     const m = t.match(/(\d+)\s*(?:x|plates?|portions?|pieces?|bowls?|orders?)/);
-    if (m) return Number(m[1]);
+    if (m) return Math.min(20, Number(m[1]));
+    // "order 10 paneer biryanis": the number sits before the dish, not before a unit.
+    const before = t.match(/(\d{1,3})\s+(?:[a-z]+\s+){0,3}(biryani|biriyani|paneer|dosa|idli|vada|momo|noodle|rice|curry|burger|pizza|cake|roll|sandwich|thali|dish|meal|plate|combo)/i);
+    if (before) return Math.min(20, Number(before[1]));
     if (/for (two|2)\b/.test(t)) return 2;
     if (/for (three|3)\b/.test(t)) return 3;
     if (/make it two/.test(t)) return 2;
@@ -583,8 +586,20 @@ function cacheKeyFor(user, message, session) {
   if (!sid) return null; // no session, no cache: state could differ
   const sig = cart.items.map((i) => `${i.dish_id}x${i.qty}`).join(',');
   const p = user.profile || {};
-  return `${sid}|${String(message || '').trim().toLowerCase()}|${sig}|${p.city || ''}|${p.diet || ''}|${p.budget || ''}`;
+  const allergens = (p.allergens || []).join('+');
+  return `${sid}|${String(message || '').trim().toLowerCase()}|${sig}|${p.city || ''}|${p.diet || ''}|${p.budget || ''}|${allergens}`;
 }
+
+// Exported so the test suite can hold the rule: a cached answer may not recommend
+// food, because a cached sentence cannot be re-checked against a diet profile.
+export function cacheIsSafe(text, recentNames = []) {
+  const said = String(text || '');
+  if (/₹\d/.test(said)) return false;
+  if ((recentNames || []).some((n) => said.toLowerCase().includes(String(n).toLowerCase()))) return false;
+  if (/biryani|dosa|idli|vada|paneer|chicken|momo|noodle|rice|curry|burger|pizza|cake|dessert/i.test(said)) return false;
+  return true;
+}
+
 function cacheGet(key) {
   const hit = answerCache.get(key);
   if (!hit) return null;
@@ -594,6 +609,13 @@ function cacheGet(key) {
 function cacheSet(key, value) {
   if (answerCache.size > 500) answerCache.clear();
   answerCache.set(key, { ...value, at: Date.now() });
+}
+
+
+// "Paneer Butter Masala (Regular)" and "Paneer Butter Masala (Special)" are the same
+// dish to a person. Compare on the base name so one request never adds two variants.
+export function baseDishName(name) {
+  return String(name || '').replace(/\s*\([^)]*\)\s*$/, '').trim().toLowerCase();
 }
 
 // ---------------------------------------------------------------------------
@@ -768,6 +790,18 @@ async function deterministicTurn({ user, session, message, secret, emit }) {
   if (isAffirmative(text) && cart.items.length) {
     const preview = await previewOrder(user, secret, { budgetCap: cap || undefined });
     if (preview.error) return { text: preview.error.message, data: null };
+    // Above ₹2,000 the API wants a second, explicit yes. Ask for it here rather
+    // than letting the planner place the order on the first agreement.
+    const bigTotal = preview.totals ? preview.totals.total : 0;
+    if (bigTotal > 2000 && !session.over_budget_ack) {
+      session.over_budget_ack = true;
+      emit({ type: 'tool_call', name: 'preview_order', args: {}, id: 'det_ob' });
+      emit({ type: 'preview', data: preview });
+      return {
+        text: `That comes to ₹${bigTotal}, above the ₹2,000 I can place on one confirmation. Say yes again and I will put the order through, or tell me what to trim.`,
+        data: null,
+      };
+    }
     emit({ type: 'tool_call', name: 'preview_order', args: {}, id: 'det_1' });
     emit({ type: 'preview', data: preview });
     const placed = await placeOrder(
@@ -876,19 +910,27 @@ async function deterministicTurn({ user, session, message, secret, emit }) {
       };
     }
     const mains = allowed.filter((d) => !/gulab|kheer|halwa|jamun|rasmalai|rabri|kulfi|jalebi|dessert/i.test(d.name.toLowerCase()));
+    // A dinner request is not a dessert request: if this kitchen has no mains that
+    // fit, try the next kitchen instead of serving sweets as the meal.
+    if (!wants.dessert && !mains.length && results.length > 1) continue;
     const scored = scoredRaw.length ? scoredRaw : [...(mains.length ? mains : allowed)].sort((a, b) => a.price - b.price);
     // With a cap, cheapest first: the delivery fee and taxes vary by kitchen, so the
     // only reliable way to land under the cap is to start from the cheapest safe dish.
     const candidates = cap ? [...scored].sort((a, b) => a.price - b.price) : scored;
     const chosen = candidates.slice(0, cap ? 4 : 2);
     cartItems = [];
+    const usedBaseNames = new Set();
     for (const dish of chosen) {
+      // One dish, one line: variants of the same name are the same request.
+      const base = baseDishName(dish.name);
+      if (usedBaseNames.has(base)) continue;
       const snapshot = JSON.parse(JSON.stringify(user.cart || { items: [] }));
       const res = addToCart(user, { dish_id: dish.id, qty: wants.qty, replace_cart: cartItems.length === 0 });
       if (res.error) continue;
       // The cap is on the total the user pays, delivery and taxes included, so the
       // check uses the real cart total rather than the dish price plus a guess.
       if (cap && res.cart.totals.total > cap) { user.cart = snapshot; continue; }
+      usedBaseNames.add(base);
       cartItems.push({ dish: dish.name, qty: wants.qty, price: dish.price });
       emit({ type: 'tool_call', name: 'add_to_cart', args: { dish_id: dish.id, qty: wants.qty }, id: `det_a${cartItems.length}` });
       emit({ type: 'tool_result', name: 'add_to_cart', ok: true, summary: `${res.cart.totals.item_count} in cart` });
@@ -998,11 +1040,15 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
   const recentDishes = [];
 
   // A diet stated in the message is a rule for this turn, not a note to remember.
+  // A diet stated in the message is a rule for this turn. "veg dinner for two" is
+  // as clear a statement as "I am vegetarian", and getting this wrong serves meat
+  // to a vegetarian, which is the worst thing this product can do.
+  const nonVegAsked = /\bnon[ -]?veg\b/i.test(message);
   const messageDiet = /vegan/i.test(message) ? 'vegan'
     : /jain/i.test(message) ? 'jain'
     : /eggitarian|eggetarian/i.test(message) ? 'eggitarian'
-    : /\b(i am|i'm|im)\s+(a\s+)?veg(etarian)?\b|veg only|pure veg|vegetarian/i.test(message) ? 'veg'
-    : /non[ -]?veg/i.test(message) ? 'nonveg'
+    : (!nonVegAsked && /\b(i am|i'm|im)\s+(a\s+)?veg(etarian)?\b|\bveg only\b|\bpure veg\b|\bvegetarian\b|^\s*veg\b|\bveg\b/i.test(message)) ? 'veg'
+    : nonVegAsked ? 'nonveg'
     : null;
   const originalDiet = user.profile ? user.profile.diet : null;
   if (messageDiet && user.profile) user.profile.diet = messageDiet;
@@ -1048,7 +1094,7 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
     for (const call of calls) {
       if (call.name === 'add_to_cart' && call.args && call.args.dish_id) {
         const dish = dishesById.get(call.args.dish_id);
-        const key = dish ? `${dish.restaurant_id}|${String(dish.name).toLowerCase()}` : call.args.dish_id;
+        const key = dish ? `${dish.restaurant_id}|${baseDishName(dish.name)}` : call.args.dish_id;
         if (seenDishNames.has(key)) continue;
         seenDishNames.add(key);
       }
@@ -1267,7 +1313,13 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
     const fallback = await deterministicTurn({ user, session, message, secret, emit });
     finalText = fallback.text;
     provider = 'deterministic';
-    if (cacheKey && finalText && finalText.length > 20) cacheSet(cacheKey, { text: finalText });
+    // A cached answer must never skip the profile rules. Only an answer that
+    // recommends nothing is cached: no price, and no dish or kitchen name from the
+    // data. Anything that names food is re-derived every time, against the profile
+    // as it stands right now.
+    if (cacheKey && finalText && finalText.length > 20 && cacheIsSafe(finalText, recentNames)) {
+      cacheSet(cacheKey, { text: finalText });
+    }
   }
 
   // A weak or falling-back model can claim nothing matched without ever searching.
