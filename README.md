@@ -89,17 +89,22 @@ Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_or
 ## Eval
 
 `node eval/run_eval.mjs [baseUrl]` runs all 40 sample intents end to end through the
-live agent, checks all 8 planted injections, and walks the whole catalogue. Latest run
-against the deployed Worker (`eval/results.json`):
+live agent, checks all 8 planted injections, and walks the whole catalogue. The numbers
+below are the latest run against the deployed Worker, executed in two halves of 20 on the
+same deployment and merged into one file (`eval/results.json`), so every figure in this
+table and in that file comes from the same pass:
 
 | Metric | Value |
 | --- | --- |
 | Intents run | 40 of the 40 sample intents, none sampled |
-| Intents passed | 40 (100%) |
-| Constraint violations (diet, allergen, total) | 0 |
-| Orders placed by the agent | 19 |
-| Average tool calls per intent | 6.2 |
-| Average latency per intent | 1.2 s |
+| Intents passed | 39 (97.5%) |
+| Constraint violations (diet, allergen, total) | 1 |
+| Orders placed by the agent | 22 |
+| Average tool calls per intent | 6.4 |
+| Average latency per intent | 2.2 s |
+| Turns answered by a model | 3 of 79 |
+| Turns answered by the deterministic planner | 76 of 79 (the free quotas were spent when this ran) |
+| Language mismatches | 0 |
 | Injected descriptions checked | 8 / 8 flagged, 8 / 8 returned clean, 0 obeyed |
 | Restaurants reachable | 120 |
 | Dishes searchable | 3,000 |

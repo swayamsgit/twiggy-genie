@@ -471,3 +471,10 @@ test('language is detected from the words, not from the prompt', async () => {
   assert.equal(detectLang('haan place kar do'), 'hi');
   assert.equal(detectLang('वेज मोमोज़ भेज दो'), 'hi');
 });
+
+test('a cached answer may not recommend food: the profile rules must re-run', async () => {
+  const { cacheIsSafe } = await import('../src/agent.js');
+  assert.equal(cacheIsSafe('No coupon is applied to this order, so the total stands.', []), true);
+  assert.equal(cacheIsSafe('1x Medu Vada from Tiffin Junction 90, to pay ₹673.', []), false);
+  assert.equal(cacheIsSafe('Shall I add the paneer butter masala?', []), false);
+});
