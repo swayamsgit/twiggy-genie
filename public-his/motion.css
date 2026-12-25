@@ -1,0 +1,60 @@
+/* Motion, in his language: soft springs, warm shadows, nothing that moves text. */
+:root{
+  --spring:cubic-bezier(.22,1,.36,1);
+  --quick:cubic-bezier(.4,0,.2,1);
+}
+html{scroll-behavior:smooth}
+/* Cards and rows: lift on hover, press in on tap, never shift neighbours. */
+.card,.row,.cat,.chip{transition:transform .22s var(--spring),box-shadow .22s var(--quick),background-color .18s var(--quick),border-color .18s var(--quick)}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(93,38,12,.45)}
+.card:active{transform:translateY(0) scale(.985)}
+.row:hover{background:#fff7f1}
+.row:active{transform:scale(.994)}
+.cat:hover{transform:translateY(-2px)}
+.cat:active{transform:translateY(0) scale(.97)}
+.chip:hover{border-color:#ffd0b6}
+.chip:active{transform:scale(.96)}
+.tile:hover .photo{transform:scale(1.03)}
+.photo{transition:transform .5s var(--spring)}
+button.primary,.send{transition:transform .16s var(--spring),box-shadow .2s var(--quick),filter .2s var(--quick)}
+button.primary:hover{filter:brightness(1.04);box-shadow:0 10px 24px -12px rgba(255,82,0,.6)}
+button.primary:active{transform:scale(.97)}
+/* The page panel slides in and its content fades up, in order. */
+dialog[open]{animation:panelIn .28s var(--spring) both}
+dialog[open] .content>*{animation:riseIn .34s var(--spring) both}
+dialog[open] .content>*:nth-child(1){animation-delay:.02s}
+dialog[open] .content>*:nth-child(2){animation-delay:.05s}
+dialog[open] .content>*:nth-child(3){animation-delay:.08s}
+dialog[open] .content>*:nth-child(4){animation-delay:.11s}
+dialog[open] .content>*:nth-child(5){animation-delay:.14s}
+dialog[open] .content>*:nth-child(n+6){animation-delay:.17s}
+dialog::backdrop{animation:fadeIn .24s ease-out both;backdrop-filter:blur(2px)}
+@keyframes panelIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes riseIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+/* Grid and rails: cards arrive in a gentle wave. */
+#results .card,#popular .card,#allrows .row,#dishrows .row{animation:cardIn .4s var(--spring) both}
+#results .card:nth-child(2n){animation-delay:.03s}
+#results .card:nth-child(3n){animation-delay:.06s}
+#results .card:nth-child(4n){animation-delay:.09s}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+/* Loading: a warm shimmer instead of a blank. */
+.blank h3:only-of-type{animation:softPulse 1.4s ease-in-out infinite}
+@keyframes softPulse{0%,100%{opacity:.75}50%{opacity:1}}
+/* Header and dock respond to scroll and press. */
+header{transition:box-shadow .25s var(--quick),background-color .25s var(--quick)}
+header.stuck{box-shadow:0 10px 30px -24px rgba(60,25,8,.5);background:rgba(255,255,255,.92);backdrop-filter:saturate(1.1) blur(8px)}
+#dock button{transition:transform .18s var(--spring),color .18s var(--quick)}
+#dock button:active{transform:translateY(1px) scale(.96)}
+/* The festive layer: lights breathe, snow drifts a little further. */
+.lights{animation:lightsGlow 4.5s ease-in-out infinite}
+@keyframes lightsGlow{0%,100%{opacity:.85}50%{opacity:1}}
+.engine img{transition:transform .6s var(--spring)}
+.winter:hover .engine img{transform:translateY(-2px) scale(1.01)}
+/* Toasts rise rather than appear. */
+#toast{animation:toastIn .24s var(--spring) both}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="160" height="120" role="img"><circle cx="80" cy="60" r="40" fill="#FFF8F2"/>
+   <ellipse cx="80" cy="82" rx="26" ry="7" fill="#FFEDE3"/>
+   <ellipse cx="80" cy="72" rx="26" ry="7" fill="#FFEDE3" stroke="#FF5200" stroke-width="2.5"/>
+   <ellipse cx="80" cy="62" rx="26" ry="7" fill="#fff" stroke="#FF5200" stroke-width="2.5"/>
+   <text x="80" y="66" text-anchor="middle" font-family="Arial" font-size="11" font-weight="700" fill="#FF5200">₹</text>
+   <path d="M108 40l10 10-10 10-10-10z" fill="#C4262E"/><path d="M104 40v20" stroke="#fff" stroke-width="2"/></svg>

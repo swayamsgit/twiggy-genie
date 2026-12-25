@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-label="Twiggy the reindeer pulling a sleigh of Christmas dinner">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF7F0"/><stop offset="1" stop-color="#FFEADC"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FCEEE4"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="420" rx="26" fill="url(#sky)"/>
+
+  <!-- moon -->
+  <circle cx="86" cy="78" r="34" fill="#FFF1E6"/>
+  <circle cx="74" cy="70" r="30" fill="url(#sky)"/>
+
+  <!-- snowflakes -->
+  <g fill="#FFFFFF" opacity=".9">
+    <circle cx="150" cy="52" r="3.4"/><circle cx="238" cy="96" r="2.6"/><circle cx="330" cy="44" r="3"/>
+    <circle cx="430" cy="82" r="2.4"/><circle cx="520" cy="46" r="3.2"/><circle cx="596" cy="118" r="2.6"/>
+    <circle cx="196" cy="150" r="2.4"/><circle cx="470" cy="150" r="2.2"/><circle cx="120" cy="196" r="2.2"/>
+  </g>
+
+  <!-- hills -->
+  <path d="M0 300c90-34 168-10 250-26 92-18 170-30 246-6 46 15 96 20 144 8v144H0z" fill="url(#snow)"/>
+
+  <!-- pines -->
+  <g>
+    <rect x="96" y="252" width="9" height="34" rx="3" fill="#8A5A2B"/>
+    <path d="M100 150l40 56H60z" fill="#1F7A5A"/>
+    <path d="M100 190l46 62H54z" fill="#238A6B"/>
+    <path d="M100 232l50 66H50z" fill="#1F7A5A"/>
+    <g fill="#FFD98A"><circle cx="86" cy="222" r="3.2"/><circle cx="116" cy="206" r="2.8"/><circle cx="100" cy="262" r="3.2"/></g>
+  </g>
+  <g opacity=".85">
+    <rect x="176" y="266" width="7" height="26" rx="3" fill="#8A5A2B"/>
+    <path d="M179 196l30 42h-60z" fill="#238A6B"/>
+    <path d="M179 226l34 46h-68z" fill="#1F7A5A"/>
+  </g>
+
+  <!-- reindeer -->
+  <g>
+    <!-- legs -->
+    <path d="M246 286v42M276 288v40M330 288v40M356 284v44" stroke="#B4713C" stroke-width="9" stroke-linecap="round"/>
+    <path d="M240 330h14M270 330h14M324 330h14M350 330h14" stroke="#8A5A2B" stroke-width="7" stroke-linecap="round"/>
+    <!-- body -->
+    <ellipse cx="300" cy="262" rx="66" ry="40" fill="#C98454"/>
+    <ellipse cx="300" cy="284" rx="58" ry="22" fill="#DCA273"/>
+    <!-- tail -->
+    <path d="M236 250c-14-2-20-12-16-22 8 4 16 8 22 12z" fill="#B4713C"/>
+    <!-- neck + head -->
+    <path d="M340 244c14-24 26-34 42-40l16 22c-14 8-22 16-26 30z" fill="#C98454"/>
+    <ellipse cx="404" cy="196" rx="26" ry="19" transform="rotate(-14 404 196)" fill="#C98454"/>
+    <path d="M418 206c12 2 22-2 26-8-8-6-20-8-28-4z" fill="#E8B98E"/>
+    <circle cx="404" cy="192" r="4.2" fill="#1C1C1C"/>
+    <circle cx="428" cy="198" r="4.6" fill="#C4262E"/>
+    <!-- antlers -->
+    <path d="M396 176l-8-26M396 176l-22-16M396 176l6-30M388 150l-10-8M402 146l-2-12" stroke="#8A5A2B" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <path d="M414 178l10-24M414 178l22-14M424 154l10-8M436 164l10-4" stroke="#8A5A2B" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <!-- scarf -->
+    <path d="M352 226c14-8 28-10 40-6l-4 16c-12-4-24-2-34 4z" fill="#C4262E"/>
+    <path d="M352 226c-6 10-6 22-2 30l12-4c-4-8-4-16 0-22z" fill="#C4262E"/>
+  </g>
+
+  <!-- harness -->
+  <path d="M368 250c40 6 70 10 96 12" stroke="#8A5A2B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+
+  <!-- sleigh -->
+  <g>
+    <path d="M470 236h96c10 0 16 8 16 18v26h-112z" fill="#C4262E"/>
+    <path d="M470 258h112" stroke="#9C1D24" stroke-width="4"/>
+    <path d="M462 296h130" stroke="#B0A29A" stroke-width="6" stroke-linecap="round"/>
+    <path d="M592 296c12 0 18-8 16-20" stroke="#B0A29A" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <!-- parcels in the sleigh -->
+    <rect x="486" y="206" width="44" height="34" rx="6" fill="#FFFFFF" stroke="#FFD9C4" stroke-width="2"/>
+    <path d="M508 206v34M486 222h44" stroke="#C4262E" stroke-width="4"/>
+    <rect x="532" y="214" width="34" height="26" rx="5" fill="#FFF1E6" stroke="#FFD9C4" stroke-width="2"/>
+    <path d="M549 214v26" stroke="#FF5200" stroke-width="3.4"/>
+    <!-- food bag -->
+    <path d="M520 190c0-8 6-12 12-12s12 4 12 12" stroke="#FF5200" stroke-width="3" fill="none"/>
+    <rect x="512" y="188" width="40" height="20" rx="4" fill="#FF5200"/>
+  </g>
+
+  <!-- sign -->
+  <g transform="translate(214 96)">
+    <rect x="0" y="0" width="132" height="46" rx="13" fill="#FFFFFF" stroke="#FFD9C4" stroke-width="2"/>
+    <text x="16" y="31" font-family="Plus Jakarta Sans, system-ui, sans-serif" font-size="22" font-weight="800" fill="#FF5200">twiggy.</text>
+    <path d="M18 46v14" stroke="#C4262E" stroke-width="3"/>
+  </g>
+</svg>

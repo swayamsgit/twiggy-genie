@@ -1,0 +1,58 @@
+{
+ "dosa": {
+  "source": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Dosa_at_Sri_Ganesha_Restauran%2C_Bangkok_%2844570742744%29.jpg/960px-Dosa_at_Sri_Ganesha_Restauran%2C_Bangkok_%2844570742744%29.jpg",
+  "bytes": 110611
+ },
+ "idli": {
+  "source": "https://upload.wikimedia.org/wikipedia/commons/1/11/Idli_Sambar.JPG",
+  "bytes": 344834,
+  "file": "Idli_Sambar.JPG",
+  "artist": "Soumya dey at English Wikipedia",
+  "license": "CC BY-SA 3.0",
+  "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+ },
+ "vada": {
+  "source": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Medu_Vadas.JPG/960px-Medu_Vadas.JPG",
+  "bytes": 174812
+ },
+ "biryani": {
+  "source": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Hyderabadi_Chicken_Biryani.jpg/960px-Hyderabadi_Chicken_Biryani.jpg",
+  "bytes": 185295
+ },
+ "paneer": {
+  "source": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Shahi_panner.jpg",
+  "bytes": 1915261,
+  "file": "Shahi_panner.jpg",
+  "artist": "Om shankar singh",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "chole": {
+  "source": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Chole_Bhature_from_Nagpur.JPG/960px-Chole_Bhature_from_Nagpur.JPG",
+  "bytes": 94438
+ },
+ "gulabjamun": {
+  "source": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Gulab-jamun-wallpaper-1.jpg",
+  "bytes": 113579,
+  "file": "Gulab-jamun-wallpaper-1.jpg",
+  "artist": "Sapra5379",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
+ "chowmein": {
+  "source": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Homemade_Chow_mein_with_shrimps_and_meat_with_a_choy_and_Choung.jpg/960px-Homemade_Chow_mein_with_shrimps_and_meat_with_a_choy_and_Choung.jpg",
+  "bytes": 171812
+ },
+ "samosa": {
+  "source": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Samosas%2C_snack_food_at_Wikipedia%27s_16th_Birthday_celebration_in_Chittagong_%2801%29.jpg/960px-Samosas%2C_snack_food_at_Wikipedia%27s_16th_Birthday_celebration_in_Chittagong_%2801%29.jpg",
+  "bytes": 265493
+ },
+ "butterchicken": {
+  "source": "https://upload.wikimedia.org/wikipedia/commons/4/41/Butter_Chicken_%26_Butter_Naan_-_Home_-_Chandigarh_-_India_-_0006.jpg",
+  "bytes": 6076049,
+  "file": "Butter_Chicken_&_Butter_Naan_-_Home_-_Chandigarh_-_India_-_0006.jpg",
+  "artist": "Yuvraj Singh 97",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+ }
+}
