@@ -167,7 +167,13 @@ export async function callTool(name, args, ctx) {
       }
       case 'add_to_cart': {
         const before = JSON.parse(JSON.stringify(user.cart || { items: [] }));
+        const hadOtherRestaurant = (user.cart && user.cart.items && user.cart.items.length)
+          ? user.cart.restaurant_id : null;
         const result = addToCart(user, { dish_id: a.dish_id, qty: a.qty, replace_cart: a.replace_cart });
+        if (result.ok && hadOtherRestaurant && hadOtherRestaurant !== result.cart.restaurant.id) {
+          result.data = result.data || {};
+          result.data.replaced_cart_from = hadOtherRestaurant;
+        }
         if (result.error) return { ok: false, error: result.error };
         // A budget the user stated in this request is a ceiling on the whole order,
         // so a dish that pushes the cart past it is put straight back.
@@ -251,8 +257,10 @@ export function summariseResult(name, result) {
       return `${d.count} restaurants`;
     case 'get_menu':
       return `${d.dish_count} dishes, ${d.allowed_count} for you`;
-    case 'add_to_cart':
-      return `${d.cart.totals.item_count} in cart, ₹${d.cart.totals.total}`;
+    case 'add_to_cart': {
+      const base = `${d.cart.totals.item_count} in cart, ₹${d.cart.totals.total}`;
+      return d.replaced_cart_from ? `${base} (replaced the cart from ${d.replaced_cart_from})` : base;
+    }
     case 'view_cart':
       return `${d.cart.totals.item_count} items, ₹${d.cart.totals.total}`;
     case 'preview_order':

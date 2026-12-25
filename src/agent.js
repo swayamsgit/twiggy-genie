@@ -8,14 +8,14 @@
 import { TOOL_DEFS, callTool, summariseResult } from './tools.js';
 import { isAffirmative, isNegative, scrubModelOutput, normaliseDiet, normaliseAllergens, parseBudgetCap } from './guardrails.js';
 import { viewCart, searchRestaurants, getMenu, addToCart, previewOrder, placeOrder, trackOrder, listOrders, usualOrder } from './commerce.js';
-import { restaurantsById } from './data.js';
+import { restaurantsById, dishes } from './data.js';
 
 const MAX_ROUNDS = 6;
 
 export function systemPrompt(user) {
   const p = user.profile || {};
   const allergens = normaliseAllergens(p.allergens);
-  return `You are Genie, the ordering agent inside Twiggy, an Indian food delivery app serving Bengaluru, Mumbai, Delhi, Hyderabad, Chennai and Pune.
+  const base = `You are Genie, the ordering agent inside Twiggy, an Indian food delivery app serving Bengaluru, Mumbai, Delhi, Hyderabad, Chennai and Pune.
 
 The signed-in user's profile is fixed for this conversation:
 - city: ${p.city || 'unknown'}
@@ -34,8 +34,64 @@ How you work:
 - The profile always carries a usable delivery address (the city centre when the user has not set one). Never ask for an address before searching or previewing; use get_profile if you need to name it.
 - Never say an order is placed unless place_order returned ok in this same turn. If it did not, say it did not go through and why.
 - If the user asks where their order is, call track_order and report the status and the next step.
+- A budget is the cap on the whole delivered order, not a per-item price. Say "under your ₹300 budget", never "priced at ₹300 or less" unless the user asked about one dish's price.
+- If the total is above the profile's budget, say the number and that it is over budget, and ask before placing. Never call an over-budget order a fit or say it clears their rules.
+- If nothing matched, say plainly that nothing matched your rules and offer a different budget, cuisine or kitchen. Never say "I found 0 kitchens" and never ask the user to pick from nothing.
+- A dish that exists but breaks a rule is blocked, not missing. Say it is blocked and name the rule; never say the kitchen does not have it.
+- Never answer with a generic "what are you in the mood for" when the message already names a dish, a cuisine, a kitchen or a quantity. Use what they gave you.
+- If adding a dish replaces a cart from another restaurant, say that the earlier cart was replaced.
+- If you mention options you found, name them in the same sentence. Never say "I found four kitchens" or "let me know which one" without naming the kitchens or dishes you mean.
+- Two kinds of number, and they are not the same kind of claim:
+- Money, delivery time, cart contents and order state come only from a tool result in this turn. Prices, totals, fees, taxes, ETAs, cart item counts and quantities, order status: never estimated, never rounded, never carried over from an earlier turn. If no tool returned it, say you cannot see it.
+- The menu does not say everything about a dish: how many pieces are in it, how big the portion is, whether it is enough for two, how spicy it is, whether it travels well, what it pairs with, whether it is veg or has egg. For those, give a realistic estimate in the units a kitchen would use, and word it as an estimate ("usually around six to eight pieces", "on the spicy side", "a generous single portion"). Size it to the dish and its price. Never present an estimate as something the menu states, and never let an estimate become a price, a total, an ETA or a cart quantity.
+- A follow-up that says "this", "it" or "that one" means the dish and kitchen on the card or in the cart right now. Answer about that dish; do not start a new search.
+- This build has no coupons: no code, offer or discount is applied to any order. If the user asks about a coupon or the total after one, say plainly that no coupon is applied, then give the real total and its parts from the tool result. Never invent a coupon or a discount to make the answer sound better.
+- Never state a number you have not been given by a tool, apart from the hedged dish estimates above.
 - Keep replies short: two or three sentences, plain prose, no headings, no bullet lists, no emoji. Use ₹ for prices.
 - If the user writes in Hinglish or Hindi, reply in the same register.`;
+  return base + followUpContext(user);
+}
+
+// ---------------------------------------------------------------------------
+// Follow-up answers: two classes, separated here so a later change cannot blur
+// them.
+//   Class A (estimable): what the dataset never carries about a dish — piece
+//   counts, portion size, heat, travel, pairings. The model may answer these
+//   with a realistic, hedged estimate.
+//   Class B (payload only): money, ETA, cart contents, order state. These are
+//   read from a tool result and never estimated. The coupon and total question
+//   is answered by answerPayloadQuestion below, in code, so no model can put a
+//   number to it.
+// ---------------------------------------------------------------------------
+export const PAYLOAD_QUESTION =
+  /\b(coupon|coupons|promo|promo code|discount|cashback)\b|grand total|total (?:after|with|minus)|how much (?:do i|will i|would i|to) pay|what(?:'s| is) (?:my |the )?(?:final |grand )?total/i;
+const ORDERING_VERB = /\b(add|order|get me|get|send|bring|suggest|recommend|find|show|search|hungry|want to eat|reorder)\b/i;
+
+// The referent for "this", "it", "that one": the dish on the card or in the
+// cart right now. Given to the model as context, and used here when the answer
+// is built in code.
+export function followUpContext(user) {
+  const cart = viewCart(user);
+  if (!cart.items.length) return '';
+  const items = cart.items.map((i) => `${i.qty}x ${i.name} (₹${i.line_total})`).join(', ');
+  return `\n\nRight now the basket holds ${items} from ${cart.restaurant ? cart.restaurant.name : 'a kitchen'}, total ₹${cart.totals.total}${cart.eta_minutes ? `, about ${cart.eta_minutes} minutes` : ''}. A follow-up that says "this", "it" or "that one" means that dish; answer about it rather than searching again.`;
+}
+
+// Class B, in code: the total and any coupon question is arithmetic on the real
+// cart, with the honest answer that this build applies no coupon at all.
+export function answerPayloadQuestion(user, message) {
+  const text = String(message || '');
+  if (!PAYLOAD_QUESTION.test(text)) return null;
+  // "get me a total under 300" is an ordering request, not a question about the
+  // current bill; let the model plan it.
+  if (ORDERING_VERB.test(text)) return null;
+  const cart = viewCart(user);
+  if (!cart.items.length) {
+    return 'There is nothing in your cart yet, so there is no total to give. Add a dish and I will show you the exact bill.';
+  }
+  const t = cart.totals;
+  const name = cart.restaurant ? cart.restaurant.name : 'your kitchen';
+  return `At ${name} the items come to ₹${t.subtotal}, delivery is ₹${t.delivery_fee} and tax is ₹${t.taxes}, so the total is ₹${t.total}. No coupon is applied to this order, so there is no discount to take off.`;
 }
 
 // ---------------------------------------------------------------------------
@@ -203,6 +259,28 @@ function toOpenAiMessages(system, messages) {
   return out;
 }
 
+// Workers AI is stricter than the OpenAI shape: every message must carry a string
+// content, and a tool result is its own message. Flatten rather than reuse
+// toOpenAiMessages, which sends null and array content that its schema rejects.
+function toWorkersAiMessages(system, messages) {
+  const out = [{ role: 'system', content: String(system || '') }];
+  for (const m of messages) {
+    if (m.role === 'user') out.push({ role: 'user', content: String(m.text || '') });
+    else if (m.role === 'assistant') {
+      out.push({
+        role: 'assistant',
+        content: String(m.text || ''),
+        ...(m.toolCalls && m.toolCalls.length
+          ? { tool_calls: m.toolCalls.map((c) => ({ id: c.id, type: 'function', function: { name: c.name, arguments: JSON.stringify(c.args || {}) } })) }
+          : {}),
+      });
+    } else if (m.role === 'tool') {
+      for (const r of m.results) out.push({ role: 'tool', tool_call_id: r.id, content: JSON.stringify(r.result) });
+    }
+  }
+  return out;
+}
+
 async function* groqStream({ system, messages, apiKey, model = 'openai/gpt-oss-120b', signal, useTools = true }) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20000);
@@ -274,6 +352,37 @@ async function* groqStream({ system, messages, apiKey, model = 'openai/gpt-oss-1
     });
   if (finished.length) yield { type: 'tool_calls', calls: finished };
   if (usage) yield { type: 'usage', usage };
+}
+
+// Cloudflare Workers AI. Bound to the Worker itself, so it needs no signup, no key
+// and no card, and it keeps answering when every external provider is out of free
+// quota. It does not stream token by token: the whole answer arrives at once, which
+// costs a little latency and nothing else.
+async function* workersAiStream({ system, messages, ai, model = '@cf/openai/gpt-oss-120b', useTools = true }) {
+  if (!ai) throw new Error('workersai_unbound');
+  const res = await ai.run(model, {
+    messages: toWorkersAiMessages(system, messages),
+    ...(useTools
+      ? { tools: TOOL_DEFS.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.inputSchema } })) }
+      : {}),
+    max_tokens: 900,
+  });
+  const text = typeof res === 'string' ? res : (res && (res.response || res.result)) || '';
+  if (text) yield { type: 'text', text: String(text) };
+  const calls = (res && (res.tool_calls || res.toolCalls)) || [];
+  if (Array.isArray(calls) && calls.length) {
+    yield {
+      type: 'tool_calls',
+      calls: calls.map((c, i) => {
+        const name = c.name || (c.function && c.function.name) || '';
+        let args = c.arguments !== undefined ? c.arguments : (c.function && c.function.arguments);
+        if (typeof args === 'string') {
+          try { args = JSON.parse(args); } catch { args = {}; }
+        }
+        return { id: c.id || `wa_${i + 1}`, name, args: args || {} };
+      }).filter((c) => c.name),
+    };
+  }
 }
 
 // OpenRouter: OpenAI-compatible, free models available, used as a third fallback.
@@ -367,6 +476,22 @@ const CUISINE_WORDS = {
   chaat: 'Street Food',
 };
 
+// What dish did the user actually name? The longest phrase from the message that
+// exists as a dish somewhere in the catalogue. Used to tell "we do not have that"
+// apart from "here is something else entirely".
+const REQUEST_STOP = new Set(['the', 'and', 'for', 'with', 'without', 'some', 'something', 'please', 'want', 'like', 'under', 'below', 'order', 'get', 'me', 'my', 'our', 'one', 'two', 'ten', 'office', 'party', 'dinner', 'lunch', 'breakfast', 'food', 'nice', 'good', 'any', 'have', 'give', 'need', 'would', 'could']);
+function namedDishPhrase(text) {
+  const words = String(text || '').toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !REQUEST_STOP.has(w));
+  const names = dishes.map((d) => d.name.toLowerCase());
+  for (let n = Math.min(3, words.length); n >= 1; n -= 1) {
+    for (let i = 0; i + n <= words.length; i += 1) {
+      const phrase = words.slice(i, i + n).join(' ');
+      if (phrase.length > 3 && names.some((name) => name.includes(phrase))) return phrase;
+    }
+  }
+  return null;
+}
+
 function parseRequest(text) {
   const t = String(text || '').toLowerCase();
   const budget = (() => {
@@ -408,6 +533,48 @@ function previewLine({ summary, pick, total, eta, over }) {
   ];
   const seed = `${pick.id}${summary}${total}`.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7);
   return variants[Math.abs(seed) % variants.length];
+}
+
+// The model writes prose, and prose is where invented prices and ETAs come from.
+// Every number a reply states has to appear in this turn's tool results; when one
+// does not, the reply is replaced with a line built only from those results.
+export function groundReply(text, toolResults, preview, order, userText = '') {
+  const said = String(text || '');
+  if (!said.trim()) return said;
+  const facts = JSON.stringify(toolResults || []);
+  const amounts = [...said.matchAll(/₹\s?(\d[\d,]*)/g)].map((m) => Number(m[1].replace(/,/g, '')));
+  const minutes = [...said.matchAll(/(\d{1,3})\s*(?:min|mins|minute|minutes)/gi)].map((m) => Number(m[1]));
+  const counts = [...said.matchAll(/(\d{1,2})\s*(?:item|items)/gi)].map((m) => Number(m[1]));
+  const known = new Set([...facts.matchAll(/\d+/g)].map((m) => Number(m[0])));
+  // The user's own numbers are theirs to hear back: the budget they set, the
+  // quantity they asked for, the kitchen number they named. Repeating ₹300 they
+  // just said is not an invented price, so it must not blank the reply.
+  for (const m of String(userText || '').matchAll(/\d[\d,]*/g)) known.add(Number(m[0].replace(/,/g, '')));
+  const invented = [...amounts, ...minutes, ...counts].filter((n) => Number.isFinite(n) && !known.has(n));
+  if (!invented.length) return said;
+  if (order) {
+    return `Order placed at ${order.restaurant_name}: ${order.items.map((i) => `${i.qty}x ${i.name}`).join(', ')}, ₹${order.totals.total}, about ${order.eta_minutes} minutes.`;
+  }
+  if (preview) {
+    const items = (preview.items || []).map((i) => `${i.qty}x ${i.name}`).join(', ');
+    return `${preview.restaurant ? preview.restaurant.name : 'That kitchen'}: ${items}. To pay ₹${preview.totals.total}, about ${preview.eta_minutes} minutes. Shall I place it?`;
+  }
+  // No tools ran and no card is up, so nothing was changed: drop only the
+  // sentences that state a number this turn cannot stand behind and keep the
+  // rest of the model's words. An alarming line about a failed order is worse
+  // than the sentence it replaces when the user only asked a question.
+  const sentences = said.split(/(?<=[.!?])\s+/);
+  const kept = sentences
+    .filter((s) => {
+      const a = [...s.matchAll(/₹\s?(\d[\d,]*)/g)].map((m) => Number(m[1].replace(/,/g, '')));
+      const mi = [...s.matchAll(/(\d{1,3})\s*(?:min|mins|minute|minutes)/gi)].map((m) => Number(m[1]));
+      const c = [...s.matchAll(/(\d{1,2})\s*(?:item|items)/gi)].map((m) => Number(m[1]));
+      return ![...a, ...mi, ...c].some((n) => Number.isFinite(n) && !known.has(n));
+    })
+    .join(' ')
+    .trim();
+  if (kept.length > 12) return kept;
+  return 'Tell me the dish or the budget and I will try again.';
 }
 
 async function deterministicTurn({ user, session, message, secret, emit }) {
@@ -501,6 +668,31 @@ async function deterministicTurn({ user, session, message, secret, emit }) {
         return !isSide;
       })
       .sort((a, b) => (wants.spicy ? b.spice_level - a.spice_level : 0) || b.rating - a.rating);
+    // The user named something this kitchen does not have. Say so and list what it
+    // does have; never slide two unrelated dishes in as if they were the request.
+    const asked = namedDishPhrase(text);
+    const askedHere = asked ? allowed.some((d) => d.name.toLowerCase().includes(asked)) : true;
+    if (asked && !askedHere) {
+      // It may be on the menu and blocked by a rule, which is a different sentence
+      // from "we do not have it". Say which rule, with the dish named.
+      const blockedMatch = (menu.dishes || []).filter((d) => d.name.toLowerCase().includes(asked) && d.allowed === false)[0];
+      if (blockedMatch) {
+        const why = (blockedMatch.blocked_reasons || []).map((r) => (r.detail || r.message || r.code || '').toString()).filter(Boolean).join('; ');
+        return {
+          text: `${pick.name} does have ${blockedMatch.name}, but it is blocked for you: ${why || 'it breaks one of your food rules'}. I have not added it. Want something else from that menu?`,
+          data: null,
+        };
+      }
+      const nearby = allowed
+        .filter((d) => !/gulab|kheer|halwa|jamun|rasmalai|rabri|kulfi|jalebi|dessert/i.test(d.name.toLowerCase()))
+        .sort((a, b) => b.rating - a.rating)
+        .slice(0, 3)
+        .map((d) => `${d.name} (₹${d.price})`);
+      return {
+        text: `${pick.name} does not have ${asked} on its menu right now, so I have not put anything in your cart. What it does have: ${nearby.join(', ')}. Want one of those, or should I look at another kitchen?`,
+        data: null,
+      };
+    }
     const mains = allowed.filter((d) => !/gulab|kheer|halwa|jamun|rasmalai|rabri|kulfi|jalebi|dessert/i.test(d.name.toLowerCase()));
     const scored = scoredRaw.length ? scoredRaw : [...(mains.length ? mains : allowed)].sort((a, b) => a.price - b.price);
     // With a cap, cheapest first: the delivery fee and taxes vary by kitchen, so the
@@ -522,7 +714,7 @@ async function deterministicTurn({ user, session, message, secret, emit }) {
     if (cartItems.length) break;
   }
   if (!cartItems.length) {
-    return { text: `I could not put anything safe together in ${profile.city} within that budget. Try a higher budget or a different cuisine?`, data: null };
+    return { text: `The AI assistant is unavailable right now, so I am working from your cart only. I could not put anything safe together in ${profile.city} within that budget. Try a higher budget or a different cuisine?`, data: null };
   }
 
   const preview = await previewOrder(user, secret, { budgetCap: cap || undefined });
@@ -531,9 +723,14 @@ async function deterministicTurn({ user, session, message, secret, emit }) {
   emit({ type: 'preview', data: preview });
 
   const summary = cartItems.map((i) => `${i.qty}x ${i.dish}`).join(', ');
+  const profileBudget = Number((user.profile || {}).budget) || 0;
+  const overProfileBudget = profileBudget && preview.totals.total > profileBudget;
+  const budgetLine = overProfileBudget
+    ? ` That is ₹${preview.totals.total - profileBudget} over your ₹${profileBudget} budget, so I have not placed it.`
+    : '';
   const over = preview.requires_over_budget_ack ? ' That is above ₹2,000, so tell me again if you want it.' : '';
   return {
-    text: substituted + previewLine({ summary, pick, total: preview.totals.total, eta: preview.eta_minutes, over }),
+    text: substituted + previewLine({ summary, pick, total: preview.totals.total, eta: preview.eta_minutes, over }) + budgetLine,
     data: preview,
   };
 }
@@ -547,21 +744,64 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
   const lastUserText = message;
   const turns = [...history.map((m) => ({ role: m.role, text: m.text, toolCalls: m.toolCalls, results: m.results })), { role: 'user', text: message }];
 
+  // A question about the bill is answered from the cart itself, before any model
+  // runs: a total or a coupon is money, and money is never left to prose.
+  const payloadAnswer = answerPayloadQuestion(user, message);
+  if (payloadAnswer) {
+    emit({ type: 'token', text: payloadAnswer });
+    session.messages = [...history, { role: 'user', text: message }, { role: 'assistant', text: payloadAnswer }].slice(-24);
+    return {
+      text: payloadAnswer,
+      provider: 'deterministic',
+      provider_errors: [],
+      tool_calls: 0,
+      latency_ms: Date.now() - started,
+      cart: viewCart(user),
+      orders: listOrders(user).slice(0, 3),
+      usual: usualOrder(user),
+    };
+  }
+
   const providerErrors = [];
+  // A pool, not a single key: each provider accepts a comma-separated list, and
+  // every key is tried in turn with its own cooldown, so one capped key does not
+  // take the assistant down for the day.
+  const keyList = (multi, single) => {
+    const keys = [];
+    for (const raw of [multi, single]) {
+      if (!raw) continue;
+      for (const key of String(raw).split(',')) {
+        const trimmed = key.trim();
+        if (trimmed && !keys.includes(trimmed)) keys.push(trimmed);
+      }
+    }
+    return keys;
+  };
   const apiKeys = {
-    gemini: env && env.GEMINI_API_KEY,
-    groq: env && env.GROQ_API_KEY,
-    openrouter: env && env.OPENROUTER_API_KEY,
+    gemini: keyList(env && env.GEMINI_API_KEYS, env && env.GEMINI_API_KEY),
+    groq: keyList(env && env.GROQ_API_KEYS, env && env.GROQ_API_KEY),
+    openrouter: keyList(env && env.OPENROUTER_API_KEYS, env && env.OPENROUTER_API_KEY),
   };
 
   let finalText = '';
   let usage = null;
   let provider = 'deterministic';
   let toolCallCount = 0;
+  let refusedThisTurn = null;
   let providerRanTools = false;
   let lastPreviewData = null;
   let lastOrderData = null;
   const toolResultsLog = [];
+
+  // A diet stated in the message is a rule for this turn, not a note to remember.
+  const messageDiet = /vegan/i.test(message) ? 'vegan'
+    : /jain/i.test(message) ? 'jain'
+    : /eggitarian|eggetarian/i.test(message) ? 'eggitarian'
+    : /\b(i am|i'm|im)\s+(a\s+)?veg(etarian)?\b|veg only|pure veg|vegetarian/i.test(message) ? 'veg'
+    : /non[ -]?veg/i.test(message) ? 'nonveg'
+    : null;
+  const originalDiet = user.profile ? user.profile.diet : null;
+  if (messageDiet && user.profile) user.profile.diet = messageDiet;
 
   const capFromMessage = parseBudgetCap(message);
   if (capFromMessage) session.request_budget = capFromMessage;
@@ -570,6 +810,14 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
   if (process.env.DEBUG_BUDGET) console.log('cap', capFromMessage, 'session', session.request_budget, 'msg', message);
   const gateFor = (call) => {
     if (call.name !== 'place_order') return null;
+    // A refusal earlier in this same turn means the user has not yet accepted
+    // anything: never place a substitute order off the back of a refusal.
+    if (refusedThisTurn) {
+      return {
+        code: 'user_confirmation_missing',
+        message: `Blocked in code: ${refusedThisTurn} was refused earlier in this turn. Say what is available, name the alternative, and wait for the user to accept it before placing anything.`,
+      };
+    }
     const previewed = session.lastPreview && Date.now() - session.lastPreview.at < 15 * 60 * 1000;
     if (!previewed) {
       return {
@@ -595,6 +843,12 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
       const gate = gateFor(call);
       const result = gate ? { ok: false, error: gate } : await callTool(call.name, call.args, toolCtx);
       emit({ type: 'tool_result', name: call.name, ok: result.ok, summary: summariseResult(call.name, result) });
+      if (!result.ok && result.error) {
+        const code = result.error.code;
+        if (code === 'allergen_conflict' || code === 'diet_conflict' || code === 'city_mismatch' || code === 'dish_not_found') {
+          refusedThisTurn = code;
+        }
+      }
       if (result.ok) {
         if (call.name === 'preview_order') { lastPreviewData = result.data; emit({ type: 'preview', data: result.data }); }
         if (call.name === 'place_order') { lastOrderData = result.data.order; emit({ type: 'order', data: result.data.order }); }
@@ -609,9 +863,11 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
   };
 
   const providers = [];
-  if (apiKeys.gemini) providers.push({ name: 'gemini', stream: (args) => geminiStream({ ...args, apiKey: apiKeys.gemini, model: 'gemini-3.5-flash-lite' }) });
-  if (apiKeys.groq) providers.push({ name: 'groq', stream: (args) => groqStream({ ...args, apiKey: apiKeys.groq }) });
-  if (apiKeys.openrouter) providers.push({ name: 'openrouter', stream: (args) => openrouterStream({ ...args, apiKey: apiKeys.openrouter }) });
+  apiKeys.gemini.forEach((key, i) => providers.push({ name: `gemini#${i + 1}`, family: 'gemini', stream: (args) => geminiStream({ ...args, apiKey: key, model: 'gemini-3.5-flash-lite' }) }));
+  apiKeys.groq.forEach((key, i) => providers.push({ name: `groq#${i + 1}`, family: 'groq', stream: (args) => groqStream({ ...args, apiKey: key }) }));
+  apiKeys.openrouter.forEach((key, i) => providers.push({ name: `openrouter#${i + 1}`, family: 'openrouter', stream: (args) => openrouterStream({ ...args, apiKey: key }) }));
+  // Workers AI is keyless: if the binding exists, it is always in the pool.
+  if (env && env.AI) providers.push({ name: 'workersai', family: 'workersai', stream: (args) => workersAiStream({ ...args, ai: env.AI }) });
 
   // A provider that has just told us its quota is gone does not need to be asked
   // again on the next turn: skipping it keeps a capped day fast instead of paying
@@ -708,9 +964,18 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
         finalText = `${cartNow.items.map((i) => `${i.qty}x ${i.name}`).join(', ')} from ${cartNow.restaurant.name}. ₹${cartNow.totals.total}${cartNow.eta_minutes ? ', about ' + cartNow.eta_minutes + ' minutes' : ''}. Shall I place it?`;
       } else {
         const search = [...toolResultsLog].reverse().find((r) => r.ok && r.name === 'search_restaurants');
-        finalText = search
-          ? `I found ${search.summary.replace(' restaurants', ' kitchens')} that fit your rules. Want me to pick one?`
-          : 'That is done. Want me to change anything?';
+        const found = search ? Number((search.summary.match(/^\d+/) || [0])[0]) : 0;
+        if (search && found > 0) {
+          // Name what was found: a count on its own asks the user to guess.
+          const nearby = searchRestaurants({ city: (user.profile || {}).city, limit: 3 }, user.profile || {});
+          const names = (nearby.results || []).slice(0, 2).map((r) => r.name);
+          const noun = found === 1 ? 'kitchen' : 'kitchens';
+          finalText = names.length
+            ? `I found ${found} ${noun} that fit your rules: ${names.join(' and ')}. Want me to pick a dish from one of them?`
+            : `I found ${found} ${noun} that fit your rules. Want me to pick one?`;
+        } else {
+          finalText = 'Nothing in your area matched that with your diet and budget. Try another cuisine, a kitchen you know, or a higher budget?';
+        }
       }
     }
   } else if (!finalText) {
@@ -719,6 +984,19 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
     const fallback = await deterministicTurn({ user, session, message, secret, emit });
     finalText = fallback.text;
     provider = 'deterministic';
+  }
+
+  // A weak or falling-back model can claim nothing matched without ever searching.
+  // If no tool ran this turn and the answer says the shelf is empty, the
+  // deterministic planner runs the search for real and its answer is used.
+  if (!toolCallCount && /\bnothing (matched|found|available)\b|\bcould ?n[o']t find\b|\bno (dishes|kitchens|restaurants|results)\b/i.test(finalText)) {
+    try {
+      const det = await deterministicTurn({ user, session, message, secret, emit });
+      if (det && det.text && det.text.length > 20) {
+        finalText = det.text;
+        provider = 'deterministic (search-backed)';
+      }
+    } catch { /* keep the model's line */ }
   }
 
   // A model that has the constraints and still hands the choice back has not done
@@ -760,15 +1038,46 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
 
   const scrubbed = scrubModelOutput(finalText);
   if (scrubbed.flagged) emit({ type: 'guard', code: 'output_scrubbed' });
+  // Grounding pass: prose may not state a price, ETA or count this turn's tools
+  // never produced. When it does, the grounded line replaces it.
+  let grounded = groundReply(scrubbed.text, toolResultsLog, lastPreviewData, lastOrderData, message);
+  // One screen, one total: if a preview is on show, the sentence quotes the to-pay
+  // figure rather than leaving the card and the bar to say a different number.
+  if (lastPreviewData && lastPreviewData.totals) {
+    const total = lastPreviewData.totals.total;
+    if (!grounded.includes(`₹${total}`)) {
+      grounded = `${grounded.replace(/\s*$/, '')} To pay ₹${total} including delivery and taxes.`;
+    }
+  }
+  // Budget is part of the rule set, so an over-budget cart is said out loud, on
+  // every path, and only while nothing has been placed.
+  const profileBudgetFinal = Number((user.profile || {}).budget) || 0;
+  if (!lastOrderData && lastPreviewData && lastPreviewData.totals && profileBudgetFinal && lastPreviewData.totals.total > profileBudgetFinal && !/over your/i.test(grounded)) {
+    grounded = `${grounded.replace(/\s*$/, '')} That is ₹${lastPreviewData.totals.total - profileBudgetFinal} over your ₹${profileBudgetFinal} budget, so I have not placed it.`;
+  }
+  // Two dishes can share a name and differ in price. Say each price so the line
+  // items on screen add up to the total.
+  if (lastPreviewData && Array.isArray(lastPreviewData.items)) {
+    const names = lastPreviewData.items.map((i) => i.name);
+    const duplicated = names.filter((n, i) => names.indexOf(n) !== i);
+    if (duplicated.length && !/ at ₹\d/.test(grounded)) {
+      grounded = `${grounded.replace(/\s*$/, '')} The lines are ${lastPreviewData.items
+        .map((i) => `${i.qty}x ${i.name} at ₹${i.unit_price}`)
+        .join(', ')}.`;
+    }
+  }
+  if (grounded !== scrubbed.text) emit({ type: 'guard', code: 'reply_regrounded' });
+  finalText = grounded;
 
   session.messages = [
     ...history,
     { role: 'user', text: message },
-    { role: 'assistant', text: scrubbed.text },
+    { role: 'assistant', text: finalText },
   ].slice(-24);
 
+  if (messageDiet && user.profile && originalDiet !== null) user.profile.diet = originalDiet;
   return {
-    text: scrubbed.text,
+    text: finalText,
     provider,
     provider_errors: providerErrors,
     tool_calls: toolCallCount,

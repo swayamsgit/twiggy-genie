@@ -94,6 +94,9 @@ async function mintGuard(store, ip) {
 }
 
 const MAX_BODY_BYTES = 64 * 1024;
+// A spoken clip is megabytes, not kilobytes: 30 seconds of compressed audio is
+// well over the JSON cap, so the speech upload path gets its own limit.
+const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
 const MAX_MESSAGE_CHARS = 2000;
 
 function json(body, status = 200, extra = {}) {
@@ -221,6 +224,87 @@ function sseResponse(start, { retryMs = 3000, heartbeatMs = 5000 } = {}) {
   });
 }
 
+
+// Gnani speech proxy, written to Gnani's own REST contract (docs.gnani.ai):
+//   STT  POST https://api.vachana.ai/stt/v3               multipart audio_file + model + language_code
+//   TTS  POST https://api.vachana.ai/api/v1/tts/inference  JSON body, audio bytes back
+// Both authenticate with the X-API-Key-ID header, not a bearer token. A deployment
+// without the key answers 503 and the client falls back to the browser's own
+// speech APIs, so a missing key degrades to working voice, never a dead mic.
+const GNANI_STT = 'https://api.vachana.ai/stt/v3';
+const GNANI_TTS = 'https://api.vachana.ai/api/v1/tts/inference';
+
+function gnaniLang(raw) {
+  const want = String(raw || '').toLowerCase();
+  if (want.startsWith('hi')) return 'hi-IN';
+  if (want.startsWith('en')) return 'en-IN';
+  return 'indic-auto';
+}
+
+async function voiceProxy(request, env, url, kind) {
+  const key = env.GNANI_API_KEY;
+  if (!key) {
+    return json({
+      error: {
+        code: 'voice_provider_unavailable',
+        message: 'Gnani speech is not configured on this deployment, so the browser speech APIs are being used instead.',
+      },
+    }, 503);
+  }
+  const language = gnaniLang(url.searchParams.get('lang'));
+  try {
+    if (kind === 'stt') {
+      const mime = request.headers.get('content-type') || 'audio/webm';
+      const ext = mime.includes('wav') ? 'wav' : mime.includes('ogg') ? 'ogg' : mime.includes('mp4') ? 'm4a' : 'webm';
+      const clip = await request.arrayBuffer();
+      const form = new FormData();
+      form.append('audio_file', new File([clip], `clip.${ext}`, { type: mime }));
+      form.append('model', 'prisma-v3.0');
+      form.append('language_code', language);
+      const res = await fetch(env.GNANI_STT_URL || GNANI_STT, {
+        method: 'POST',
+        headers: { 'X-API-Key-ID': key },
+        body: form,
+      });
+      const text = await res.text();
+      let out = text;
+      try {
+        const parsed = JSON.parse(text);
+        out = JSON.stringify({ transcript: parsed.transcript || parsed.text || '', detected_language_code: parsed.detected_language_code, provider: 'gnani' });
+      } catch { /* pass the upstream body through as-is */ }
+      return new Response(out, {
+        status: res.status,
+        headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...CORS },
+      });
+    }
+    // TTS: the client posts plain text; Gnani wants JSON and answers with audio.
+    const text = (await request.text()).slice(0, 1200);
+    if (!text.trim()) return json({ error: { code: 'bad_request', message: 'No text to speak.' } }, 400);
+    const res = await fetch(env.GNANI_TTS_URL || GNANI_TTS, {
+      method: 'POST',
+      headers: { 'X-API-Key-ID': key, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        text,
+        voice: language === 'hi-IN' ? 'Shivani' : 'Shivani',
+        model: 'timbre-v3.0',
+        language: language === 'indic-auto' ? 'hi-IN' : language,
+        audio_config: { sample_rate: 24000, container: 'wav' },
+      }),
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '');
+      return json({ error: { code: 'voice_provider_failed', message: `Gnani TTS failed: ${res.status} ${detail.slice(0, 160)}` } }, 502);
+    }
+    const audio = await res.arrayBuffer();
+    return new Response(audio, {
+      status: 200,
+      headers: { 'content-type': res.headers.get('content-type') || 'audio/wav', 'cache-control': 'no-store', ...CORS },
+    });
+  } catch (err) {
+    return json({ error: { code: 'voice_provider_failed', message: `Gnani speech failed: ${err && err.message ? err.message : err}` } }, 502);
+  }
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------------------------------------------------------------------------
@@ -239,9 +323,11 @@ async function route(request, env, ctx, rid = '') {
   applyCorsOrigin(request, env);
   if (method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
 
+  const isSpeechUpload = new URL(request.url).pathname.replace(/\/+$/, '').endsWith('/api/voice/stt');
+  const cap = isSpeechUpload ? MAX_AUDIO_BYTES : MAX_BODY_BYTES;
   const declared = Number(request.headers.get('content-length') || 0);
-  if (declared && declared > MAX_BODY_BYTES) {
-    return json({ error: { code: 'payload_too_large', message: `Bodies are capped at ${MAX_BODY_BYTES} bytes.` } }, 413);
+  if (declared && declared > cap) {
+    return json({ error: { code: 'payload_too_large', message: `Bodies are capped at ${cap} bytes.` } }, 413);
   }
 
   const ipLimit = rateLimit(`ip:${ip}`, 180, 60_000);
@@ -274,6 +360,27 @@ async function route(request, env, ctx, rid = '') {
     return new Response(renderGuestPage(guestMatch[1]), {
       headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60' },
     });
+  }
+
+  // --- voice: Gnani speech, with an honest answer when it is not configured ----
+  // The front end asks here first and falls back to the browser's own speech APIs,
+  // so a missing key degrades to working voice rather than a dead microphone.
+  if (path === '/api/voice/status' && method === 'GET') {
+    return json({
+      stt: Boolean(env.GNANI_API_KEY),
+      tts: Boolean(env.GNANI_API_KEY),
+      languages: ['en-IN', 'hi-IN'],
+      provider: env.GNANI_API_KEY ? 'gnani' : 'browser',
+      fallback: 'browser',
+    });
+  }
+
+  if (path === '/api/voice/stt' && method === 'POST') {
+    return voiceProxy(request, env, url, 'stt');
+  }
+
+  if (path === '/api/voice/tts' && method === 'POST') {
+    return voiceProxy(request, env, url, 'tts');
   }
 
   // --- contract ------------------------------------------------------------

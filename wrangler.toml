@@ -4,6 +4,11 @@ compatibility_date = "2026-12-01"
 account_id = "118e9f41dbededa559c8cbca636cbfb2"
 workers_dev = true
 
+# Workers AI: a keyless provider inside the Worker itself, so the assistant has one
+# engine that cannot run out of someone else's daily quota.
+[ai]
+binding = "AI"
+
 [[kv_namespaces]]
 binding = "TWIGGY_KV"
 id = "631cd291bdc44b7e8a6a7c639f0a3015"
