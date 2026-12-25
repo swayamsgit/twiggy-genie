@@ -656,8 +656,8 @@
     // On a phone the long form does not fit the composer button and was being
     // clipped to an empty orange pill. Shorten it there instead of hiding it.
     var narrow = window.matchMedia && window.matchMedia('(max-width:520px)').matches;
-    var short = text.replace(/^In cart · /, '').replace(' · to pay ', ' · ₹');
-    btn.textContent = narrow ? short : text;
+    var short = text.replace(/^In cart · /, '').replace(' · to pay ₹', ' · ₹').replace(/₹₹/g, '₹');
+    btn.textContent = (narrow ? short : text).replace(/₹₹/g, '₹');
     btn.setAttribute('title', text);
     btn.setAttribute('aria-label', text);
   }
@@ -762,7 +762,11 @@
           if (c && c.item_count) setComposerCart('In cart · ' + c.item_count + (c.item_count === 1 ? ' item' : ' items') + ' · to pay ₹' + c.total);
         }
         if (frame.type === 'guard') {
-          steps.push({ tool: 'guard', text: '⚠ ' + (PLAIN_ERROR[frame.code] || 'a food rule applied') });
+          // reply_regrounded and reply_relanguaged are passes: the reply was checked
+          // and corrected. Only a rule that stopped something gets the warning mark.
+          var passCodes = { reply_regrounded: 1, reply_relanguaged: 1 };
+          var mark = passCodes[frame.code] ? '✓ ' : '⚠ ';
+          steps.push({ tool: 'guard', text: mark + (PLAIN_ERROR[frame.code] || 'a food rule applied') });
           renderTrace(steps, trace);
         }
         if (frame.type === 'done') {
