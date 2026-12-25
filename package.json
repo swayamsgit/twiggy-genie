@@ -1,0 +1,13 @@
+{
+  "name": "twiggy-genie",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Twiggy Genie - commerce backend, MCP server and Genie web agent for India AI Open Round 2",
+  "scripts": {
+    "dev": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "eval": "node eval/run_eval.mjs",
+    "deploy": "wrangler deploy"
+  }
+}

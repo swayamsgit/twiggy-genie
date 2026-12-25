@@ -1,0 +1,23 @@
+name = "twiggy-genie"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+account_id = "118e9f41dbededa559c8cbca636cbfb2"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "TWIGGY_KV"
+id = "631cd291bdc44b7e8a6a7c639f0a3015"
+
+[assets]
+directory = "./public"
+not_found_handling = "single-page-application"
+
+# Writes live in Durable Objects (SQLite-backed, own free allowance); KV stays
+# bound as a read fallback because its free-tier puts are capped per day.
+[[durable_objects.bindings]]
+name = "STORE_DO"
+class_name = "StoreDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["StoreDO"]
