@@ -149,12 +149,55 @@
     live.dishes = menus.length;
   }
 
+  // Suggestions that know the clock and the kitchen's own opening hours. A
+  // breakfast rail at 9am should offer dosa, not biryani, and it should never
+  // offer a kitchen that is shut.
+  function daypart() {
+    var h = new Date().getHours();
+    if (h < 11) return 'breakfast';
+    if (h < 16) return 'lunch';
+    if (h < 19) return 'snacks';
+    if (h < 23) return 'dinner';
+    return 'latenight';
+  }
+  var AFFINITY = {
+    breakfast: ['South Indian', 'Cakes', 'Healthy', 'Street Food', 'Desserts'],
+    lunch: ['Biryani', 'North Indian', 'Chinese', 'South Indian', 'Street Food'],
+    snacks: ['Street Food', 'Momos', 'Pizza', 'Burgers', 'Chinese', 'Cakes'],
+    dinner: ['Biryani', 'North Indian', 'Chinese', 'Seafood', 'Burgers', 'Pizza'],
+    latenight: ['Street Food', 'Burgers', 'Momos', 'Chinese', 'Pizza']
+  };
+  var RAIL_TITLE = {
+    breakfast: 'Breakfast in ',
+    lunch: 'Lunch in ',
+    snacks: 'Something now in ',
+    dinner: 'Dinner in ',
+    latenight: 'Late-night in '
+  };
+  function byDaypart(rows) {
+    var order = AFFINITY[daypart()] || [];
+    return rows.slice().sort(function (a, b) {
+      var ia = order.indexOf(a.cuisine);
+      var ib = order.indexOf(b.cuisine);
+      if (ia < 0) ia = order.length + 1;
+      if (ib < 0) ib = order.length + 1;
+      if (ia !== ib) return ia - ib;
+      return b.rating - a.rating;
+    });
+  }
+
   function paint() {
-    var open = list.filter(function (r) { return r.open; }).sort(function (a, b) { return b.rating - a.rating; });
-    picks = open.slice(0, 12);
+    var open = list.filter(function (r) { return r.open; });
+    picks = byDaypart(open).slice(0, 12);
+    var railHead = document.querySelector('#special h2');
+    if (railHead) {
+      var label = (RAIL_TITLE[daypart()] || 'Top restaurants in ') + (state.city || '');
+      railHead.innerHTML = label + '<i class="toy tree" aria-hidden="true"></i>';
+    }
     $('#address').textContent = (cities[state.city] || '') + ', ' + state.city;
-    var cityEl = $('.city');
-    if (cityEl) cityEl.textContent = state.city;
+    Array.prototype.forEach.call(document.querySelectorAll('.city'), function (node) {
+      node.textContent = profile.city || state.city;
+    });
     $('#popular').innerHTML = picks.map(card).join('');
     var cat = $('#categories');
     if (cat) cat.innerHTML = [0, 1, 2, 5, 4, 3, 6, 7, 8, 9, 10, 11].map(function (n) { return '<button data-go="category" data-id="' + n + '" class="cat">' + art(n) + CATS[n] + '</button>'; }).join('');
@@ -498,6 +541,13 @@
         if (p && current && (current.page === 'cart' || current.page === 'review')) decorateBill();
       });
     }
+    if (page === 'genie') {
+      // The cart button in the composer must be the server's cart, never a memory
+      // of one, or a refusal can sit next to an item that is not there.
+      refreshCart().catch(function () {});
+      var sub = $('.chatintro small');
+      if (sub) sub.textContent = 'Live kitchen · ' + (profile.city || state.city);
+    }
     if (page === 'menu') {
       var banner = $('.content .banner.accent');
       if (banner) {
@@ -552,10 +602,29 @@
     allergen_conflict: 'That dish has an allergen you asked me to avoid',
     diet_conflict: 'That dish does not match your diet',
     guardrail_violation: 'That dish breaks one of your food rules',
+    reply_regrounded: 'I re-checked the numbers against the kitchen',
     empty_cart: 'Your cart is empty',
     restaurant_closed: 'That kitchen is closed right now',
     cart_restaurant_mismatch: 'One cart, one kitchen',
   };
+
+  // The cart button in the composer is derived from the same order the card shows,
+  // never from a separate fetch that can land a turn late.
+  function renderTrace(steps, trace) {
+    if (!trace) return;
+    trace.innerHTML = steps.map(function (step) {
+      var line = step && typeof step === 'object' ? step.text : step;
+      return String(line == null ? '' : line);
+    }).filter(Boolean).join('<br>');
+  }
+
+  function setComposerCart(text) {
+    var btn = document.querySelector('.bottom .primary');
+    if (!btn) return;
+    if (!text) { btn.textContent = ''; btn.hidden = true; return; }
+    btn.hidden = false;
+    btn.textContent = text;
+  }
 
   function bubble(html, mine) {
     var el = document.createElement('div');
@@ -572,10 +641,11 @@
     box.appendChild(reply);
     var trace = reply.querySelector('.trace');
     var say = reply.querySelector('.say');
-    var steps = [];
+    var steps = [];   // [{ tool, text }], one line per tool, retries replace
     var cards = document.createElement('div');
     reply.appendChild(cards);
     $('.content').scrollTop = $('.content').scrollHeight;
+    setComposerCart('');
     var res;
     try {
       res = await fetch(BASE + '/api/chat', {
@@ -609,20 +679,38 @@
         try { frame = JSON.parse(line.slice(6)); } catch (e) { continue; }
         if (frame.type === 'session') window.__sid = frame.session_id;
         if (frame.type === 'tool_call') {
-          steps.push('· ' + (PLAIN[frame.name] || frame.name.replace(/_/g, ' ')) + '…');
-          trace.innerHTML = steps.join('<br>');
+          // Narration before a tool call is not the answer: start the visible reply
+          // fresh, so the final text is not the model's preamble plus its answer.
+          textSoFar = '';
+          say.innerHTML = '';
+          var callText = '· ' + (PLAIN[frame.name] || frame.name.replace(/_/g, ' ')) + '…';
+          // One line per tool for the whole turn: a retried search updates its own
+          // line instead of stacking another copy of the same step.
+          var existing = null;
+          for (var k = 0; k < steps.length; k += 1) if (steps[k].tool === frame.name) existing = steps[k];
+          if (existing) existing.text = callText;
+          else steps.push({ tool: frame.name, text: callText });
+          renderTrace(steps, trace);
         }
         if (frame.type === 'tool_result') {
           var label = PLAIN[frame.name] || frame.name.replace(/_/g, ' ');
-          if (frame.ok) steps[steps.length - 1] = '✓ ' + label.replace(/…$/, '') + (frame.summary ? ' · ' + frame.summary : '');
-          else steps[steps.length - 1] = '✓ ' + label.replace(/…$/, '') + ' · ' + (PLAIN_ERROR[(frame.error && frame.error.code) || ''] || 'not possible');
-          trace.innerHTML = steps.join('<br>');
+          var resultText = frame.ok
+            ? '✓ ' + label + (frame.summary ? ' · ' + frame.summary : '')
+            : '✓ ' + label + ' · ' + (PLAIN_ERROR[(frame.error && frame.error.code) || ''] || 'not possible');
+          var doneStep = null;
+          for (var j = 0; j < steps.length; j += 1) if (steps[j].tool === frame.name) doneStep = steps[j];
+          if (doneStep) doneStep.text = resultText;
+          else steps.push({ tool: frame.name, text: resultText });
+          renderTrace(steps, trace);
         }
         if (frame.type === 'token' || frame.type === 'delta') { textSoFar += frame.text || ''; say.innerHTML = esc(textSoFar); }
         if (frame.type === 'preview') {
           lastPreview = frame.data;
+          mirror({ items: frame.data.items });
+          var n = frame.data.totals.item_count || (frame.data.items || []).length;
+          setComposerCart('In cart · ' + n + (n === 1 ? ' item' : ' items') + ' · to pay ₹' + frame.data.totals.total);
           cards.innerHTML = '<div class="banner"><b>' + (frame.data.restaurant ? esc(frame.data.restaurant.name) : 'Your order') + '</b>' +
-            '<small>' + (frame.data.items || []).map(function (i) { return esc(i.name) + ' × ' + i.qty; }).join(' · ') + '</small>' +
+            '<small>' + (frame.data.items || []).map(function (i) { return esc(i.name) + ' × ' + i.qty + ' · ₹' + i.line_total; }).join(' · ') + '</small>' +
             '<div class="bill total">To pay <span>₹' + frame.data.totals.total + '</span></div>' +
             '<button class="primary" data-go="place-chat" data-confirm="' + frame.data.confirmation_id + '">Place order · ₹' + frame.data.totals.total + '</button></div>';
         }
@@ -632,8 +720,33 @@
           openPage('done', frame.data.id, true);
           track(frame.data.id);
         }
-        if (frame.type === 'cart') mirror(frame.cart);
-        if (frame.type === 'guard') { steps.push('⚠ ' + (PLAIN_ERROR[frame.code] || 'a food rule applied')); trace.innerHTML = steps.join('<br>'); }
+        if (frame.type === 'cart') {
+          mirror(frame.cart);
+          var c = frame.cart && frame.cart.totals;
+          if (c && c.item_count) setComposerCart('In cart · ' + c.item_count + (c.item_count === 1 ? ' item' : ' items') + ' · to pay ₹' + c.total);
+        }
+        if (frame.type === 'guard') {
+          steps.push({ tool: 'guard', text: '⚠ ' + (PLAIN_ERROR[frame.code] || 'a food rule applied') });
+          renderTrace(steps, trace);
+        }
+        if (frame.type === 'done') {
+          // The server's final line is authoritative: it has been grounded against
+          // this turn's tool results, so it replaces anything streamed before it.
+          var finalLine = (typeof frame.text === 'string' && frame.text.trim()) ? frame.text : textSoFar.trim();
+          if (!finalLine && lastPreview) {
+            var items = (lastPreview.items || []).map(function (i) { return i.qty + ' x ' + i.name; }).join(', ');
+            finalLine = (lastPreview.restaurant ? lastPreview.restaurant.name : 'That kitchen') + ': ' + items +
+              '. To pay ₹' + lastPreview.totals.total + ', about ' + lastPreview.eta_minutes + ' minutes. Shall I place it?';
+          }
+          if (!finalLine) finalLine = 'I could not put that together. Try naming a dish, a cuisine or a budget.';
+          // One screen, one total: the sentence quotes the to-pay figure the card
+          // and the bar show, so three numbers never disagree.
+          if (lastPreview && lastPreview.totals && finalLine.indexOf('₹' + lastPreview.totals.total) === -1) {
+            finalLine = finalLine.replace(/\s*$/, '') + ' To pay ₹' + lastPreview.totals.total + ' including delivery and taxes.';
+          }
+          textSoFar = finalLine;
+          say.textContent = finalLine;
+        }
         if (frame.type === 'error') { trace.textContent = (frame.error && frame.error.message) || 'Genie hit a problem.'; }
       }
       $('.content').scrollTop = $('.content').scrollHeight;
@@ -800,6 +913,17 @@
       openPage('done', btn.dataset.id, true);
       return;
     }
+    if (go === 'genie-voice') {
+      event.preventDefault();
+      event.stopPropagation();
+      openPage('genie');
+      setTimeout(function () {
+        var input = document.querySelector('#ask input');
+        if (input) input.focus();
+        if (window.TWIGGY && window.TWIGGY.voice) window.TWIGGY.voice.start();
+      }, 350);
+      return;
+    }
     if (go === 'ask') {
       event.preventDefault();
       event.stopPropagation();
@@ -851,5 +975,26 @@
     }
   })();
 
-  window.TWIGGY = { api: api, base: function () { return BASE; }, live: live, profile: function () { return profile; } };
+  window.TWIGGY = { api: api, base: function () { return BASE; }, live: live, profile: function () { return profile; }, renderTrace: renderTrace };
 })();
+
+  // The undecided section's example asks: one tap fills Genie's input, opens it
+  // with the mic ready, and sends the words, so the visitor never has to compose
+  // a prompt to get help.
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-ask]') : null;
+    if (!btn) return;
+    e.preventDefault();
+    var text = btn.getAttribute('data-ask') || '';
+    var go = document.querySelector('[data-go="genie-voice"]');
+    if (go) go.click();
+    setTimeout(function () {
+      var input = document.querySelector('#ask input');
+      if (input) { input.value = text; input.focus(); }
+      var form = document.querySelector('#ask');
+      if (form) {
+        if (form.requestSubmit) form.requestSubmit();
+        else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      }
+    }, 350);
+  });

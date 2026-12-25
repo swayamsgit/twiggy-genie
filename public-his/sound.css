@@ -1,0 +1,20 @@
+/* The Christmas track's stop control. Small, always on screen, in the site's own
+   colours, and clear of the dock on a phone. */
+#sound{
+  position:fixed;z-index:24;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 13px;border:1px solid #e6e6e8;border-radius:999px;
+  background:#ffffffe6;backdrop-filter:blur(6px);color:#202126;
+  font:inherit;font-size:.82rem;line-height:1;letter-spacing:.01em;
+  cursor:pointer;box-shadow:0 2px 10px #1414270f;
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease;
+}
+#sound:hover{box-shadow:0 4px 14px #1414271a}
+#sound:focus-visible{outline:2px solid #ff5200;outline-offset:2px}
+#sound svg{flex:none;color:#ff5200}
+#sound.off{color:#676971}
+#sound.off svg{color:#676971}
+@media(max-width:1120px){
+  #sound{bottom:calc(78px + env(safe-area-inset-bottom,0px));padding:8px 11px;font-size:.78rem}
+}
+@media(prefers-reduced-motion:reduce){#sound{transition:none}}

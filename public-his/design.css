@@ -1,0 +1,63 @@
+/* Design pass: richer cards, a little life in the rails, and the undecided
+   section turned into a real hand-off. Everything here is additive; nothing
+   in the base stylesheet is overridden. All motion respects reduced motion. */
+
+/* Cards: a lift on hover, and the photo easing in behind it. */
+.card{border-radius:16px;transition:transform .22s ease,box-shadow .22s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 26px #14142714}
+.card .tile .photo{overflow:hidden;border-radius:16px}
+.card .tile .photo .plate{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.card:hover .tile .photo .plate{transform:scale(1.045)}
+.card .title{letter-spacing:-.015em}
+
+/* Rails: cards arrive in sequence rather than all at once. */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#popular .card{animation:rise .42s both}
+#popular .card:nth-child(1){animation-delay:.02s}
+#popular .card:nth-child(2){animation-delay:.05s}
+#popular .card:nth-child(3){animation-delay:.08s}
+#popular .card:nth-child(4){animation-delay:.11s}
+#popular .card:nth-child(5){animation-delay:.14s}
+#popular .card:nth-child(6){animation-delay:.17s}
+#popular .card:nth-child(n+7){animation-delay:.2s}
+
+/* The undecided section: a real hand-off, not a banner. */
+#undecided{align-items:center;gap:18px}
+#undecided .examples{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-top:10px}
+#undecided .examples .try{flex:0 0 auto;width:auto}
+#undecided .examples span{font-size:.86rem;opacity:.75}
+#undecided .try{
+  border:1px solid #e6e6e8;background:#fff;color:#202126;border-radius:999px;
+  padding:10px 14px;font:inherit;font-size:.86rem;cursor:pointer;
+  transition:border-color .18s ease,color .18s ease,background .18s ease;
+}
+#undecided .try:hover{border-color:#ff5200;color:#ff5200;background:#fff8f4}
+#undecided .try:focus-visible{outline:2px solid #ff5200;outline-offset:2px}
+#undecided .toy{animation:bob 5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+
+@media(max-width:700px){
+  #undecided{flex-direction:column;align-items:flex-start}
+  #undecided .try{font-size:.82rem;padding:9px 12px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .card,.card .tile .photo .plate,#popular .card,#undecided .toy{animation:none!important;transition:none!important;transform:none!important}
+}
+
+/* Below 570px his holiday stylesheet turns .pick into a two-column grid for the
+   gift art. The undecided section now carries an extra example row and a button,
+   so it stacks as one column instead of squeezing the copy into the narrow cell. */
+@media(max-width:570px){
+  #undecided{display:flex!important;flex-direction:column;align-items:flex-start;gap:12px;padding:20px 6%}
+  #undecided .toy{width:44px;align-self:flex-start}
+  #undecided>div{width:100%}
+  #undecided h2{font-size:1.32rem;line-height:1.15}
+  #undecided p{font-size:.9rem;line-height:1.35}
+  #undecided>button{margin:0;padding:11px 18px}
+  #undecided .examples{margin-top:8px}
+  #undecided .try{font-size:.8rem;padding:8px 11px}
+}
+
+#undecided .examples{justify-content:flex-start!important;gap:8px!important}
+#undecided .examples .try{flex:0 0 auto!important;width:auto!important;margin:0!important}

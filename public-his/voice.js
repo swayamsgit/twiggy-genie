@@ -18,6 +18,21 @@
     awaitingConfirm: false,
     lang: localStorage.getItem('twiggy-voice-lang') || 'en-IN',
   };
+  var provider = { stt: false, tts: false, checked: false };
+  async function checkProvider() {
+    if (provider.checked) return provider;
+    try {
+      var res = await fetch((window.TWIGGY && window.TWIGGY.base ? window.TWIGGY.base() : '') + '/api/voice/status', { cache: 'no-store' });
+      if (res.ok) {
+        var body = await res.json();
+        provider.stt = Boolean(body.stt);
+        provider.tts = Boolean(body.tts);
+      }
+    } catch (e) { /* no provider: browser speech */ }
+    provider.checked = true;
+    return provider;
+  }
+
   var SAY = {
     idle: '',
     listening: 'Listening…',
@@ -101,6 +116,21 @@
     var mic = micButton();
     if (mic && !mic.dataset.bound) {
       mic.dataset.bound = '1';
+      // Hold to talk, tap to toggle: both feel right, and a hold that lasts less
+      // than a click still opens the mic for a moment.
+      var pressedAt = 0;
+      mic.addEventListener('pointerdown', function (event) {
+        if (event.pointerType === 'touch') return;
+        pressedAt = Date.now();
+        event.preventDefault();
+        if (!state.listening) start();
+      });
+      mic.addEventListener('pointerup', function (event) {
+        if (event.pointerType === 'touch') return;
+        event.preventDefault();
+        var held = Date.now() - pressedAt;
+        if (state.listening && held > 250) stop();
+      });
       mic.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
@@ -111,11 +141,49 @@
     if (!SR) setState('unsupported');
   }
 
+  async function startViaGnani() {
+    var base = window.TWIGGY && window.TWIGGY.base ? window.TWIGGY.base() : '';
+    if (!navigator.mediaDevices || !window.MediaRecorder) { setState('unavailable'); return; }
+    try {
+      var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      var chunks = [];
+      var rec = new MediaRecorder(stream);
+      state.recorder = rec;
+      rec.ondataavailable = function (event) { if (event.data && event.data.size) chunks.push(event.data); };
+      rec.onstop = async function () {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        setState('thinking');
+        try {
+          var blob = new Blob(chunks, { type: chunks[0] ? chunks[0].type : 'audio/webm' });
+          var res = await fetch(base + '/api/voice/stt?lang=' + encodeURIComponent(state.lang), { method: 'POST', headers: { 'content-type': blob.type }, body: blob });
+          if (!res.ok) { setState('unavailable'); return; }
+          var body = await res.json();
+          var text = (body.transcript || body.text || body.result || '').toString().trim();
+          if (!text) { setState('silent'); return; }
+          var input = document.querySelector('#ask input');
+          if (input) input.value = text;
+          deliver(text);
+        } catch (e) { setState('unavailable'); }
+      };
+      rec.start();
+      state.listening = true;
+      setState('listening');
+    } catch (err) {
+      state.listening = false;
+      if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) setState('denied');
+      else if (err && err.name === 'NotFoundError') setState('nomic');
+      else setState('unavailable');
+    }
+  }
+
   function start(options) {
     options = options || {};
+    // Gnani first when the deployment has it; the browser API otherwise.
+    if (provider.stt && !options.forceBrowser) { startViaGnani(); return; }
     if (!SR) { setState('unsupported'); return; }
     if (state.listening) return;
     if (synth) synth.cancel();
+    if (state.audio) { try { state.audio.pause(); } catch (e) { /* already stopped */ } state.speaking = false; }
     var rec = new SR();
     rec.lang = state.lang;
     rec.interimResults = true;
@@ -181,6 +249,11 @@
   }
 
   function stop() {
+    if (state.recorder && state.recorder.state === 'recording') {
+      try { state.recorder.stop(); } catch (e) { /* already stopped */ }
+      state.listening = false;
+      return;
+    }
     if (state.rec) { try { state.rec.stop(); } catch (e) { /* already stopped */ } }
     state.listening = false;
     setState('idle');
@@ -211,8 +284,38 @@
     return /\b(yes|yeah|yep|sure|okay|ok|confirm|confirmed|place it|place the order|go ahead|do it|haan|han|ha|theek hai|thik hai|kar do|kardo)\b/i.test(text);
   }
 
+  async function speakViaGnani(text) {
+    var base = window.TWIGGY && window.TWIGGY.base ? window.TWIGGY.base() : '';
+    try {
+      setState('speaking');
+      state.speaking = true;
+      var res = await fetch(base + '/api/voice/tts?lang=' + encodeURIComponent(state.lang), {
+        method: 'POST',
+        headers: { 'content-type': 'text/plain' },
+        body: text,
+      });
+      if (!res.ok) { state.speaking = false; setState('idle'); return false; }
+      var blob = await res.blob();
+      var audio = new Audio(URL.createObjectURL(blob));
+      state.audio = audio;
+      audio.onended = function () { state.speaking = false; setState('idle'); };
+      await audio.play();
+      return true;
+    } catch (e) {
+      state.speaking = false;
+      setState('idle');
+      return false;
+    }
+  }
+
   function speak(text) {
-    if (!synth || !state.voiceOn || !text) return;
+    if (!state.voiceOn || !text) return;
+    if (provider.tts) { speakViaGnani(String(text)).then(function (ok) { if (!ok) speakBrowser(text); }); return; }
+    speakBrowser(text);
+  }
+
+  function speakBrowser(text) {
+    if (!synth || !text) return;
     try {
       synth.cancel();
       var clean = String(text)
