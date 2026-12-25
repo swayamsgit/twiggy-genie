@@ -48,6 +48,7 @@ export const ERROR_CODES = {
   agent_failed: [500, 'The model or planner failed. The turn is safe to retry.'],
   output_scrubbed: [500, 'Model output failed the safety scrub and was withheld.'],
   reply_regrounded: [200, 'The model stated a price, ETA or count its tools never returned, so the reply was replaced with a line built from the tool results.'],
+  reply_relanguaged: [200, 'The reply drifted out of the language the user wrote in, so it was rewritten in that language before it was shown.'],
   server_misconfigured: [500, 'A required secret is missing on the server.'],
   tool_failed: [500, 'An MCP tool call failed.'],
   unknown_tool: [400, 'No MCP tool by that name.'],
