@@ -61,3 +61,13 @@
 
 #undecided .examples{justify-content:flex-start!important;gap:8px!important}
 #undecided .examples .try{flex:0 0 auto!important;width:auto!important;margin:0!important}
+
+/* The composer's primary button carries the cart line ("In cart · 2 items · to
+   pay ₹508"). On a phone it must wrap or shrink, never clip to an empty pill. */
+@media(max-width:520px){
+  .bottom .primary{
+    min-width:0;flex:1 1 auto;height:auto;min-height:44px;
+    white-space:normal;line-height:1.15;text-align:center;
+    padding:10px 12px;font-size:.86rem;
+  }
+}

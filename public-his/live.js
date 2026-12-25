@@ -88,7 +88,11 @@
       city: r.city,
       rating: r.rating,
       eta: r.eta_minutes,
-      cat: Math.max(0, CATS.indexOf(r.cuisine)),
+      // Match the cuisine to its tile properly. The old Math.max(0, indexOf) sent
+      // every unrecognised cuisine to Biryani, which is how a seafood place ended
+      // up showing a dosa. Unknown cuisines now fall back to a keyword guess and
+      // then to a neutral tile, never to biryani by accident.
+      cat: catIndex(r.cuisine, r.name),
       open: Boolean(r.is_open && r.accepting_orders),
       cuisine: r.cuisine,
       // No offer exists, so the discount his maths expects is zero: the cart
@@ -184,6 +188,32 @@
       if (ia !== ib) return ia - ib;
       return b.rating - a.rating;
     });
+  }
+
+  var CAT_KEYWORDS = [
+    [/biryani|biriyani|pulao|rice bowl/i, 'Biryani'],
+    [/cake|pastry|bakery|brownie|dessert|sweet|ice ?cream|halwa|jamun/i, 'Desserts'],
+    [/pizza|pasta|italian/i, 'Pizza'],
+    [/chinese|noodle|manchurian|hakka|schezwan|dragon|wok/i, 'Chinese'],
+    [/dosa|idli|vada|sambar|upma|uttapam|south indian|chettinad/i, 'South Indian'],
+    [/burger|fries|sandwich/i, 'Burgers'],
+    [/north indian|tandoor|curry|paneer|butter chicken|naan|mughlai|punjabi/i, 'North Indian'],
+    [/momo|dumpling|dim ?sum/i, 'Momos'],
+    [/healthy|salad|bowl|grill|protein|sprout/i, 'Healthy'],
+    [/chaat|street|pani puri|golgappa|pav bhaji|tikki/i, 'Street Food'],
+    [/sea ?food|fish|prawn|prawns|crab|coastal|malabar/i, 'Seafood']
+  ];
+  function catIndex(cuisine, name) {
+    var direct = CATS.indexOf(cuisine);
+    if (direct >= 0) return direct;
+    var probe = String(cuisine || '') + ' ' + String(name || '');
+    for (var i = 0; i < CAT_KEYWORDS.length; i++) {
+      if (CAT_KEYWORDS[i][0].test(probe)) {
+        var hit = CATS.indexOf(CAT_KEYWORDS[i][1]);
+        if (hit >= 0) return hit;
+      }
+    }
+    return 3; // unknown: a neutral curry tile, never biryani by accident
   }
 
   function paint() {
@@ -623,7 +653,13 @@
     if (!btn) return;
     if (!text) { btn.textContent = ''; btn.hidden = true; return; }
     btn.hidden = false;
-    btn.textContent = text;
+    // On a phone the long form does not fit the composer button and was being
+    // clipped to an empty orange pill. Shorten it there instead of hiding it.
+    var narrow = window.matchMedia && window.matchMedia('(max-width:520px)').matches;
+    var short = text.replace(/^In cart · /, '').replace(' · to pay ', ' · ₹');
+    btn.textContent = narrow ? short : text;
+    btn.setAttribute('title', text);
+    btn.setAttribute('aria-label', text);
   }
 
   function bubble(html, mine) {
@@ -710,7 +746,7 @@
           var n = frame.data.totals.item_count || (frame.data.items || []).length;
           setComposerCart('In cart · ' + n + (n === 1 ? ' item' : ' items') + ' · to pay ₹' + frame.data.totals.total);
           cards.innerHTML = '<div class="banner"><b>' + (frame.data.restaurant ? esc(frame.data.restaurant.name) : 'Your order') + '</b>' +
-            '<small>' + (frame.data.items || []).map(function (i) { return esc(i.name) + ' × ' + i.qty + ' · ₹' + i.line_total; }).join(' · ') + '</small>' +
+            '<small>' + (frame.data.items || []).map(function (i) { return esc(i.label || i.name) + ' × ' + i.qty + ' · ₹' + i.line_total; }).join(' · ') + '</small>' +
             '<div class="bill total">To pay <span>₹' + frame.data.totals.total + '</span></div>' +
             '<button class="primary" data-go="place-chat" data-confirm="' + frame.data.confirmation_id + '">Place order · ₹' + frame.data.totals.total + '</button></div>';
         }
@@ -734,7 +770,7 @@
           // this turn's tool results, so it replaces anything streamed before it.
           var finalLine = (typeof frame.text === 'string' && frame.text.trim()) ? frame.text : textSoFar.trim();
           if (!finalLine && lastPreview) {
-            var items = (lastPreview.items || []).map(function (i) { return i.qty + ' x ' + i.name; }).join(', ');
+            var items = (lastPreview.items || []).map(function (i) { return i.qty + ' x ' + (i.label || i.name); }).join(', ');
             finalLine = (lastPreview.restaurant ? lastPreview.restaurant.name : 'That kitchen') + ': ' + items +
               '. To pay ₹' + lastPreview.totals.total + ', about ' + lastPreview.eta_minutes + ' minutes. Shall I place it?';
           }
