@@ -104,6 +104,19 @@ Also fixed while chasing them: a model turn that used tools but produced no clos
 sentence used to fall through to the deterministic planner and duplicate the whole flow;
 it now summarises the tool results it already has.
 
+## The front end is a client, not the product
+
+The Christmas Express app is one client of the API, and the backend does not depend on
+it. `live.js` maps server records into the shapes the design renders and sends every
+action back to the API: cart mutations, preview, place, tracking, profile, group orders.
+`voice.js` adds speech on top of the same chat stream: recognition fills the composer,
+the turn is the same `/api/chat` call, and a spoken yes presses the same confirmation
+button a click would, so a spoken order still passes the same code gate.
+
+If the front end were replaced tomorrow, nothing in `src/` would change: the contract is
+`/api/openapi.json`, and a test fails if the documented routes, shapes or error codes
+drift from the running router.
+
 ## Files
 
 - `src/index.js` worker routes, auth, SSE, catalogue, coverage

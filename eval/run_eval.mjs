@@ -185,6 +185,18 @@ const summary = {
   dishes_total: cov.dishes_total,
   dishes_searchable: cov.dishes_searchable,
   wall_clock_ms: Date.now() - t0,
+  // Cost: this harness runs on free quotas (Gemini free tier with Groq free tier as
+  // the fallback), so nothing is billed. Model rounds are counted rather than
+  // priced, because the streaming API does not return token counts.
+  cost: {
+    currency: 'USD',
+    amount: 0,
+    billed_services: 0,
+    basis: 'Gemini free tier with Groq free tier fallback; no paid API, no card on file.',
+    model_rounds_estimated: intents.reduce((n, i) => n + i.tool_calls + 1, 0),
+    note: 'Rounds are tool calls plus one planning round per turn; tokens are not exposed by the stream.',
+  },
+  constraints_checked: ['diet_ok', 'no_allergen', 'max_total'],
   results: intents,
   injections,
   coverage: cov.coverage,

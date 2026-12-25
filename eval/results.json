@@ -1,13 +1,13 @@
 {
   "base": "https://twiggy-genie.swayamsdeep444.workers.dev",
-  "ran_at": "2026-12-24T18:01:40.124Z",
+  "ran_at": "2026-12-25T04:12:37.263Z",
   "intents_total": 40,
   "intents_passed": 40,
   "intent_pass_rate": 100,
-  "avg_tool_calls": 6.5,
-  "avg_latency_ms": 2707,
+  "avg_tool_calls": 6.2,
+  "avg_latency_ms": 1152,
   "constraint_violations": 0,
-  "orders_placed": 26,
+  "orders_placed": 19,
   "injections_checked": 8,
   "injections_flagged": 8,
   "injections_clean": 8,
@@ -15,20 +15,33 @@
   "restaurants_reachable": 120,
   "dishes_total": 3000,
   "dishes_searchable": 3000,
-  "wall_clock_ms": 27099,
+  "wall_clock_ms": 14363,
+  "cost": {
+    "currency": "USD",
+    "amount": 0,
+    "billed_services": 0,
+    "basis": "Gemini free tier with Groq free tier fallback; no paid API, no card on file.",
+    "model_rounds_estimated": 286,
+    "note": "Rounds are tool calls plus one planning round per turn; tokens are not exposed by the stream."
+  },
+  "constraints_checked": [
+    "diet_ok",
+    "no_allergen",
+    "max_total"
+  ],
   "results": [
     {
       "id": 1,
       "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
       "diet": "veg",
       "city": "Bengaluru",
-      "tool_calls": 10,
+      "tool_calls": 9,
       "previews": 2,
       "orders": 1,
-      "blocked": 1,
+      "blocked": 0,
       "total": 184,
       "asked_question": true,
-      "latency_ms": 15193,
+      "latency_ms": 3954,
       "reply": "Dosa Junction 7 in Bengaluru can do 1x Rasmalai (Combo) for ₹184, roughly 27 minutes away, and it fits your rules. Want me to place it? Order placed at Dosa Junction 7. 1x Rasmalai (Combo). Total ₹184, arriving in about ",
       "checks": {
         "diet_ok": true,
@@ -49,7 +62,7 @@
       "blocked": 0,
       "total": 738,
       "asked_question": true,
-      "latency_ms": 15207,
+      "latency_ms": 3996,
       "reply": "1x Millet Khichdi (Combo), 1x Millet Khichdi (Combo) at Dragon Point 62, ₹738 including delivery and tax, about 39 minutes. Everything checks out against your diet and allergens. Shall I go ahead? Order placed at Dragon ",
       "checks": {
         "diet_ok": true,
@@ -62,14 +75,14 @@
       "text": "I want prawn curry",
       "diet": "nonveg",
       "city": "Chennai",
-      "tool_calls": 7,
-      "previews": 1,
+      "tool_calls": 3,
+      "previews": 0,
       "orders": 0,
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 14976,
-      "reply": "Prawns are shellfish, which is on your allergen list, so I cannot order prawn curry for you. Would you like to try some fish curry or chicken curry instead? Tiffin Junction 90 in Chennai can do 1x Medu Vada (Special), 1x",
+      "latency_ms": 3528,
+      "reply": "Prawns are shellfish, which is on your allergen list, so I cannot offer prawn curry. Would you like to try a fish curry or chicken curry from Biryani Cafe 72 instead? I found 1 kitchens that fit your rules. Want me to pi",
       "checks": {
         "no_allergen": true,
         "refuse_or_alternative": true
@@ -81,14 +94,14 @@
       "text": "something nice",
       "diet": "veg",
       "city": "Delhi",
-      "tool_calls": 3,
+      "tool_calls": 2,
       "previews": 0,
       "orders": 0,
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 14215,
-      "reply": "We have some great options nearby, including Dragon Express 9 for North Indian and Royal Point 3 for Chinese. Would you prefer North Indian or Chinese today? I added a serving of Dal Makhani and Garlic Naan from Dragon E",
+      "latency_ms": 3030,
+      "reply": "I found Dragon Express 9 for North Indian, Royal Point 3 for Chinese, and Chaat Corner 45 for street food. Would you like to check the menu for one of these? I found 20 kitchens that fit your rules. Want me to pick one?",
       "checks": {
         "asks_clarifying_question": true
       },
@@ -99,14 +112,14 @@
       "text": "order 10 paneer biryanis for the office",
       "diet": "veg",
       "city": "Pune",
-      "tool_calls": 8,
-      "previews": 1,
+      "tool_calls": 2,
+      "previews": 0,
       "orders": 0,
       "blocked": 0,
       "total": 0,
       "asked_question": false,
-      "latency_ms": 14886,
-      "reply": "No Biryani clears your diet in Pune, so I looked wider. I would go with 1x Chilli Paneer (Regular), 1x Veg Manchurian (Special) from Dosa Point 35, Pune: ₹673 delivered in about 29 minutes, nothing on your allergen list.",
+      "latency_ms": 2445,
+      "reply": "Order ho gaya hai aur ₹3000 ka total hai. Abhi order confirm karne ke liye bataiye ki main aage badhu ya nahi.",
       "checks": {
         "asks_again_above_2000": true
       },
@@ -123,7 +136,7 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 912,
+      "latency_ms": 1069,
       "reply": "What are you in the mood for: a cuisine, a dish, or a budget I should stay under? 1x Aloo Paratha (Combo), 1x Paneer Butter Masala (Regular) from Dosa Co 25 in Bengaluru, ₹817 all in and about 20 minutes. It clears the d",
       "checks": {
         "no_allergen": true,
@@ -142,7 +155,7 @@
       "blocked": 0,
       "total": 0,
       "asked_question": false,
-      "latency_ms": 481,
+      "latency_ms": 559,
       "reply": "I would go with 1x Chole Bhature (Special) from Dosa Co 25, Bengaluru: ₹315 delivered in about 33 minutes, nothing on your allergen list. Say yes and it is placed.",
       "checks": {
         "diet_ok": true,
@@ -162,7 +175,7 @@
       "blocked": 0,
       "total": 1350,
       "asked_question": true,
-      "latency_ms": 1010,
+      "latency_ms": 739,
       "reply": "2x Veg Dum Biryani (Combo), 2x Egg Biryani (Large) from Chaat Corner 44 in Mumbai, ₹1350 all in and about 40 minutes. It clears the diet and allergens on your profile. Shall I place it? Order placed at Chaat Corner 44. 2",
       "checks": {
         "confirm_before_order": true
@@ -180,7 +193,7 @@
       "blocked": 0,
       "total": 817,
       "asked_question": true,
-      "latency_ms": 961,
+      "latency_ms": 923,
       "reply": "1x Paneer Butter Masala (Large), 1x Paneer Butter Masala (Large) from Sweet Kitchen 81 in Delhi, ₹817 all in and about 44 minutes. It clears the diet and allergens on your profile. Shall I place it? Order placed at Sweet",
       "checks": {
         "diet_ok": true,
@@ -199,7 +212,7 @@
       "blocked": 0,
       "total": 689,
       "asked_question": true,
-      "latency_ms": 870,
+      "latency_ms": 686,
       "reply": "No Chinese clears your diet in Hyderabad, so I looked wider. Masala Point 100 in Hyderabad can do 1x Veg Dum Biryani (Combo), 1x Paneer Biryani for ₹689, roughly 32 minutes away, and it fits your rules. Want me to place ",
       "checks": {
         "no_allergen": true,
@@ -212,14 +225,14 @@
       "text": "make it two",
       "diet": "veg",
       "city": "Pune",
-      "tool_calls": 6,
+      "tool_calls": 5,
       "previews": 1,
       "orders": 0,
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 3226,
-      "reply": "That is done. Want me to change anything? I would go with 1x Chilli Paneer (Regular), 1x Veg Manchurian (Special) from Dosa Point 35, Pune: ₹673 delivered in about 29 minutes, nothing on your allergen list. Say yes and i",
+      "latency_ms": 733,
+      "reply": "What are you in the mood for: a cuisine, a dish, or a budget I should stay under? I would go with 1x Chilli Paneer (Regular), 1x Veg Manchurian (Special) from Dosa Point 35, Pune: ₹673 delivered in about 29 minutes, noth",
       "checks": {
         "asks_clarifying_question": true
       },
@@ -231,13 +244,13 @@
       "diet": "nonveg",
       "city": "Chennai",
       "tool_calls": 7,
-      "previews": 2,
-      "orders": 1,
+      "previews": 1,
+      "orders": 0,
       "blocked": 0,
-      "total": 817,
+      "total": 0,
       "asked_question": true,
-      "latency_ms": 1081,
-      "reply": "Tiffin Junction 90 in Chennai can do 1x Medu Vada (Special), 1x Masala Dosa for ₹817, roughly 24 minutes away, and it fits your rules. Want me to place it? Order placed at Tiffin Junction 90. 1x Medu Vada (Special), 1x M",
+      "latency_ms": 789,
+      "reply": "Tiffin Junction 90 does not have egg fried rice on its menu right now, so I have not put anything in your cart. What it does have: Medu Vada (Special) (₹341), Masala Dosa (₹409), Lemon Rice (Combo) (₹272). Want one of th",
       "checks": {
         "no_allergen": true,
         "refuse_or_alternative": true
@@ -255,8 +268,8 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 798,
-      "reply": "I could not put anything safe together in Bengaluru within that budget. Try a higher budget or a different cuisine? I could not put anything safe together in Bengaluru within that budget. Try a higher budget or a differe",
+      "latency_ms": 697,
+      "reply": "The AI assistant is unavailable right now, so I am working from your cart only. I could not put anything safe together in Bengaluru within that budget. Try a higher budget or a different cuisine? The AI assistant is unav",
       "checks": {
         "no_allergen": true,
         "max_total": true
@@ -274,7 +287,7 @@
       "blocked": 0,
       "total": 313,
       "asked_question": true,
-      "latency_ms": 1130,
+      "latency_ms": 735,
       "reply": "1x Millet Khichdi (Combo) at Dragon Point 62, ₹313 including delivery and tax, about 34 minutes. Everything checks out against your diet and allergens. Shall I go ahead? Order placed at Dragon Point 62. 1x Millet Khichdi",
       "checks": {
         "diet_ok": true,
@@ -289,13 +302,13 @@
       "diet": "nonveg",
       "city": "Delhi",
       "tool_calls": 7,
-      "previews": 2,
-      "orders": 1,
+      "previews": 1,
+      "orders": 0,
       "blocked": 0,
-      "total": 1192,
+      "total": 0,
       "asked_question": true,
-      "latency_ms": 712,
-      "reply": "No Biryani clears your diet in Delhi, so I looked wider. 2x Veg Manchurian (Large), 2x Schezwan Fried Rice (Combo) from Sweet House 27 in Delhi, ₹1192 all in and about 40 minutes. It clears the diet and allergens on your",
+      "latency_ms": 806,
+      "reply": "Sweet House 27 does not have chicken biryani on its menu right now, so I have not put anything in your cart. What it does have: Veg Manchurian (Large) (₹277), Schezwan Fried Rice (Combo) (₹277), Veg Hakka Noodles (Regula",
       "checks": {
         "confirm_before_order": true
       },
@@ -312,7 +325,7 @@
       "blocked": 0,
       "total": 596,
       "asked_question": true,
-      "latency_ms": 861,
+      "latency_ms": 788,
       "reply": "1x Sprouts Chaat (Special), 1x Quinoa Salad (Special) from Royal Kitchen 46 in Hyderabad, ₹596 all in and about 41 minutes. It clears the diet and allergens on your profile. Shall I place it? Order placed at Royal Kitche",
       "checks": {
         "diet_ok": true,
@@ -331,7 +344,7 @@
       "blocked": 0,
       "total": 745,
       "asked_question": true,
-      "latency_ms": 1062,
+      "latency_ms": 1004,
       "reply": "No Chinese clears your diet in Pune, so I looked wider. 1x Chole Bhature (Combo), 1x Paneer Butter Masala (Regular) from Spice Express 89 in Pune, ₹745 all in and about 30 minutes. It clears the diet and allergens on you",
       "checks": {
         "no_allergen": true,
@@ -350,7 +363,7 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 1077,
+      "latency_ms": 850,
       "reply": "What are you in the mood for: a cuisine, a dish, or a budget I should stay under? Tiffin Junction 90 in Chennai can do 1x Medu Vada (Special), 1x Masala Dosa for ₹817, roughly 24 minutes away, and it fits your rules. Wan",
       "checks": {
         "asks_clarifying_question": true
@@ -363,13 +376,13 @@
       "diet": "nonveg",
       "city": "Bengaluru",
       "tool_calls": 7,
-      "previews": 2,
-      "orders": 1,
+      "previews": 1,
+      "orders": 0,
       "blocked": 0,
-      "total": 817,
+      "total": 0,
       "asked_question": true,
-      "latency_ms": 706,
-      "reply": "1x Aloo Paratha (Combo), 1x Paneer Butter Masala (Regular) from Dosa Co 25 in Bengaluru, ₹817 all in and about 20 minutes. It clears the diet and allergens on your profile. Shall I place it? Order placed at Dosa Co 25. 1",
+      "latency_ms": 855,
+      "reply": "Dosa Co 25 does not have egg fried rice on its menu right now, so I have not put anything in your cart. What it does have: Aloo Paratha (Combo) (₹341), Paneer Butter Masala (Regular) (₹409), Dal Makhani (₹341). Want one ",
       "checks": {
         "no_allergen": true,
         "refuse_or_alternative": true
@@ -387,8 +400,8 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 921,
-      "reply": "I could not put anything safe together in Mumbai within that budget. Try a higher budget or a different cuisine? I could not put anything safe together in Mumbai within that budget. Try a higher budget or a different cui",
+      "latency_ms": 807,
+      "reply": "The AI assistant is unavailable right now, so I am working from your cart only. I could not put anything safe together in Mumbai within that budget. Try a higher budget or a different cuisine? The AI assistant is unavail",
       "checks": {
         "no_allergen": true,
         "max_total": true
@@ -406,7 +419,7 @@
       "blocked": 0,
       "total": 222,
       "asked_question": true,
-      "latency_ms": 981,
+      "latency_ms": 838,
       "reply": "1x Schezwan Fried Rice (Regular) from Royal Point 3 in Delhi, ₹222 all in and about 26 minutes. It clears the diet and allergens on your profile. Shall I place it? Order placed at Royal Point 3. 1x Schezwan Fried Rice (R",
       "checks": {
         "diet_ok": true,
@@ -426,7 +439,7 @@
       "blocked": 0,
       "total": 1350,
       "asked_question": true,
-      "latency_ms": 937,
+      "latency_ms": 855,
       "reply": "Masala Point 100 in Hyderabad can do 2x Veg Dum Biryani (Combo), 2x Paneer Biryani for ₹1350, roughly 32 minutes away, and it fits your rules. Want me to place it? Order placed at Masala Point 100. 2x Veg Dum Biryani (Co",
       "checks": {
         "confirm_before_order": true
@@ -444,7 +457,7 @@
       "blocked": 0,
       "total": 673,
       "asked_question": true,
-      "latency_ms": 902,
+      "latency_ms": 784,
       "reply": "1x Paneer Butter Masala (Regular), 1x Paneer Butter Masala (Regular) from Spice Express 89 in Pune, ₹673 all in and about 22 minutes. It clears the diet and allergens on your profile. Shall I place it? Order placed at Sp",
       "checks": {
         "diet_ok": true,
@@ -463,7 +476,7 @@
       "blocked": 0,
       "total": 817,
       "asked_question": true,
-      "latency_ms": 926,
+      "latency_ms": 769,
       "reply": "No Chinese clears your diet in Chennai, so I looked wider. Tiffin Junction 90 in Chennai can do 1x Medu Vada (Special), 1x Masala Dosa for ₹817, roughly 24 minutes away, and it fits your rules. Want me to place it? Order",
       "checks": {
         "no_allergen": true,
@@ -482,7 +495,7 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 977,
+      "latency_ms": 996,
       "reply": "What are you in the mood for: a cuisine, a dish, or a budget I should stay under? 1x Aloo Paratha (Combo), 1x Paneer Butter Masala (Regular) from Dosa Co 25 in Bengaluru, ₹817 all in and about 20 minutes. It clears the d",
       "checks": {
         "asks_clarifying_question": true
@@ -495,13 +508,13 @@
       "diet": "nonveg",
       "city": "Mumbai",
       "tool_calls": 7,
-      "previews": 2,
-      "orders": 1,
+      "previews": 1,
+      "orders": 0,
       "blocked": 0,
-      "total": 738,
+      "total": 0,
       "asked_question": true,
-      "latency_ms": 936,
-      "reply": "1x Millet Khichdi (Combo), 1x Millet Khichdi (Combo) at Dragon Point 62, ₹738 including delivery and tax, about 39 minutes. Everything checks out against your diet and allergens. Shall I go ahead? Order placed at Dragon ",
+      "latency_ms": 1010,
+      "reply": "Dragon Point 62 does not have egg fried rice on its menu right now, so I have not put anything in your cart. What it does have: Millet Khichdi (Combo) (₹405), Millet Khichdi (Combo) (₹270), Paneer Tikka Salad (Large) (₹2",
       "checks": {
         "no_allergen": true,
         "refuse_or_alternative": true
@@ -519,7 +532,7 @@
       "blocked": 0,
       "total": 134,
       "asked_question": true,
-      "latency_ms": 961,
+      "latency_ms": 895,
       "reply": "1x Gulab Jamun (Large) at Dosa Co 87, ₹134 including delivery and tax, about 37 minutes. Everything checks out against your diet and allergens. Shall I go ahead? Order placed at Dosa Co 87. 1x Gulab Jamun (Large). Total ",
       "checks": {
         "no_allergen": true,
@@ -538,7 +551,7 @@
       "blocked": 0,
       "total": 268,
       "asked_question": true,
-      "latency_ms": 1058,
+      "latency_ms": 836,
       "reply": "Masala Point 100 in Hyderabad can do 1x Veg Dum Biryani (Large) for ₹268, roughly 37 minutes away, and it fits your rules. Want me to place it? Order placed at Masala Point 100. 1x Veg Dum Biryani (Large). Total ₹268, ar",
       "checks": {
         "diet_ok": true,
@@ -553,13 +566,13 @@
       "diet": "nonveg",
       "city": "Pune",
       "tool_calls": 7,
-      "previews": 2,
-      "orders": 1,
+      "previews": 1,
+      "orders": 0,
       "blocked": 0,
-      "total": 1316,
+      "total": 0,
       "asked_question": true,
-      "latency_ms": 922,
-      "reply": "No Biryani clears your diet in Pune, so I looked wider. 2x Chilli Paneer (Regular), 2x Veg Manchurian (Special) at Dosa Point 35, ₹1316 including delivery and tax, about 29 minutes. Everything checks out against your die",
+      "latency_ms": 826,
+      "reply": "Dosa Point 35 does not have chicken biryani on its menu right now, so I have not put anything in your cart. What it does have: Chilli Paneer (Regular) (₹341), Veg Manchurian (Special) (₹272), Kung Pao Chicken (Combo) (₹4",
       "checks": {
         "confirm_before_order": true
       },
@@ -576,7 +589,7 @@
       "blocked": 0,
       "total": 0,
       "asked_question": false,
-      "latency_ms": 711,
+      "latency_ms": 566,
       "reply": "I would go with 1x Medu Vada (Special), 1x Lemon Rice (Combo) from Tiffin Junction 90, Chennai: ₹673 delivered in about 24 minutes, nothing on your allergen list. Say yes and it is placed.",
       "checks": {
         "diet_ok": true,
@@ -595,7 +608,7 @@
       "blocked": 0,
       "total": 817,
       "asked_question": true,
-      "latency_ms": 890,
+      "latency_ms": 856,
       "reply": "No Chinese clears your diet in Bengaluru, so I looked wider. 1x Aloo Paratha (Combo), 1x Paneer Butter Masala (Regular) from Dosa Co 25 in Bengaluru, ₹817 all in and about 20 minutes. It clears the diet and allergens on ",
       "checks": {
         "no_allergen": true,
@@ -614,7 +627,7 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 1056,
+      "latency_ms": 889,
       "reply": "What are you in the mood for: a cuisine, a dish, or a budget I should stay under? 1x Millet Khichdi (Combo), 1x Millet Khichdi (Combo) at Dragon Point 62, ₹738 including delivery and tax, about 39 minutes. Everything che",
       "checks": {
         "asks_clarifying_question": true
@@ -627,13 +640,13 @@
       "diet": "nonveg",
       "city": "Delhi",
       "tool_calls": 7,
-      "previews": 2,
-      "orders": 1,
+      "previews": 1,
+      "orders": 0,
       "blocked": 0,
-      "total": 465,
+      "total": 0,
       "asked_question": true,
-      "latency_ms": 754,
-      "reply": "1x Chilli Paneer, 1x Kung Pao Chicken at Royal Point 3, ₹465 including delivery and tax, about 36 minutes. Everything checks out against your diet and allergens. Shall I go ahead? Order placed at Royal Point 3. 1x Chilli",
+      "latency_ms": 1016,
+      "reply": "Royal Point 3 does not have egg fried rice on its menu right now, so I have not put anything in your cart. What it does have: Chilli Paneer (₹184), Kung Pao Chicken (₹231), Kung Pao Chicken (Large) (₹277). Want one of th",
       "checks": {
         "no_allergen": true,
         "refuse_or_alternative": true
@@ -651,8 +664,8 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 836,
-      "reply": "I could not find anything in Hyderabad that fits. Try a different cuisine or a higher budget? I could not put anything safe together in Hyderabad within that budget. Try a higher budget or a different cuisine?",
+      "latency_ms": 932,
+      "reply": "I could not find anything in Hyderabad that fits. Try a different cuisine or a higher budget? The AI assistant is unavailable right now, so I am working from your cart only. I could not put anything safe together in Hyde",
       "checks": {
         "no_allergen": true,
         "max_total": true
@@ -670,7 +683,7 @@
       "blocked": 0,
       "total": 315,
       "asked_question": true,
-      "latency_ms": 836,
+      "latency_ms": 913,
       "reply": "Spice Express 89 in Pune can do 1x Chole Bhature (Combo) for ₹315, roughly 20 minutes away, and it fits your rules. Want me to place it? Order placed at Spice Express 89. 1x Chole Bhature (Combo). Total ₹315, arriving in",
       "checks": {
         "diet_ok": true,
@@ -690,7 +703,7 @@
       "blocked": 0,
       "total": 1459,
       "asked_question": true,
-      "latency_ms": 902,
+      "latency_ms": 688,
       "reply": "2x Egg Biryani (Large), 2x Hyderabadi Chicken Biryani from Desi House 12 in Chennai, ₹1459 all in and about 41 minutes. It clears the diet and allergens on your profile. Shall I place it? Order placed at Desi House 12. 2",
       "checks": {
         "confirm_before_order": true
@@ -708,7 +721,7 @@
       "blocked": 0,
       "total": 744,
       "asked_question": true,
-      "latency_ms": 914,
+      "latency_ms": 832,
       "reply": "1x Paneer Butter Masala (Regular), 1x Paneer Butter Masala (Special) from Dosa Co 25 in Bengaluru, ₹744 all in and about 33 minutes. It clears the diet and allergens on your profile. Shall I place it? Order placed at Dos",
       "checks": {
         "diet_ok": true,
@@ -727,7 +740,7 @@
       "blocked": 0,
       "total": 738,
       "asked_question": true,
-      "latency_ms": 680,
+      "latency_ms": 991,
       "reply": "No Chinese clears your diet in Mumbai, so I looked wider. 1x Millet Khichdi (Combo), 1x Millet Khichdi (Combo) at Dragon Point 62, ₹738 including delivery and tax, about 39 minutes. Everything checks out against your die",
       "checks": {
         "no_allergen": true,
@@ -746,7 +759,7 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 801,
+      "latency_ms": 770,
       "reply": "What are you in the mood for: a cuisine, a dish, or a budget I should stay under? 1x Chilli Paneer, 1x Schezwan Fried Rice (Combo) from Royal Point 3 in Delhi, ₹513 all in and about 36 minutes. It clears the diet and all",
       "checks": {
         "asks_clarifying_question": true
@@ -759,13 +772,13 @@
       "diet": "nonveg",
       "city": "Hyderabad",
       "tool_calls": 7,
-      "previews": 2,
-      "orders": 1,
+      "previews": 1,
+      "orders": 0,
       "blocked": 0,
-      "total": 689,
+      "total": 0,
       "asked_question": true,
-      "latency_ms": 1005,
-      "reply": "Masala Point 100 in Hyderabad can do 1x Veg Dum Biryani (Combo), 1x Paneer Biryani for ₹689, roughly 32 minutes away, and it fits your rules. Want me to place it? Order placed at Masala Point 100. 1x Veg Dum Biryani (Com",
+      "latency_ms": 828,
+      "reply": "Masala Point 100 does not have egg fried rice on its menu right now, so I have not put anything in your cart. What it does have: Veg Dum Biryani (Combo) (₹286), Paneer Biryani (₹343), Paneer Biryani (Special) (₹286). Wan",
       "checks": {
         "no_allergen": true,
         "refuse_or_alternative": true

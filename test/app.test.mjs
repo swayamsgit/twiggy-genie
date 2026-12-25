@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import worker from '../src/index.js';
 import { MemoryKV } from '../src/store.js';
 import { checkDish, parseBudgetCap, isAffirmative, normaliseAllergens } from '../src/guardrails.js';
-import { sanitizeUntrustedText, travelMinutes, restaurants } from '../src/data.js';
+import { sanitizeUntrustedText, travelMinutes, restaurants, dishes } from '../src/data.js';
 
 const env = { TWIGGY_KV: new MemoryKV(), TOKEN_SECRET: 'test-secret', GEMINI_API_KEY: undefined, GROQ_API_KEY: undefined };
 let ipSeq = 0;
@@ -331,4 +331,62 @@ test('contract: CORS allowlist restricts when configured', async () => {
     { waitUntil() {} },
   );
   assert.notEqual(other.headers.get('access-control-allow-origin'), 'https://evil.example');
+});
+
+test('frontend: the trace renderer never prints a raw object', async () => {
+  const source = await import('node:fs').then((fs) => fs.readFileSync(new URL('../public-his/live.js', import.meta.url), 'utf8'));
+  // Every trace line goes through renderTrace; a stray join() on the step array is
+  // exactly how "[object Object]" reached the screen once already.
+  assert.ok(source.includes('function renderTrace('), 'renderTrace is missing');
+  assert.ok(!/steps\.join\(/.test(source), 'a step array is joined directly, which stringifies objects');
+  assert.ok(!/\.map\(function \(s\) \{ return s\.text; \}\)\.join/.test(source), 'steps are mapped to .text and joined, which drops strings');
+});
+
+// The two classes of follow-up answer, kept apart in code: qualitative dish
+// facts may be estimated and hedged; money, totals and coupons never are.
+import { answerPayloadQuestion, groundReply, systemPrompt } from '../src/agent.js';
+
+const userWithCart = (() => {
+  const dish = dishes.find((d) => d.restaurant_id === restaurants[0].id) || dishes[0];
+  return {
+    profile: { city: restaurants[0].city, diet: 'nonveg', budget: 600 },
+    cart: { restaurant_id: dish.restaurant_id, items: [{ dish_id: dish.id, qty: 2 }] },
+  };
+})();
+
+test('coupon and total questions are answered from the cart, with no invented discount', () => {
+  const answer = answerPayloadQuestion(userWithCart, 'what is the grand total after using the best coupon');
+  assert.ok(answer, 'a coupon question must be answered in code');
+  assert.match(answer, /No coupon is applied/);
+  assert.match(answer, /₹\d+/);
+  assert.doesNotMatch(answer, /\d+% off|coupon code/i);
+});
+
+test('a total question with an ordering verb is left to the planner', () => {
+  assert.equal(answerPayloadQuestion(userWithCart, 'get me a total under 300'), null);
+});
+
+test('a coupon question on an empty cart says there is nothing to total', () => {
+  const answer = answerPayloadQuestion({ profile: {}, cart: null }, 'any discount on this?');
+  assert.match(answer, /nothing in your cart/i);
+});
+
+test('an estimate about a dish survives grounding, a money figure does not', () => {
+  const hedge = 'Usually around six to eight pieces in this one, enough for one hungry person.';
+  assert.equal(groundReply(hedge, [], null, null, 'how many pieces of chicken do I get in this'), hedge);
+  const invented = 'That one is ₹249 and arrives in 25 minutes.';
+  assert.equal(groundReply(invented, [], null, null, 'how many pieces'), 'Tell me the dish or the budget and I will try again.');
+});
+
+test('a number the user themselves said is not treated as invented', () => {
+  const reply = 'Under ₹300 I can find you something.';
+  assert.equal(groundReply(reply, [], null, null, 'something under 300'), reply);
+});
+
+test('the system prompt states the two classes and the referent rule', () => {
+  const prompt = systemPrompt(userWithCart);
+  assert.match(prompt, /never estimated/i);
+  assert.match(prompt, /realistic estimate/i);
+  assert.match(prompt, /means that dish/i);
+  assert.match(prompt, /no coupons/i);
 });

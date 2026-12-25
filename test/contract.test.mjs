@@ -6,7 +6,7 @@ import { ROUTES, buildOpenApi, ERROR_CODES } from '../src/spec.js';
 import { runProbe } from './probe.mjs';
 
 // Routes that are not JSON bodies: an event stream and an HTML page.
-const NOT_JSON = new Set(['POST /api/chat', 'GET /api/orders/{id}/stream', 'GET /api/docs', 'DELETE /mcp', 'GET /group/{token}']);
+const NOT_JSON = new Set(['POST /api/chat', 'GET /api/orders/{id}/stream', 'GET /api/docs', 'DELETE /mcp', 'GET /group/{token}', 'POST /api/voice/stt', 'POST /api/voice/tts']);
 // Documented non-2xx answers that are the correct result, not a failure.
 const EXPECTED_STATUS = { 'GET /mcp': 405 };
 

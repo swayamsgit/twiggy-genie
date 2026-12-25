@@ -78,6 +78,7 @@ export async function runProbe() {
   await hit('POST /api/group/{token}/items', `/api/group/${g.group.token}/items`, { method: 'POST', body: JSON.stringify({ dish_id: dish.id, qty: 1, name: 'Rahul' }) });
   await hit('POST /api/group/{token}/claim', `/api/group/${g.group.token}/claim`, { method: 'POST' }, tok);
   await hit('GET /api/tools', '/api/tools');
+  await hit('GET /api/voice/status', '/api/voice/status');
   await hit('GET /api/config.json', '/api/config.json');
   await hit('DELETE /api/cart', '/api/cart', { method: 'DELETE' }, tok);
   await hit('GET /api/openapi.json', '/api/openapi.json');

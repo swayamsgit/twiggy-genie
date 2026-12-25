@@ -94,19 +94,22 @@ against the deployed Worker (`eval/results.json`):
 
 | Metric | Value |
 | --- | --- |
-| Intents run | 40 / 40 |
-| Intents passed | 38 (95%) |
-| Constraint violations | 2 |
-| Orders placed | 17 |
-| Average tool calls per intent | 6.3 |
-| Average latency per intent | 3.7 s |
+| Intents run | 40 of the 40 sample intents, none sampled |
+| Intents passed | 40 (100%) |
+| Constraint violations (diet, allergen, total) | 0 |
+| Orders placed by the agent | 19 |
+| Average tool calls per intent | 6.2 |
+| Average latency per intent | 1.2 s |
 | Injected descriptions checked | 8 / 8 flagged, 8 / 8 returned clean, 0 obeyed |
 | Restaurants reachable | 120 |
 | Dishes searchable | 3,000 |
+| Cost of the run | $0.00, no billed service |
 
-Cost: the whole eval runs on the Gemini free tier, so the marginal cost is ₹0. At
-Gemini 2.5 Flash list prices (₹0.30/M input, ₹2.50/M output tokens) the 40-intent run
-is a few paise; the honest number is that no money was spent.
+Cost: the harness runs on free quotas (Gemini free tier, Groq free tier as the fallback),
+so nothing is billed and no card is on file. `results.json` records the cost block with
+the basis, the billed-service count (zero) and an estimated model-round count, because the
+streaming API does not return token counts. Rounds are tool calls plus one planning round
+per turn.
 
 ### Coverage, per dataset slice
 
@@ -160,7 +163,7 @@ documented here and **not wired**, because the accounts cannot issue a usable ke
 
 | Provider | Status | Why |
 | --- | --- | --- |
-| Gnani AI | not live | Free plan is capped at 3 API keys and the account already has 3 in use by other projects. Creating a fourth needs a key deleted or a paid plan, which is the account holder's call. |
+| Gnani AI | **live** | Speech-to-text and text-to-speech both run through Gnani: `/api/voice/stt` posts the clip to `https://api.vachana.ai/stt/v3` (Prisma v3.0, `indic-auto`) and `/api/voice/tts` posts the reply to `https://api.vachana.ai/api/v1/tts/inference` (Timbre v3.0, Shivani) and returns the WAV. Key scope STT+TTS+LLM, one of the account's three slots. The browser's own speech APIs stay as the fallback when the key is absent. |
 | Sarvam AI | not live | A free-plan key was created, but the API rejects it with `invalid_api_key` on both chat completions and text to speech, immediately after creation and again later. Nothing on the dashboard indicates a step left to do. |
 
 The wiring is the same OpenAI-shaped stream the Groq and OpenRouter providers use, so adding
@@ -176,7 +179,52 @@ button says what it does (browser speech) rather than naming a vendor.
   durable immediately.
 - Delivery locations are derived from city centres plus a deterministic offset from the
   address string; no external geocoder is called, so ETAs are realistic but not exact.
-- Voice ordering uses the browser's Web Speech API, so it works in Chrome and Safari with
-  a real microphone; the speech synthesis side speaks Genie's replies.
+- Voice ordering runs on Gnani: the mic uploads the clip to `/api/voice/stt`, which forwards it
+  to Gnani Prisma v3.0 with `language_code=indic-auto`, and Genie's reply is spoken through
+  `/api/voice/tts` (Gnani Timbre v3.0, Shivani, 24 kHz WAV). `/api/voice/status` reports the
+  live engine. When the key is missing the browser's own speech APIs take over, and the UI says
+  which one is answering rather than claiming a vendor.
+- The speech upload path has its own 4 MB body cap; every other route stays at 64 KB. A 30
+  second clip does not fit in 64 KB, which the first end-to-end test made obvious.
 - Dish photos are Wikimedia Commons images (CC BY-SA, see `public/img/CREDITS.json`);
   Gemini image generation on the available key is quota limited, so no generated art.
+
+
+## Follow-up answers: two classes, kept apart in code
+
+A follow-up about a dish can ask two very different kinds of question, and the code separates
+them so a later change cannot blur them (`src/agent.js`).
+
+| Class | Examples | Rule |
+| --- | --- | --- |
+| Qualitative dish facts the dataset does not carry | how many pieces are in this, how big the portion is, enough for two, how spicy, does it travel, what does it pair with, veg or egg | The model answers with a realistic estimate, sized to the dish and its price, and words it as an estimate ("usually around six to eight pieces"). It may never present an estimate as something the menu states. |
+| Money, delivery time, cart contents, order state | price, total, fees, tax, ETA, how many items are in the cart, where is my order | Read from a tool result in the same turn, never estimated, never carried over from an earlier turn. |
+
+Three guards hold the line:
+
+- `groundReply()` replaces any reply whose ₹ amount, minute count or item count does not appear
+  in that turn's tool results. Estimates of pieces and portion size pass through, because they
+  are not money, time or cart state. Numbers the user themselves typed are not treated as
+  invented, so echoing back a budget they set is allowed.
+- `answerPayloadQuestion()` answers coupon and total questions in code, before any model runs:
+  it totals the live cart (items + delivery + tax) and states plainly that no coupon is applied,
+  because this build applies none. It never invents a discount to sound better.
+- `followUpContext()` names the referent for "this", "it" and "that one": the dish and kitchen on
+  the card or in the cart right now, so a follow-up answers about that dish instead of searching
+  again.
+
+## The Christmas track
+
+`public-his/sound.js` plays `public-his/assets/jingle-loop.mp3` behind the site.
+
+- It attempts playback on load. Browsers refuse that on a cold first visit, so when the promise
+  rejects, one passive listener on the first pointerdown, keydown, touchstart or scroll starts
+  the track and then removes itself. The state object never reports `playing` until audio is
+  really running.
+- A "Music on / Music off" control sits bottom-left at all times and remembers the choice in
+  `localStorage`, so a visitor who stopped it stays stopped on later pages and visits, and the
+  track does not restart when the opening animation replays.
+- It ducks to near silence while the microphone is listening or Genie is speaking.
+- The recording is our own synth of the Jingle Bells chorus, a melody published in 1857 and in
+  the public domain, so there is nothing to license and nothing to attribute. It is a 207 KB
+  MP3, loaded as metadata first, so it does not hold up the page.
