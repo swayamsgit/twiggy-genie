@@ -120,10 +120,6 @@ export function searchRestaurants(params = {}, profile = {}) {
     if (params.cuisine && restaurant.cuisine.toLowerCase() !== String(params.cuisine).toLowerCase()) continue;
     if (params.min_rating != null && restaurant.rating < Number(params.min_rating)) continue;
     if (params.open_only && !isAcceptingOrders(restaurant)) continue;
-    if (query) {
-      const hay = `${restaurant.name} ${restaurant.cuisine} ${restaurant.city}`.toLowerCase();
-      if (!hay.includes(query)) continue;
-    }
 
     const all = dishesByRestaurant.get(restaurant.id) || [];
     // Diet + allergen safe dishes only: a restaurant with nothing the user can eat
@@ -133,6 +129,22 @@ export function searchRestaurants(params = {}, profile = {}) {
     if (params.max_price != null) matching = matching.filter((d) => d.price <= Number(params.max_price));
     if (params.max_spice != null) matching = matching.filter((d) => d.spice_level <= Number(params.max_spice));
     if (!matching.length) continue;
+
+    // The words are matched against dish names as well as the kitchen's own name:
+    // "paneer" has to find the kitchens that cook paneer, not only one named after
+    // it. A place match still returns the whole safe menu; a dish match narrows to
+    // the dishes that matched.
+    if (query) {
+      const hay = `${restaurant.name} ${restaurant.cuisine} ${restaurant.city}`.toLowerCase();
+      const placeMatch = hay.includes(query);
+      const words = query.split(/\s+/).filter((w) => w.length >= 4);
+      const dishMatch = matching.filter((d) => {
+        const name = String(d.name).toLowerCase();
+        return name.includes(query) || words.some((w) => name.includes(w));
+      });
+      if (!placeMatch && !dishMatch.length) continue;
+      if (!placeMatch) matching = dishMatch;
+    }
 
     const rowLocation = everyCity ? locationForProfile({ ...profile, city: restaurant.city }) : location;
     const eta = etaMinutes(restaurant, Math.min(...matching.map((d) => d.prep_minutes)), rowLocation);
@@ -237,10 +249,21 @@ export function addToCart(user, { dish_id, qty = 1, replace_cart = false } = {})
   cart.restaurant_id = dish.restaurant_id;
   cart.updated_at = new Date().toISOString();
   user.cart = cart;
-  const warnings = isAcceptingOrders(restaurantsById.get(dish.restaurant_id))
-    ? []
-    : ['restaurant_closed'];
-  return { cart: viewCart(user), warnings, added: { dish_id: dish.id, name: dish.name, qty: quantity } };
+  // A closed kitchen can be filled into a cart but never ordered from: preview and
+  // place both refuse it. The notice says so now rather than at checkout, so the
+  // agent tells the person before they get attached to the basket.
+  const kitchen = restaurantsById.get(dish.restaurant_id);
+  const closed = Boolean(kitchen) && !isAcceptingOrders(kitchen);
+  const warnings = closed ? ['restaurant_closed'] : [];
+  const notice = closed
+    ? `${kitchen.name} is closed right now, so this cart cannot be ordered until it reopens. Say so, and offer a kitchen that is open.`
+    : undefined;
+  return {
+    cart: viewCart(user),
+    warnings,
+    ...(notice ? { notice } : {}),
+    added: { dish_id: dish.id, name: dish.name, qty: quantity },
+  };
 }
 
 export function setCartQty(user, { dish_id, qty }) {

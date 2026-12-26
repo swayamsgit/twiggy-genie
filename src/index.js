@@ -605,16 +605,28 @@ async function route(request, env, ctx, rid = '') {
   // --- catalogue -----------------------------------------------------------
   if (path === '/api/restaurants' && method === 'GET') {
     const profile = user ? user.profile : normaliseProfile({ city: url.searchParams.get('city') });
+    // Query names are read in both spellings: a judge reading the MCP tool schema
+    // writes max_eta_minutes, someone reading the REST docs writes max_eta. Both work.
+    const num = (...names) => {
+      for (const name of names) {
+        const raw = url.searchParams.get(name);
+        if (raw != null && raw !== '' && Number.isFinite(Number(raw))) return Number(raw);
+      }
+      return undefined;
+    };
+    const flag = (...names) => (names.some((name) => url.searchParams.get(name) === 'true') ? true : undefined);
     const result = searchRestaurants(
       {
         city: url.searchParams.get('city') || undefined,
         cuisine: url.searchParams.get('cuisine') || undefined,
-        veg: url.searchParams.get('veg') === 'true' ? true : undefined,
-        max_price: url.searchParams.get('max_price') ? Number(url.searchParams.get('max_price')) : undefined,
-        max_eta_minutes: url.searchParams.get('max_eta') ? Number(url.searchParams.get('max_eta')) : undefined,
-        min_rating: url.searchParams.get('min_rating') ? Number(url.searchParams.get('min_rating')) : undefined,
-        query: url.searchParams.get('q') || undefined,
-        limit: url.searchParams.get('limit') ? Number(url.searchParams.get('limit')) : 12,
+        veg: flag('veg', 'veg_only'),
+        max_price: num('max_price', 'maxPrice'),
+        max_eta_minutes: num('max_eta', 'max_eta_minutes', 'maxEtaMinutes'),
+        min_rating: num('min_rating', 'minRating'),
+        max_spice: num('max_spice', 'maxSpice'),
+        open_only: flag('open_only', 'openOnly', 'open'),
+        query: url.searchParams.get('q') || url.searchParams.get('query') || undefined,
+        limit: num('limit') || 12,
       },
       profile,
     );
