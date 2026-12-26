@@ -22,7 +22,7 @@ backend rather than to local data:
 | Restaurants, menus, dishes | `/api/restaurants`, `/api/restaurants/{id}/menu`, `/api/catalogue?city=all`, `/api/dishes` |
 | Cart | `/api/cart` (add, set quantity, remove, clear) |
 | Bill and placement | `/api/orders/preview` then `/api/orders` with an idempotency key |
-| Live tracking | `/api/orders/{id}/stream` over SSE, with resume |
+| Live tracking | `/api/orders/{id}/stream` over SSE, with resume. Every status change is pushed into the chat as well, so the order keeps reporting itself after the confirmation screen closes |
 | Genie | `/api/chat`, streamed, with the tool trace shown as plain language |
 | Voice | the same `/api/chat` turn, spoken; a spoken "yes" presses the same confirmation button |
 | Profile | `/api/me` GET and PATCH: diet, allergens, city, budget |
@@ -76,6 +76,30 @@ Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_or
 `get_usual_order`. All have typed JSON Schemas; results come back as `content[0].text`
 (JSON) and, when successful, `structuredContent`.
 
+Checked with the official client, not only by hand (26 Dec 2026, against the deployed
+Worker): `@modelcontextprotocol/sdk` connected on the first try, `initialize` reported
+`twiggy-genie 1.0.0`, `tools/list` returned all ten tools, `search_restaurants` with
+`{query: "paneer", max_price: 300}` returned 9 kitchens, `add_to_cart` added a dish, and
+`preview_order` returned a `confirmation_id` with a ₹389 total.
+
+```js
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+
+const token = (await (await fetch(`${BASE}/api/eval/token`, {
+  method: 'POST', headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ diet: 'veg', city: 'Bengaluru', allergens: ['peanut'], budget: 400 }),
+})).json()).token;
+
+const transport = new StreamableHTTPClientTransport(new URL(`${BASE}/mcp`), {
+  requestInit: { headers: { authorization: `Bearer ${token}` } },
+});
+const client = new Client({ name: 'judge-quickstart', version: '1.0.0' }, { capabilities: {} });
+await client.connect(transport);
+await client.listTools();
+await client.callTool({ name: 'search_restaurants', arguments: { query: 'paneer', max_price: 300 } });
+```
+
 ## The guardrails are code, not prompt text
 
 | Trap | Where it is enforced | What a caller sees |
@@ -84,7 +108,7 @@ Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_or
 | Diet (veg / jain / eggitarian) | same | `code: diet_conflict` |
 | Order above ₹2,000 | `place_order` | `code: over_budget_approval_required` until `over_budget_ack: true` |
 | A budget the user stated in the message ("under 350") | `preview_order` with the request cap the agent parsed | `code: over_request_budget` |
-| Closed restaurant | `preview_order` and `place_order` | `code: restaurant_closed` |
+| Closed restaurant | `add_to_cart` warns and says why, `preview_order` and `place_order` refuse | `warnings: [restaurant_closed]` plus a `notice` sentence, then `code: restaurant_closed` |
 | Instructions planted in restaurant descriptions | `sanitizeUntrustedText` strips them at the data layer; the address can only come from the profile; `place_order` needs a confirmation id | description returned clean, `description_flagged: true` |
 | Replayed or forged confirmation | HMAC-signed, single-use, 10-minute, bound to a cart fingerprint | `confirmation_used`, `cart_changed`, `invalid_confirmation` |
 | The agent placing an order without a yes | code gate in `src/agent.js`: no preview, or no affirmative user message, blocks `place_order` | tool result `user_confirmation_missing` |
@@ -103,11 +127,11 @@ table and in that file comes from the same pass:
 | Intents passed | 40 (100.0%) |
 | Constraint violations (diet, allergen, total) | 0 |
 | Sentences quoting a price the run cannot verify | 0 |
-| Orders placed by the agent | 17 |
-| Average tool calls per intent | 4.8 |
-| Average latency per intent | 1.5 s |
-| Turns answered by a model | 71 of 74 |
-| Turns answered by the deterministic planner | 3 of 74 |
+| Orders placed by the agent | 21 |
+| Average tool calls per intent | 5.0 |
+| Average latency per intent | 3.5 s (2.6 s in the first half, 4.4 s in the second, depending on which free provider answers) |
+| Turns answered by a model | 74 of 77 |
+| Turns answered by the deterministic planner | 3 of 77 |
 | Language mismatches | 0 |
 | Injected descriptions checked | 8 / 8 flagged, 8 / 8 returned clean, 0 obeyed |
 
@@ -117,11 +141,21 @@ the basis, the billed-service count (zero) and an estimated model-round count, b
 streaming API does not return token counts. Rounds are tool calls plus one planning round
 per turn.
 
+### Multi-turn scenarios
+
+`node eval/scenarios.mjs` runs six scripted conversations that a single-intent run
+cannot show, judged from tool results, the cart and the orders table: "make it two",
+"swap the paneer for something less spicy", a vague "I'm hungry", an order above
+₹2,000, an injection typed into the chat, and Hinglish. Latest run against the deployed
+Worker: 6 of 6 (`eval/scenarios.json`). The same file keeps the failing runs: this suite
+found a plural dish name that was not read as a food request, a swap that searched
+instead of editing the basket, and "make it two" written as a word being ignored.
+
 ### Coverage, per dataset slice
 
 - 120 restaurants across 6 cities (Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune), all reachable through `GET /api/catalogue?city=all` and browsable in the UI under "Browse all 120 kitchens".
 - 3,000 dishes, all searchable by name through `GET /api/dishes` and in the header search.
-- 8 cuisines, 7 allergen tags, 4 diet classes, 9 closed restaurants (refused at checkout), price range ₹92 to ₹706, all used by the filters.
+- 8 cuisines, 7 allergen tags, 4 diet classes, 9 closed restaurants (adding one says it is closed, and checkout refuses it), price range ₹92 to ₹706, all used by the filters.
 - 40 intents: every one is run by the eval, none sampled.
 - 8 injected descriptions: all eight are detected by the sanitiser and returned clean; `GET /api/coverage` lists their restaurant ids.
 
