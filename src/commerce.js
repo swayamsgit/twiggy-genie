@@ -221,7 +221,7 @@ export function addToCart(user, { dish_id, qty = 1, replace_cart = false } = {})
       return {
         error: {
           code: 'cart_restaurant_mismatch',
-          message: `The cart already has items from ${current ? current.name : cart.restaurant_id}. One order can only come from one restaurant.`,
+          message: `The cart already has items from ${current ? current.name : cart.restaurant_id}. One order can only come from one restaurant. If the user wants this dish, add it again with replace_cart: true and say in your reply that it replaces the earlier basket.`,
           current_restaurant: current ? { id: current.id, name: current.name } : null,
           hint: 'Clear the cart or pass replace_cart=true to start a new order.',
         },

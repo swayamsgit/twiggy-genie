@@ -7,8 +7,8 @@
 
 import { TOOL_DEFS, callTool, summariseResult } from './tools.js';
 import { isAffirmative, isNegative, scrubModelOutput, normaliseDiet, normaliseAllergens, parseBudgetCap } from './guardrails.js';
-import { viewCart, searchRestaurants, getMenu, addToCart, previewOrder, placeOrder, trackOrder, listOrders, usualOrder } from './commerce.js';
-import { restaurantsById, restaurants, dishes, dishesById } from './data.js';
+import { viewCart, clearCart, setCartQty, removeFromCart, searchRestaurants, getMenu, addToCart, previewOrder, placeOrder, trackOrder, listOrders, usualOrder, cancelOrder, DELIVERY_FEE, TAX_RATE } from './commerce.js';
+import { restaurantsById, restaurants, dishes, dishesById, dishesByRestaurant } from './data.js';
 
 const MAX_ROUNDS = 4;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -151,7 +151,9 @@ const PROVIDER_COOLDOWN_MS = 10 * 60 * 1000;
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash'];
 
 async function* geminiStream({ system, messages, apiKey, model, signal, useTools = true }) {
-  const candidates = model ? [model, ...GEMINI_MODELS] : GEMINI_MODELS;
+  // One entry, one model: the pool already lists every model, so retrying the whole
+  // model list inside a single entry only multiplied the time each attempt took.
+  const candidates = model ? [model] : GEMINI_MODELS;
   let res = null;
   let lastDetail = '';
   let firstDetail = '';
@@ -161,7 +163,7 @@ async function* geminiStream({ system, messages, apiKey, model, signal, useTools
     // ?key= query param, so the key travels in the header for every key shape.
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${candidate}:streamGenerateContent?alt=sse`;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
+    const timer = setTimeout(() => controller.abort(), 6000);
     res = await fetch(url, {
       signal: controller.signal,
       method: 'POST',
@@ -276,7 +278,7 @@ function toWorkersAiMessages(system, messages) {
 
 async function* groqStream({ system, messages, apiKey, model = 'openai/gpt-oss-120b', signal, useTools = true }) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const timer = setTimeout(() => controller.abort(), 6000);
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     signal: controller.signal,
     method: 'POST',
@@ -347,6 +349,70 @@ async function* groqStream({ system, messages, apiKey, model = 'openai/gpt-oss-1
   if (usage) yield { type: 'usage', usage };
 }
 
+
+// Cohere: a different vendor with its own free trial allowance, so it does not
+// share a quota with Gemini or Groq. Chat v2 takes OpenAI-shaped messages with a
+// Cohere-shaped tool block.
+function toCohereMessages(system, messages) {
+  const out = [{ role: 'system', content: String(system || '') }];
+  for (const m of messages) {
+    if (m.role === 'user') out.push({ role: 'user', content: String(m.text || '') });
+    else if (m.role === 'assistant') {
+      const parts = [];
+      if (m.text) parts.push({ type: 'text', text: String(m.text) });
+      for (const c of m.toolCalls || []) parts.push({ type: 'tool_call', tool_call: { name: c.name, arguments: JSON.stringify(c.args || {}) } });
+      out.push({ role: 'assistant', content: parts.length ? parts : [{ type: 'text', text: ' ' }] });
+    } else if (m.role === 'tool') {
+      for (const r of m.results) {
+        out.push({ role: 'tool', content: [{ type: 'tool_result', tool_call_id: r.id, content: [{ type: 'document', document: { data: JSON.stringify(r.result) } }] }] });
+      }
+    }
+  }
+  return out;
+}
+
+async function* cohereStream({ system, messages, apiKey, model = 'command-a-03-2025', signal, useTools = true }) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 9000);
+  let res;
+  try {
+    res = await fetch('https://api.cohere.com/v2/chat', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model,
+        messages: toCohereMessages(system, messages),
+        ...(useTools ? { tools: TOOL_DEFS.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.inputSchema } })) } : {}),
+      }),
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    throw new Error(`cohere_${res.status}: ${detail.slice(0, 160)}`);
+  }
+  const json = await res.json();
+  const msg = json.message || {};
+  const parts = msg.content || [];
+  const text = parts.filter((p) => p.type === 'text').map((p) => p.text).join(' ').trim();
+  if (text) yield { type: 'text', text };
+  // Cohere returns tool calls beside the content, not inside it.
+  const calls = (msg.tool_calls || []).concat(parts.filter((p) => p.type === 'tool_call' || p.type === 'function_call'));
+  if (calls.length) {
+    yield {
+      type: 'tool_calls',
+      calls: calls.map((c, i) => {
+        const call = c.tool_call || c.function_call || c;
+        let args = call.arguments || call.parameters || {};
+        if (typeof args === 'string') { try { args = JSON.parse(args); } catch { args = {}; } }
+        return { id: call.id || `co_${i + 1}`, name: call.name, args };
+      }).filter((c) => c.name),
+    };
+  }
+}
+
 // Cloudflare Workers AI. Bound to the Worker itself, so it needs no signup, no key
 // and no card, and it keeps answering when every external provider is out of free
 // quota. It does not stream token by token: the whole answer arrives at once, which
@@ -383,7 +449,7 @@ async function* workersAiStream({ system, messages, ai, model = '@cf/openai/gpt-
 // free slug that still answers and accepts tools for this key.
 async function* openrouterStream({ system, messages, apiKey, model = 'nvidia/nemotron-3.5-lightning:free', signal, useTools = true }) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const timer = setTimeout(() => controller.abort(), 6000);
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     signal: controller.signal,
     method: 'POST',
@@ -485,21 +551,100 @@ function namedDishPhrase(text) {
   return null;
 }
 
+const LIGHT_RE = /salad|khichdi|sprouts|quinoa|grilled|soup|fruit|idli|upma|poha|oats|millet|curd rice|raita|steamed|boiled|rasam|khichuri|sandwich/i;
+const isLightDish = (name) => LIGHT_RE.test(String(name || '').toLowerCase());
+const DESSERT_ANY = /gulab|kheer|halwa|jamun|dessert|rabri|kulfi|jalebi|rasmalai|brownie|cake|chikki|custard|sweet/i;
+
+// The voice path is used in Hindi as much as English, so the words a person actually
+// says are mapped onto the same request shape the English parser already understands.
+const HINDI_WORDS = [
+  [/बिरयानी/g, 'biryani'], [/पनीर/g, 'paneer'], [/डोसा/g, 'dosa'], [/इडली/g, 'idli'], [/वड़ा|वडा/g, 'vada'],
+  [/चावल/g, 'rice'], [/रोटी/g, 'roti'], [/नान/g, 'naan'], [/पराठा/g, 'paratha'], [/समोसा/g, 'samosa'],
+  [/चाट/g, 'chaat'], [/मोमो[ज़ज]?/g, 'momo'], [/केक/g, 'cake'], [/हलवा/g, 'halwa'], [/खीर/g, 'kheer'],
+  [/जलेबी/g, 'jalebi'], [/मिठाई|मीठा/g, 'sweet'], [/तीखा|तेज़/g, 'spicy'], [/हल्का/g, 'light'],
+  [/शाकाहारी|वेज/g, 'veg'], [/बिना प्याज़|प्याज़ नहीं/g, 'no onion'], [/बिना लहसुन|लहसुन नहीं/g, 'no garlic'],
+  [/रुपये|रुपए/g, 'rupees'], [/के अंदर|से कम|तक/g, 'under'], [/के लिए/g, 'for'],
+  [/प्याज़ नहीं|प्याज नहीं|बिना प्याज़|बिना प्याज/g, 'no onion'], [/लहसुन नहीं|बिना लहसुन/g, 'no garlic'],
+];
+
+// Romanised Hindi, which is how most of it arrives as text.
+const HINGLISH_WORDS = [
+  [/\btak\b|\bke andar\b|\bse kam\b/gi, 'rupees'], [/\bmein\b/gi, 'rupees'],
+  [/\bchahiye\b|\bchaiye\b/gi, ''], [/\bbhai\b|\byaar\b|\bplease\b/gi, ''],
+  [/\bkuch\b/gi, 'something'], [/\bpaneer\b/gi, 'paneer'],
+];
+
+function normaliseHindi(text) {
+  let t = ` ${String(text || '').toLowerCase()} `;
+  for (const [re, word] of HINDI_WORDS) t = t.replace(re, ` ${word} `);
+  for (const [re, word] of HINGLISH_WORDS) t = t.replace(re, ` ${word} `);
+  // Numbers people speak, in the same word boundary shape the parser expects.
+  t = t.replace(/(^|\s)(एक|दो|तीन|चार|पांच|पाँच)(\s|$)/g, (m, a, w) => `${a}${{ एक: 'one', दो: 'two', तीन: 'three', चार: 'four', पांच: 'five', पाँच: 'five' }[w]}${a ? ' ' : ''}`);
+  return t.replace(/\s+/g, ' ').trim();
+}
+
+function normaliseHinglish(text) {
+  let t = ` ${String(text || '').toLowerCase()} `;
+  for (const [re, word] of HINGLISH_WORDS) t = t.replace(re, ` ${word} `);
+  return t.replace(/\s+/g, ' ').trim();
+}
+
 function parseRequest(text) {
-  const t = String(text || '').toLowerCase();
+  const raw = String(text || '').toLowerCase();
+  // Hinglish arrives in Latin script as often as Devanagari, so the small map applies
+  // to both; the English parser then reads the result as usual.
+  const t = /[\u0900-\u097F]/.test(raw) ? normaliseHindi(raw) : normaliseHinglish(raw);
   const budget = (() => {
     const m = t.match(/(?:under|below|less than|upto|up to|budget(?: of)?)\s*₹?\s*(\d{2,5})/);
-    return m ? Number(m[1]) : null;
+    if (m) return Number(m[1]);
+    // "for 1500", "with 1500", "1500 for 6 people": the amount is the budget. Three
+    // digits or more, so "for 4" stays a head count.
+    const forAmount = t.match(/\b(?:for|with|around|about|max|maximum)\s*₹?\s*(\d{3,5})\b/);
+    if (forAmount) return Number(forAmount[1]);
+    const leadAmount = t.match(/^(\d{3,5})\s+(?:for|between)\b/);
+    if (leadAmount) return Number(leadAmount[1]);
+    // A rupee sign in a food chat is a budget: "₹1500 for the family".
+    const rupee = t.match(/₹\s?(\d{2,5})\b/);
+    if (rupee) return Number(rupee[1]);
+    // "cheap lunch", "something cheap": a cap is implied. Without one the planner
+    // answers a cheap request with a 1,200 rupee basket.
+    if (/\b(cheap|budget|inexpensive|affordable|low.?cost|economical|broke)\b/.test(t)) return 300;
+    // "500 rupees mein", "do biryani 500 rupees": the amount is the budget.
+    // The amount can come before the limit word: "300 ke andar", "300 under".
+    const numBefore = t.match(/(\d{2,5})\s*(?:rupees|rs|tak|ke andar|se kam|under|below)\b/);
+    if (numBefore) return Number(numBefore[1]);
+    const spoken = t.match(/(\d{2,5})\s*(?:rupees|rs|tak|ke andar|se kam)\b/);
+    if (spoken) return Number(spoken[1]);
+    // "500 ka khana", "300 ki biryani": the amount leads and the dish follows.
+    const leading = t.match(/^(?:₹\s?)?(\d{2,5})\s+(?:ka|ki|ke|rupees?)\b/);
+    if (leading) return Number(leading[1]);
+    // A bare "200" in a food chat is a budget, not a dish.
+    const bare = t.trim().match(/^(?:₹\s?)?(\d{2,5})$/);
+    if (bare) return Number(bare[1]);
+    return null;
   })();
+  // The budget is not a quantity: strip it before reading counts out of the message.
+  const tCount = t.replace(/(?:under|below|less than|upto|up to|budget(?: of)?)\s*₹?\s*\d{2,5}/g, ' ').replace(/\d{2,5}\s*(?:rupees|rs|tak|ke andar|se kam)\b/g, ' ');
   const qty = (() => {
     const m = t.match(/(\d+)\s*(?:x|plates?|portions?|pieces?|bowls?|orders?)/);
     if (m) return Math.min(20, Number(m[1]));
     // "order 10 paneer biryanis": the number sits before the dish, not before a unit.
-    const before = t.match(/(\d{1,3})\s+(?:[a-z]+\s+){0,3}(biryani|biriyani|paneer|dosa|idli|vada|momo|noodle|rice|curry|burger|pizza|cake|roll|sandwich|thali|dish|meal|plate|combo)/i);
+    const before = tCount.match(/(\d{1,3})\s+(?:[a-z]+\s+){0,3}(biryani|biriyani|paneer|dosa|idli|vada|momo|noodle|rice|curry|burger|pizza|cake|roll|sandwich|thali|dish|meal|plate|combo)/i);
     if (before) return Math.min(20, Number(before[1]));
     if (/for (two|2)\b/.test(t)) return 2;
     if (/for (three|3)\b/.test(t)) return 3;
+    // "for 4", "party of 8", "table of 6": the number is the head count.
+    const heads = t.match(/\b(?:for|party of|table of)\s*(\d{1,2})\b/);
+    if (heads) return Math.min(20, Number(heads[1]));
+    const crowd = tCount.match(/(\d{1,3})\s*(?:people|persons?|guests?|plates?|portions?|heads?)\b/);
+    if (crowd) return Math.min(20, Number(crowd[1]));
     if (/make it two/.test(t)) return 2;
+    // "two paneer biryani", "three dosa": a number in front of a dish is a count.
+    const count = t.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten)\b\s+(?:[a-z]+\s+){0,2}(biryani|paneer|dosa|idli|vada|momo|noodle|rice|curry|burger|pizza|cake|roll|sandwich|thali|dish|meal|plate|combo)/);
+    if (count) {
+      const map = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+      return Math.min(20, map[count[1]]);
+    }
     return 1;
   })();
   let cuisine = null;
@@ -511,9 +656,99 @@ function parseRequest(text) {
   }
   const restaurant = [...restaurantsById.values()].find((r) => t.includes(r.name.toLowerCase()));
   const dessert = /dessert|sweet|ice cream|gulab|kheer/.test(t);
-  const spicy = /spicy|hot|fiery/.test(t);
+  const mild = /anything but spicy|not spicy|no spice|not hot|mild|less spicy/.test(t);
+  const spicy = !mild && /spicy|hot|fiery/.test(t);
   const light = /light|healthy|salad/.test(t);
-  return { budget, qty, cuisine, restaurant, dessert, spicy, light, vague: /something nice|anything|whatever|surprise me|make it two/.test(t) };
+  // "arrives in 30 minutes" is part of the request, not decoration.
+  const maxEta = (() => {
+    const m = t.match(/(?:in|within|by|under)\s*(\d{1,2})\s*(?:min|mins|minutes)\b/);
+    return m ? Number(m[1]) : null;
+  })();
+  // What they actually asked to avoid, and which dish words they used. The planner
+  // ranks on these rather than taking whatever the menu lists first.
+  const avoid = [];
+  if (/no onion/i.test(t)) avoid.push('onion');
+  if (/no garlic/i.test(t)) avoid.push('garlic');
+  if (/no peanut|peanut.?free|nut.?free/i.test(t)) avoid.push('peanut');
+  // "no paneer", "without chicken", "skip the cheese": whatever they named to leave
+  // out is a requirement, and the picker filters dish names on it below.
+  const AVOIDABLE = /(onion|garlic|paneer|chicken|mutton|fish|prawns?|eggs?|dairy|cheese|butter|peanut|peanuts|nuts|coconut|mushroom|soya|sugar|gluten|maida|wheat|pork|beef|seafood)/;
+  const AVOID_NORM = { eggs: 'egg', prawns: 'prawn', peanuts: 'peanut', nuts: 'nut' };
+  // "I am allergic to peanuts" is the strongest form of "no peanuts".
+  const allergy = t.match(/\ballerg(?:ic|y)\s+to\s+([a-z]+)/);
+  if (allergy) {
+    const hit = allergy[1].match(AVOIDABLE);
+    if (hit) {
+      const canon = AVOID_NORM[hit[0]] || hit[0];
+      if (!avoid.includes(canon)) avoid.push(canon);
+    }
+  }
+  for (const m of t.matchAll(/\b(?:no|without|skip|avoid|minus)\s+(?:the\s+)?([a-z]+)/g)) {
+    const hit = m[1].match(AVOIDABLE);
+    if (!hit) continue;
+    const canon = AVOID_NORM[hit[0]] || hit[0];
+    if (!avoid.includes(canon)) avoid.push(canon);
+  }
+  const DISH_TERMS = ['biryani','biriyani','dosa','idli','vada','upma','uttapam','paneer','chicken','mutton','fish','prawn','momo','momos','noodle','noodles','manchurian','fried rice','rice','curry','butter masala','thali','burger','pizza','pasta','sandwich','roll','cake','brownie','jamun','halwa','kheer','rasmalai','chole','bhature','paratha','naan','roti','samosa','chaat','pav bhaji'];
+  // A dish word they asked to leave out is not a dish they asked for: "something
+  // spicy, no paneer" must not read as a paneer request.
+  let terms = DISH_TERMS.filter((d) => t.includes(d) && !avoid.some((a) => d.includes(a)));
+  // A fast typist writes "brdyani". One edit or two away from a dish word still means
+  // that dish, and saying so beats answering with an unrelated basket.
+  if (!terms.length) {
+    const words = t.split(/[^a-z]+/).filter((w) => w.length >= 5);
+    const near = (x, y) => {
+      const m = x.length;
+      const n = y.length;
+      let prev = Array.from({ length: n + 1 }, (_, j) => j);
+      for (let i = 1; i <= m; i += 1) {
+        const cur = [i];
+        for (let j = 1; j <= n; j += 1) {
+          cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
+        }
+        prev = cur;
+      }
+      return prev[n];
+    };
+    for (const w of words) {
+      const hit = DISH_TERMS.find((term) => term.length >= 5 && near(w, term) <= (term.length > 7 ? 2 : 1));
+      if (hit && !avoid.some((a) => hit.includes(a))) {
+        terms = [hit];
+        break;
+      }
+    }
+  }
+  // "add a coke": the thing they named is not in the catalogue, and saying so is a
+  // better answer than quietly picking two unrelated dishes.
+  const leadingItem = (t.match(/^(?:add|get me|give me|i want|i need|i'd like|id like)\s+(?:a|an|one|two|three|some)?\s*([a-z]{3,})\b/) || [])[1];
+  // A generic word is not a dish: "add a dessert" is a sweet request, not a search for a
+  // dish literally called dessert.
+  const GENERIC = new Set(['dessert', 'sweet', 'food', 'meal', 'snack', 'something', 'thing', 'stuff', 'drink', 'starter', 'main', 'dish', 'item', 'more', 'another', 'other', 'from', 'different', 'variety', 'options', 'choice']);
+  if (leadingItem && !terms.length && !GENERIC.has(leadingItem) && !dishes.some((d) => d.name.toLowerCase().includes(leadingItem))) terms.push(leadingItem);
+  // Two dishes in one breath ("2 dosa and 1 idli") are two lines, not one request
+  // with a tie-breaker.
+  const lines = (() => {
+    if (!/\band\b|,/.test(t)) return [];
+    const out = [];
+    const re = /(\d{1,3})\s*(?:x\s*)?([a-z]+(?:\s+[a-z]+)?)/g;
+    let m;
+    while ((m = re.exec(t))) {
+      const qty = Number(m[1]);
+      const phrase = m[2].trim();
+      const term = DISH_TERMS.find((d) => phrase.includes(d));
+      if (term && qty >= 1 && qty <= 20) out.push({ qty, term });
+    }
+    return out.length > 1 ? out.slice(0, 4) : [];
+  })();
+  const wantsSweet = dessert || /sweet|dessert|something sweet|mithai/i.test(t);
+  // The exact dish they named, when the catalogue has it: "butter chicken" must not
+  // be answered with any dish that has the word chicken in it.
+  const phrase = namedDishPhrase(t);
+  // Same rule for the exact dish phrase: "no butter chicken" names something to avoid.
+  const phraseAllowed = phrase && !avoid.some((a) => phrase.includes(a)) ? phrase : null;
+  // "anything but spicy" is a constraint, not a shrug: only a bare "anything" is vague.
+  const vague = /something nice|anything|whatever|surprise me|make it two/.test(t) && !spicy && !mild && !cuisine && !terms.length && !budget;
+  return { budget, qty, cuisine, restaurant, phrase: phraseAllowed, lines, maxEta, dessert: wantsSweet, sweet: wantsSweet, spicy, light, avoid, terms, vague: /something nice|anything|whatever|surprise me|make it two/.test(t) };
 }
 
 
@@ -782,10 +1017,249 @@ export function groundReply(text, toolResults, preview, order, userText = '') {
 }
 
 async function deterministicTurn({ user, session, message, secret, emit }) {
-  const cap = Number(session && session.request_budget) || 0;
   const text = String(message || '');
+  const service = serviceIntent(text);
+  if (service === 'cart') {
+    const cartNow = viewCart(user);
+    emit({ type: 'tool_call', name: 'view_cart', args: {}, id: 'det_c1' });
+    emit({ type: 'tool_result', name: 'view_cart', ok: true, summary: `${cartNow.items.length} lines` });
+    if (!cartNow.items.length) {
+      return { text: 'Your cart is empty right now. Tell me a dish, a cuisine or a budget and I will put something in it?', data: null };
+    }
+    const summary = cartNow.items.map((i) => `${i.qty}x ${i.name}`).join(', ');
+    return {
+      text: `Your cart has ${summary} from ${cartNow.restaurant ? cartNow.restaurant.name : 'that kitchen'}, to pay ₹${cartNow.totals.total}${cartNow.eta_minutes ? `, about ${cartNow.eta_minutes} minutes` : ''}. Shall I place it?`,
+      data: null,
+    };
+  }
+  if (service === 'status') {
+    const orders = listOrders(user);
+    if (!orders.length) {
+      return { text: 'You have not placed an order with Twiggy yet, so there is nothing on its way. Tell me what you feel like and I will get one started?', data: null };
+    }
+    const latest = orders[0];
+    return {
+      text: `Your last order is ${latest.items.join(', ')} from ${latest.restaurant}, ₹${latest.total}. It is ${String(latest.status).toLowerCase()} right now.`,
+      data: null,
+    };
+  }
+  if (service === 'clearcart') {
+    clearCart(user);
+    emit({ type: 'tool_call', name: 'clear_cart', args: {}, id: 'det_cc1' });
+    emit({ type: 'tool_result', name: 'clear_cart', ok: true, summary: 'cart empty' });
+    emit({ type: 'cart', cart: viewCart(user) });
+    session.lastPreview = null;
+    return { text: 'Cleared: the cart is empty now. Tell me what you feel like and I will start again.', data: null };
+  }
+  if (service === 'cancel') {
+    const orders = listOrders(user);
+    const cancellable = orders.find((o) => ['placed', 'accepted', 'preparing'].includes(String(o.status).toLowerCase()));
+    if (!cancellable) {
+      return { text: 'You have no order that can be cancelled right now. If you have just placed one, tell me and I will check again?', data: null };
+    }
+    const res = cancelOrder(user, cancellable.order_id, 'user asked to cancel');
+    if (res.error) return { text: res.error.message, data: null };
+    emit({ type: 'tool_call', name: 'cancel_order', args: { order_id: cancellable.order_id }, id: 'det_x1' });
+    emit({ type: 'tool_result', name: 'cancel_order', ok: true, summary: 'cancelled' });
+    return { text: `Cancelled: ${cancellable.items.join(', ')} from ${cancellable.restaurant}, ₹${cancellable.total}. Nothing will be charged.`, data: null };
+  }
   const cart = viewCart(user);
+  const meta = metaIntent(text);
+  if (meta === 'name') return { text: "I'm Genie, the ordering agent inside Twiggy. Tell me what you feel like and I will build the basket, show the bill and place it when you say yes.", data: null };
+  if (meta === 'payment') {
+    return {
+      text: 'There is no payment step in this build: I place the order and the bill is recorded, but no money moves, so UPI, cards and cash are all out of scope here. Everything else is real: the menus, the bill with delivery and tax, the order, and the tracking.',
+      data: null,
+    };
+  }
+  if (meta === 'competitor') {
+    return {
+      text: 'I am not Swiggy or Zomato: I order from this demo catalogue of 120 kitchens across six Indian cities, with their real menus and prices in the dataset. Tell me a dish or a budget and I will work from those kitchens.',
+      data: null,
+    };
+  }
+  if (meta === 'offers') {
+    return {
+      text: 'There are no offers, coupons or discounts in this build, and I will not invent one: the price on the dish is the price, and the bill shows delivery and tax before you confirm, so the total I quote is what gets recorded.',
+      data: null,
+    };
+  }
+  if (meta === 'about') return { text: META_ANSWER, data: null };
+  if (scheduledIntent(text)) {
+    return {
+      text: 'I can only place an order for right now: Twiggy delivers immediately, and a scheduled order is not something this build does yet. Want me to build one to place now, or shall I look again nearer the time?',
+      data: null,
+    };
+  }
+
+  // "add one more", "2 more" act on the line already in the basket.
+  const moreM = /\b(?:add\s+)?(?:one|two|three|\d{1,2})?\s*more\b|\badd another\b|\banother one\b/i.test(text);
+  if (moreM && (cart.items || []).length) {
+    const n = (text.match(/\b(\d{1,2})\s*more\b/) || [])[1];
+    const add = n ? Math.max(1, Math.min(10, Number(n))) : 1;
+    const target = cart.items[cart.items.length - 1];
+    const res = setCartQty(user, { dish_id: target.dish_id, qty: (target.qty || 1) + add });
+    if (!res.error) {
+      const v = viewCart(user);
+      emit({ type: 'tool_call', name: 'add_to_cart', args: { dish_id: target.dish_id, qty: add }, id: 'det_m1' });
+      emit({ type: 'tool_result', name: 'add_to_cart', ok: true, summary: `${v.totals.item_count} in cart` });
+      emit({ type: 'cart', cart: v });
+      // The card on screen must show the new bill, not the one from the last turn.
+      const pv = await previewOrder(user, secret, {});
+      if (pv && !pv.error) {
+        emit({ type: 'tool_call', name: 'preview_order', args: {}, id: 'det_mp' });
+        emit({ type: 'preview', data: pv });
+        session.lastPreview = { at: Date.now(), total: pv.totals ? pv.totals.total : null, items: (pv.items || []).map((i) => `${i.qty}x ${i.name}`), restaurant: pv.restaurant ? pv.restaurant.name : null, eta: pv.eta_minutes };
+      }
+      const total = pv && !pv.error && pv.totals ? pv.totals.total : v.totals.total;
+      const eta = pv && !pv.error ? pv.eta_minutes : v.eta_minutes;
+      return {
+        text: `Added ${add} more ${target.name}, so it is ${v.items.map((i) => `${i.qty}x ${i.name}`).join(', ')} from ${v.restaurant ? v.restaurant.name : 'that kitchen'}, ₹${total} all in${eta ? ` and about ${eta} minutes` : ''}. Shall I place it?`,
+        data: null,
+      };
+    }
+  }
+
+  // "remove the jeera rice" edits the basket instead of building a new one.
+  if (/\b(remove|delete|take out|drop from cart)\b/i.test(text) && (cart.items || []).length) {
+    const said = text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
+    const words = said.split(/\s+/).filter((w) => w.length > 2 && !['remove', 'delete', 'take', 'out', 'drop', 'from', 'cart', 'the', 'and', 'please'].includes(w));
+    const hit = cart.items.find((i) => words.some((w) => String(i.name).toLowerCase().includes(w)));
+    if (hit) {
+      const res = removeFromCart(user, { dish_id: hit.dish_id });
+      if (!res.error) {
+        const v = viewCart(user);
+        emit({ type: 'tool_call', name: 'remove_from_cart', args: { dish_id: hit.dish_id }, id: 'det_r1' });
+        emit({ type: 'tool_result', name: 'remove_from_cart', ok: true, summary: `${v.items.length} lines` });
+        emit({ type: 'cart', cart: v });
+        session.lastPreview = null;
+        let total = v.totals.total;
+        if (v.items.length) {
+          const pv = await previewOrder(user, secret, {});
+          if (pv && !pv.error) {
+            emit({ type: 'tool_call', name: 'preview_order', args: {}, id: 'det_rp' });
+            emit({ type: 'preview', data: pv });
+            session.lastPreview = { at: Date.now(), total: pv.totals ? pv.totals.total : null, items: (pv.items || []).map((i) => `${i.qty}x ${i.name}`), restaurant: pv.restaurant ? pv.restaurant.name : null, eta: pv.eta_minutes };
+            total = pv.totals ? pv.totals.total : total;
+          }
+        }
+        return {
+          text: v.items.length
+            ? `Removed the ${hit.name}. Your cart is now ${v.items.map((i) => `${i.qty}x ${i.name}`).join(', ')}, ₹${total} all in. Shall I place it?`
+            : `Removed the ${hit.name}, so the cart is empty now. Want something else?`,
+          data: null,
+        };
+      }
+    }
+    return {
+      text: `There is no ${words.slice(0, 3).join(' ') || 'item'} in your cart to remove. It has ${cart.items.map((i) => `${i.qty}x ${i.name}`).join(', ')}. Want me to clear it, or take one line out?`,
+      data: null,
+    };
+  }
+
+  const info = infoIntent(text);
+  if (info === 'clearcart') {
+    clearCart(user);
+    emit({ type: 'tool_call', name: 'clear_cart', args: {}, id: 'det_cc1' });
+    emit({ type: 'tool_result', name: 'clear_cart', ok: true, summary: 'cart empty' });
+    emit({ type: 'cart', cart: viewCart(user) });
+    session.lastPreview = null;
+    return { text: 'Cleared: the cart is empty now. Tell me what you feel like and I will start again.', data: null };
+  }
+  if (info === 'eta') {
+    return {
+      text: 'Most orders land in 20 to 50 minutes: the ETA I quote with a basket is that kitchen\'s own prep time plus travel from its distance, and the tracking screen counts the same number down once the order is placed. Tell me a dish and I will give you the exact minutes for it.',
+      data: null,
+    };
+  }
+  if (info === 'fees') {
+    return {
+      text: `Delivery is ₹${DELIVERY_FEE} and tax is ${Math.round(TAX_RATE * 100)}% of the item total, with no other fee and no minimum order. The bill I show you before you confirm always has both lines on it, so the total I say is the total you pay.`,
+      data: null,
+    };
+  }
+  if (info === 'kitchens') {
+    const found = searchRestaurants({ city: (user.profile || {}).city, limit: 6 }, user.profile || {});
+    const rows = (found.results || []).slice(0, 5);
+    if (!rows.length) return { text: `I cannot find an open kitchen in ${(user.profile || {}).city || 'your city'} that matches your diet right now. Want me to look in another city, or loosen the diet?`, data: null };
+    const list = rows.map((r) => `${r.name} (${r.rating}★, ${r.eta_minutes} min, from ₹${r.cheapest_dish_price})`);
+    return { text: `Near you in ${found.city}: ${list.join('; ')}. Say a kitchen or a dish and I will build the basket.`, data: null };
+  }
+  if (info === 'cheapest') {
+    // "cheapest dosa" is a dosa at the lowest price, not the cheapest thing in the city.
+    const named = (parseRequest(text).terms || [])[0] || null;
+    const found = searchRestaurants({ city: (user.profile || {}).city, limit: 40, sort: 'eta' }, user.profile || {});
+    let best = null;
+    for (const r of found.results || []) {
+      const menu = getMenu(r.id, user.profile || {});
+      for (const dish of menu.dishes || []) {
+        if (!dish.allowed) continue;
+        if (named && !dish.name.toLowerCase().includes(named)) continue;
+        if (!best || dish.price < best.price) best = { dish: dish.name, price: dish.price, kitchen: r.name, city: r.city };
+      }
+    }
+    if (!best) {
+      return {
+        text: named
+          ? `No kitchen in ${(user.profile || {}).city || 'your city'} has ${named} on its menu right now. Want me to look in another city, or try a different dish?`
+          : `I could not find a dish your diet allows in ${(user.profile || {}).city || 'your city'} right now. Want me to look wider?`,
+        data: null,
+      };
+    }
+    return { text: `The cheapest dish I can get you is ${best.dish} at ₹${best.price} from ${best.kitchen} in ${best.city}; with ₹${DELIVERY_FEE} delivery and tax it lands around ₹${best.price + DELIVERY_FEE + Math.round(best.price * TAX_RATE)}. Shall I build that?`, data: null };
+  }
+  if (info === 'menu') {
+    const named = restaurants.find((r) => text.toLowerCase().includes(r.name.toLowerCase()));
+    if (named) {
+      const menu = getMenu(named.id, user.profile || {});
+      const shown = (menu.dishes || []).filter((d) => d.allowed).slice(0, 6);
+      if (!shown.length) return { text: `${named.name} has nothing your diet allows right now. Want me to look at another kitchen?`, data: null };
+      emit({ type: 'tool_call', name: 'get_menu', args: { restaurant_id: named.id }, id: 'det_i1' });
+      emit({ type: 'tool_result', name: 'get_menu', ok: true, summary: `${menu.dish_count} dishes` });
+      return {
+        text: `${named.name} in ${named.city} has ${menu.dish_count} dishes, ${menu.allowed_count} you can eat. A few: ${shown.map((d) => `${d.name} ₹${d.price}`).join(', ')}. Want one of those?`,
+        data: null,
+      };
+    }
+  }
   const wants = parseRequest(text);
+  // The basket they already had is worth keeping when a request cannot be served: a
+  // failed refinement must not cost them the food they had picked.
+  const priorItems = (cart.items || []).map((i) => ({ dish_id: i.dish_id, qty: i.qty || 1 }));
+  const restorePrior = () => {
+    if (!priorItems.length) return;
+    // Start from empty: a failed attempt may have left a partial basket behind.
+    clearCart(user);
+    for (let k = 0; k < priorItems.length; k += 1) {
+      if (!priorItems[k].dish_id) continue;
+      addToCart(user, { dish_id: priorItems[k].dish_id, qty: priorItems[k].qty, replace_cart: k === 0 });
+    }
+  };
+  // The cap that shapes the basket is the one stated in this message. A budget from
+  // an earlier turn still gates the confirmation, but it must not turn a fresh
+  // request into "the cheapest thing, over your old budget".
+  const carriedBudget = Number(session && session.request_budget) || 0;
+  // A follow-up is often a refinement of the last suggestion rather than a new request:
+  // "make it cheaper", "something lighter", "show me another one". Each changes the
+  // basket, and the sentence says what changed.
+  const refine = isRefinement(text);
+  let refineCap = 0;
+  let excludeNames = new Set();
+  if (refine === 'cheaper') {
+    const nowTotal = cart.totals && cart.totals.total ? cart.totals.total : (Number((user.profile || {}).budget) || 0);
+    refineCap = Math.max(120, Math.round((nowTotal || 500) * 0.7));
+  }
+  if (refine === 'lighter') wants.light = true;
+  if (refine) {
+    // A refinement inherits the rules of the request it refines: "no paneer" does not
+    // expire because the next sentence is short, and the budget still applies.
+    for (const a of (session && session.request_avoid) || []) {
+      if (!(wants.avoid || []).includes(a)) (wants.avoid = wants.avoid || []).push(a);
+    }
+  }
+  if ((wants.avoid || []).length) session.request_avoid = [...wants.avoid];
+  if (refine === 'other') excludeNames = new Set((cart.items || []).map((i) => String(i.name).toLowerCase()));
+  const cap = Number(wants.budget) || refineCap || (refine ? carriedBudget : 0);
 
   if (isAffirmative(text) && cart.items.length) {
     const preview = await previewOrder(user, secret, { budgetCap: cap || undefined });
@@ -804,6 +1278,7 @@ async function deterministicTurn({ user, session, message, secret, emit }) {
     }
     emit({ type: 'tool_call', name: 'preview_order', args: {}, id: 'det_1' });
     emit({ type: 'preview', data: preview });
+    session.lastPreview = { at: Date.now(), total: preview.totals ? preview.totals.total : null, items: (preview.items || []).map((i) => `${i.qty}x ${i.name}`), restaurant: preview.restaurant ? preview.restaurant.name : null, eta: preview.eta_minutes };
     const placed = await placeOrder(
       user,
       { confirmation_id: preview.confirmation_id, over_budget_ack: true },
@@ -812,14 +1287,51 @@ async function deterministicTurn({ user, session, message, secret, emit }) {
     if (placed.error) return { text: placed.error.message, data: null };
     emit({ type: 'tool_call', name: 'place_order', args: { confirmation_id: preview.confirmation_id }, id: 'det_2' });
     emit({ type: 'order', data: placed.order });
+    const ordered = {
+      restaurant_name: placed.order.restaurant_name,
+      items: placed.order.items,
+      totals: placed.order.totals,
+      eta_minutes: placed.order.eta_minutes,
+    };
+    if (detectLang(text) === 'hi') {
+      const hi = hindiLine(ordered, 'ऑर्डर हो गया।');
+      if (hi) return { text: hi, data: placed.order };
+    }
     return {
       text: `Order placed at ${placed.order.restaurant_name}. ${placed.order.items.map((i) => `${i.qty}x ${i.name}`).join(', ')}. Total ₹${placed.order.totals.total}, arriving in about ${placed.order.eta_minutes} minutes.`,
       data: placed.order,
     };
   }
 
-  if (isNegative(text)) {
+  // "no onion, no garlic" is a constraint, not a refusal: only a bare no counts.
+  const constraintNotRefusal = /\b(no|not|without|less|low)\s+(onion|garlic|peanut|nuts?|dairy|gluten|soy|egg|sugar|chilli|chili|spice|spicy|oil|ghee|butter|salt|cream|cheese|meat|masala)\b/i.test(text) || /प्याज|लहसुन|मूंगफली|दूध|गेहूं/i.test(text) || /\b(no onion|no garlic|without onion|without garlic)\b/i.test(text) || (wants.terms || []).length > 0;
+  const orderTalk = /\b(cancel|track|where is my order|where's my order|refund|status of my order|my orders)\b/i.test(text);
+  if (isNegative(text) && !constraintNotRefusal && !orderTalk && !isRefinement(text)) {
     return { text: 'No problem, the cart is still there whenever you want it.', data: null };
+  }
+
+  // "same as last time" is a question about history, and it has an answer: the usual
+  // order, or the honest fact that there is none yet.
+  if (/\b(same as last time|my usual|the usual|usual order|last order again)\b/i.test(text)) {
+    const usual = usualOrder(user);
+    if (!usual) {
+      return { text: 'You have not ordered from Twiggy yet, so there is no usual order to repeat. Tell me a dish and I will start you off?', data: null };
+    }
+    let added = 0;
+    for (const item of usual.items || []) {
+      const res = addToCart(user, { dish_id: item.dish_id, qty: item.qty || 1, replace_cart: added === 0 });
+      if (!res.error) added += 1;
+    }
+    if (added) {
+      const preview = await previewOrder(user, secret, {});
+      if (!preview.error) {
+        emit({ type: 'tool_call', name: 'preview_order', args: {}, id: 'det_u' });
+        emit({ type: 'preview', data: preview });
+        session.lastPreview = { at: Date.now(), total: preview.totals ? preview.totals.total : null, items: (preview.items || []).map((i) => `${i.qty}x ${i.name}`), restaurant: preview.restaurant ? preview.restaurant.name : null, eta: preview.eta_minutes };
+        const summary = preview.items.map((i) => `${i.qty}x ${i.name}`).join(', ');
+        return { text: `${summary} from ${preview.restaurant ? preview.restaurant.name : 'your usual kitchen'}, ₹${preview.totals.total} all in and about ${preview.eta_minutes} minutes. Shall I place it?`, data: preview };
+      }
+    }
   }
 
   if (wants.vague && !cart.items.length) {
@@ -835,9 +1347,8 @@ async function deterministicTurn({ user, session, message, secret, emit }) {
       city: profile.city,
       cuisine: wants.restaurant ? wants.restaurant.cuisine : wants.cuisine,
       query: wants.restaurant ? wants.restaurant.name : undefined,
-      max_price: wants.budget ? Math.floor(wants.budget / Math.max(1, wants.qty)) : undefined,
-      max_eta_minutes: 45,
-      limit: 5,
+      max_eta_minutes: wants.maxEta || 45,
+      limit: (wants.terms && wants.terms.length) || wants.budget ? 20 : 5,
     },
     profile,
   );
@@ -849,46 +1360,168 @@ async function deterministicTurn({ user, session, message, secret, emit }) {
     // Nothing in that cuisine clears the profile for this user (a veg profile and a
     // biryani-only kitchen is the common case), so widen the search once and say so.
     const wider = searchRestaurants(
-      { city: profile.city, max_price: wants.budget ? Math.floor(wants.budget / Math.max(1, wants.qty)) : undefined, max_eta_minutes: 45, limit: 5 },
+      { city: profile.city, max_eta_minutes: wants.maxEta || 45, limit: 12 },
       profile,
     );
     if (wider.results.length) {
       results = wider.results;
-      substituted = `No ${wants.cuisine || wants.restaurant.name} clears your diet in ${profile.city}, so I looked wider. `;
+      // The empty result can be about the cuisine or the city, not the diet: say what is
+      // true rather than blaming the profile.
+      substituted = `No ${wants.cuisine || wants.restaurant.name} kitchen near you fits, so I looked wider. `;
+    }
+  }
+  // A delivery window can be the reason the shelf looks empty. Drop it once, say so,
+  // and let the answer carry the real ETA instead of blaming the budget.
+  if (!results.length && wants.maxEta) {
+    const relaxed = searchRestaurants({ city: profile.city, max_eta_minutes: 45, limit: 12 }, profile);
+    if (relaxed.results.length) {
+      results = relaxed.results;
+      substituted = `Nothing can reach you in ${wants.maxEta} minutes, so the fastest I can do is this: `;
     }
   }
   if (!results.length) {
     return { text: `I could not find anything in ${profile.city} that fits. Try a different cuisine or a higher budget?`, data: null };
   }
 
+  // A kitchen that cannot take an order is not an answer: skip it rather than
+  // walking the user into a refusal at the last step.
+  const openNow = results.filter((r) => r.is_open !== false && r.accepting_orders !== false);
+  if (openNow.length) results = openNow;
+  // A named kitchen is the answer, not a hint: never wander to another one because
+  // a dish word in the message also matched elsewhere.
+  if (wants.restaurant) {
+    results = [wants.restaurant];
+    substituted = '';
+  }
+  // "healthy" has to change what is picked, not just what is searched for. It is
+  // enforced per kitchen below, and relaxed with a straight sentence when no kitchen
+  // near them has a dish that qualifies.
+  const requireLight = Boolean(wants.light);
+
   // Try the top few kitchens in order: with a tight budget the first pick can have
   // nothing that fits once delivery and tax are added, and the next one often does.
   let pick = null;
   let cartItems = [];
-  for (const candidate of results.slice(0, 3)) {
+  let nearMiss = null;
+  let bestSingle = null;
+  let lastMenuSample = [];
+  let replacedBasket = false;
+  const noOnionGarlicFinal = (wants.avoid || []).some((a) => a === 'onion' || a === 'garlic');
+  // They named a dish. Search the menus for it instead of hoping the first
+  // kitchens happen to serve it: a hungry person asking for chicken biryani must
+  // not be handed a custard.
+  // A dish phrase only counts if some kitchen in their city actually serves it;
+  // otherwise the loose word list is the better guide.
+  if (wants.phrase) {
+    const inCity = restaurants.some(
+      (r) => (!profile.city || r.city === profile.city) && (dishesByRestaurant.get(r.id) || []).some((d) => d.name.toLowerCase().includes(wants.phrase)),
+    );
+    if (!inCity) wants.phrase = null;
+  }
+  if (wants.terms && wants.terms.length && !wants.restaurant) {
+    const serving = [];
+    const wantsIt = (name) => (wants.phrase ? name.includes(wants.phrase) : wants.terms.some((term) => name.includes(term)));
+    for (const r of results) {
+      const menuDishes = dishesByRestaurant.get(r.id) || [];
+      const hit = menuDishes.find((d) => wantsIt(d.name.toLowerCase()));
+      if (hit) serving.push(r);
+    }
+    if (!serving.length) {
+      for (const r of restaurants) {
+        if (profile.city && r.city !== profile.city) continue;
+        if (results.some((x) => x.id === r.id)) continue;
+        const menuDishes = dishesByRestaurant.get(r.id) || [];
+        if (menuDishes.some((d) => wants.terms.some((term) => d.name.toLowerCase().includes(term)))) serving.push(r);
+      }
+    }
+    serving.sort((a, b) => b.rating - a.rating);
+    // No kitchen serves what they named: the loop below finds nothing, and the
+    // fallback offers the closest real dish with its price instead of a question.
+    if (serving.length) results = serving.slice(0, 6);
+  }
+
+  // With a cap, more kitchens are worth checking: the cheapest kitchen that fits is
+  // usually not the highest rated one.
+  if (cap) {
+    // The cheapest kitchen is usually not the best rated one, so a budget search is
+    // ordered by what each kitchen can actually do for the money.
+    const cheapest = (r) => {
+      const ds = (dishesByRestaurant.get(r.id) || []).filter((d) => d.allowed !== false);
+      return ds.length ? Math.min(...ds.map((d) => d.price)) : Number.MAX_SAFE_INTEGER;
+    };
+    results = [...results].sort((a, b) => cheapest(a) - cheapest(b));
+  }
+  // Desserts are sparse: a sweet request has to look at more menus before it can say
+  // that nothing sweet is on offer.
+  const kitchenWindow = cap ? 12 : wants.sweet ? 10 : ((wants.terms && wants.terms.length) ? 8 : 3);
+  const terms = wants.terms || [];
+  const wantedQty = Math.max(1, wants.qty || 1);
+  for (const candidate of results.slice(0, kitchenWindow)) {
     pick = candidate;
     const menu = getMenu(pick.id, profile);
     emit({ type: 'tool_call', name: 'get_menu', args: { restaurant_id: pick.id }, id: 'det_m' });
     emit({ type: 'tool_result', name: 'get_menu', ok: true, summary: `${menu.dish_count} dishes, ${menu.allowed_count} for you` });
 
     const allowed = menu.dishes.filter((d) => d.allowed);
-    const scoredRaw = allowed
-      .filter((d) => {
-        const name = d.name.toLowerCase();
-        const isDessert = /gulab|kheer|halwa|jamun|dessert|rabri|kulfi|jalebi/.test(name);
-        if (wants.dessert) return isDessert;
-        // A dinner request is not a dessert request, and a plate of plain rice is
-        // not dinner on its own. Keep both out unless nothing else is on offer.
-        if (isDessert) return false;
-        const isSide = /^(jeera rice|steamed rice|plain rice|curd rice|tandoori roti|butter naan|plain naan|rumali roti|extra |masala papad)/.test(name);
-        return !isSide;
-      })
-      .sort((a, b) => (wants.spicy ? b.spice_level - a.spice_level : 0) || b.rating - a.rating);
-    // The user named something this kitchen does not have. Say so and list what it
-    // does have; never slide two unrelated dishes in as if they were the request.
+    const DESSERT_RE = /gulab|kheer|halwa|jamun|dessert|rabri|kulfi|jalebi|rasmalai|brownie|cake|chikki|custard|sweet/i;
+    // There are no ingredient lists in the catalogue, so "no onion, no garlic" is
+    // honoured the only honest way it can be: Jain-friendly dishes, which are cooked
+    // without either.
+    const noOnionGarlic = (wants.avoid || []).some((a) => a === 'onion' || a === 'garlic');
+    const fits = (d) => {
+      const name = d.name.toLowerCase();
+      // A dessert is chosen only when they asked for something sweet, and a meal is
+      // never answered with sweets.
+      if (DESSERT_RE.test(name) !== Boolean(wants.sweet)) return false;
+      if ((wants.avoid || []).some((bad) => bad !== 'onion' && bad !== 'garlic' && name.includes(bad))) return false;
+      if (noOnionGarlic && d.jain_friendly !== true) return false;
+      // "show me another one" must not hand back the dish already in the basket.
+      if (excludeNames.has(name)) return false;
+      if (requireLight && !isLightDish(name)) return false;
+      // What they named is a requirement, not a tie-breaker. The exact dish phrase
+      // wins over the loose word list when the catalogue has it.
+      if (wants.phrase && !name.includes(wants.phrase)) return false;
+      if (!wants.phrase && terms.length && !terms.some((term) => name.includes(term))) return false;
+      const isSide = /^(jeera rice|steamed rice|plain rice|curd rice|tandoori roti|butter naan|plain naan|rumali roti|extra |masala papad)/.test(name);
+      return wants.sweet ? true : !isSide;
+    };
+    const pool = allowed.filter(fits).sort((a, b) => {
+      // Four people at dinner are not four plates of pani puri: with a head count and
+      // no dish named, a meal-shaped dish comes before a snack.
+      if (wantedQty >= 3 && !wants.phrase) {
+        const GROUP_MEAL = /thali|combo|meal|biryani|pulao|curry|paratha|naan|roti|rice|butter masala|korma|manchurian|noodle/i;
+        const am = GROUP_MEAL.test(a.name) ? 1 : 0;
+        const bm = GROUP_MEAL.test(b.name) ? 1 : 0;
+        if (am !== bm) return bm - am;
+      }
+      if (wants.spicy) return b.spice_level - a.spice_level || b.rating - a.rating;
+      return b.rating - a.rating;
+    });
+    if (wants.lines && wants.lines.length) {
+      const picks = [];
+      for (const line of wants.lines) {
+        const dish = allowed
+          .filter((d) => d.name.toLowerCase().includes(line.term))
+          .sort((a, b) => a.price - b.price)[0];
+        if (!dish) break;
+        picks.push({ dish, qty: line.qty });
+      }
+      if (picks.length === wants.lines.length) {
+        cartItems = [];
+        for (const p of picks) {
+          const res = addToCart(user, { dish_id: p.dish.id, qty: p.qty, replace_cart: cartItems.length === 0 });
+          if (res.error || (cap && res.cart.totals.total > cap)) { cartItems = []; break; }
+          cartItems.push({ dish: p.dish.name, qty: p.qty, price: p.dish.price });
+          emit({ type: 'tool_call', name: 'add_to_cart', args: { dish_id: p.dish.id, qty: p.qty }, id: `det_a${cartItems.length}` });
+          emit({ type: 'tool_result', name: 'add_to_cart', ok: true, summary: `${res.cart.totals.item_count} in cart` });
+        }
+        if (cartItems.length === picks.length) break;
+        clearCart(user);
+      }
+      continue;
+    }
     const asked = namedDishPhrase(text);
-    const askedHere = asked ? allowed.some((d) => d.name.toLowerCase().includes(asked)) : true;
-    if (asked && !askedHere) {
+    if (asked && !allowed.some((d) => d.name.toLowerCase().includes(asked))) {
       // It may be on the menu and blocked by a rule, which is a different sentence
       // from "we do not have it". Say which rule, with the dish named.
       const blockedMatch = (menu.dishes || []).filter((d) => d.name.toLowerCase().includes(asked) && d.allowed === false)[0];
@@ -899,64 +1532,420 @@ async function deterministicTurn({ user, session, message, secret, emit }) {
           data: null,
         };
       }
-      const nearby = allowed
-        .filter((d) => !/gulab|kheer|halwa|jamun|rasmalai|rabri|kulfi|jalebi|dessert/i.test(d.name.toLowerCase()))
+    }
+    if (!pool.length) {
+      // Nothing in this kitchen clears what they asked for. Remember what it does
+      // have in case no kitchen can serve the request, then try the next one.
+      lastMenuSample = allowed
+        .filter((d) => !DESSERT_RE.test(d.name.toLowerCase()))
         .sort((a, b) => b.rating - a.rating)
         .slice(0, 3)
         .map((d) => `${d.name} (₹${d.price})`);
-      return {
-        text: `${pick.name} does not have ${asked} on its menu right now, so I have not put anything in your cart. What it does have: ${nearby.join(', ')}. Shall I add one of them, or look at another kitchen?`,
-        data: null,
-      };
+      continue;
     }
-    const mains = allowed.filter((d) => !/gulab|kheer|halwa|jamun|rasmalai|rabri|kulfi|jalebi|dessert/i.test(d.name.toLowerCase()));
-    // A dinner request is not a dessert request: if this kitchen has no mains that
-    // fit, try the next kitchen instead of serving sweets as the meal.
-    if (!wants.dessert && !mains.length && results.length > 1) continue;
-    const scored = scoredRaw.length ? scoredRaw : [...(mains.length ? mains : allowed)].sort((a, b) => a.price - b.price);
     // With a cap, cheapest first: the delivery fee and taxes vary by kitchen, so the
-    // only reliable way to land under the cap is to start from the cheapest safe dish.
-    const candidates = cap ? [...scored].sort((a, b) => a.price - b.price) : scored;
-    const chosen = candidates.slice(0, cap ? 4 : 2);
+    // only reliable way to land under the cap is to start from the cheapest safe dish
+    // and check the real total, not the dish price plus a guess.
+    const basket = cap ? [...pool].sort((a, b) => a.price - b.price) : pool;
     cartItems = [];
+    const tryAdd = (dish, q, replace) => {
+      const snapshot = JSON.parse(JSON.stringify(user.cart || { items: [] }));
+      let res = addToCart(user, { dish_id: dish.id, qty: q, replace_cart: replace });
+      // The user asked for this dish. If the basket holds another kitchen's food, the
+      // basket goes: the sentence says so rather than refusing the request.
+      if (res.error && res.error.code === 'cart_restaurant_mismatch') {
+        res = addToCart(user, { dish_id: dish.id, qty: q, replace_cart: true });
+        if (!res.error) replacedBasket = true;
+      }
+      if (res.error) return null;
+      const total = res.cart.totals.total;
+      if (cap && total > cap) {
+        user.cart = snapshot;
+        // Remember the cheapest thing that nearly fit, so the answer can carry a real
+        // price instead of "nothing matched".
+        if (!nearMiss || total < nearMiss.total) nearMiss = { dish: dish.name, qty: q, price: dish.price, total, restaurant: pick.name, city: pick.city };
+        return null;
+      }
+      return res;
+    };
+    // How many lines: what they asked for, in the quantity they asked for. A named
+    // dish or a party-size order is one line, not a selection of dishes.
+    const singlePerson = /\bfor (one|1)\b|\bjust me\b|\bonly me\b/i.test(text);
+    const hungryOnly = /\b(hungry|starving|famished|peckish)\b/i.test(text) || wants.vague;
+    // "two different dishes" is two lines, not two portions of one dish.
+    const wantsVariety = /\b(different|variety|two dishes|2 dishes|a couple of|assorted)\b/i.test(text);
+    const lineQty = wantsVariety ? 1 : wantedQty;
+    const maxLines = wantsVariety ? 2 : ((terms.length || wantedQty > 1 || wants.sweet || singlePerson || hungryOnly) ? 1 : 2);
     const usedBaseNames = new Set();
-    for (const dish of chosen) {
-      // One dish, one line: variants of the same name are the same request.
+    for (const dish of basket) {
       const base = baseDishName(dish.name);
       if (usedBaseNames.has(base)) continue;
-      const snapshot = JSON.parse(JSON.stringify(user.cart || { items: [] }));
-      const res = addToCart(user, { dish_id: dish.id, qty: wants.qty, replace_cart: cartItems.length === 0 });
-      if (res.error) continue;
-      // The cap is on the total the user pays, delivery and taxes included, so the
-      // check uses the real cart total rather than the dish price plus a guess.
-      if (cap && res.cart.totals.total > cap) { user.cart = snapshot; continue; }
+      const res = tryAdd(dish, lineQty, cartItems.length === 0);
+      if (!res) continue;
       usedBaseNames.add(base);
-      cartItems.push({ dish: dish.name, qty: wants.qty, price: dish.price });
-      emit({ type: 'tool_call', name: 'add_to_cart', args: { dish_id: dish.id, qty: wants.qty }, id: `det_a${cartItems.length}` });
+      cartItems.push({ dish: dish.name, qty: lineQty, price: dish.price });
+      emit({ type: 'tool_call', name: 'add_to_cart', args: { dish_id: dish.id, qty: lineQty }, id: `det_a${cartItems.length}` });
       emit({ type: 'tool_result', name: 'add_to_cart', ok: true, summary: `${res.cart.totals.item_count} in cart` });
+      if (cartItems.length >= maxLines) break;
+    }
+    // Nothing at the asked-for quantity fits the cap here. Remember the cheapest
+    // single portion that does, and keep looking: another kitchen may still fit the
+    // whole order, and that is a better answer than one portion.
+    if (!cartItems.length && cap) {
+      for (const dish of basket.slice(0, 3)) {
+        const res = tryAdd(dish, 1, true);
+        if (!res) continue;
+        if (!bestSingle || res.cart.totals.total < bestSingle.total) {
+          bestSingle = { dish: dish.id, name: dish.name, price: dish.price, total: res.cart.totals.total, restaurant: pick.name, city: pick.city };
+        }
+        clearCart(user);
+        break;
+      }
     }
     if (cartItems.length) break;
   }
+  // A basket from another kitchen cannot survive a new dish, so it is replaced. Say
+  // so in the same sentence rather than leaving the user to discover it.
+  const beforeNames = (cart.items || []).map((i) => i.name).sort().join('|');
+  const afterNames = cartItems.map((i) => i.dish).sort().join('|');
+  const beforeKitchen = cart.restaurant ? cart.restaurant.id : null;
+  const afterKitchen = pick && pick.id ? pick.id : null;
+  if ((replacedBasket || (cart.items || []).length) && cartItems.length && beforeNames !== afterNames && beforeKitchen !== afterKitchen) {
+    substituted = 'That replaces what was in your basket. ' + substituted;
+  }
+  // Nothing in reach serves the request as asked. Offer the closest real dish with its
+  // real price instead of a question.
+  const SNACK_HINT = {
+    momo: /chaat|pav bhaji|samosa|roll|vada|pakora|bhel|pani puri|cutlet/i,
+    momos: /chaat|pav bhaji|samosa|roll|vada|pakora|bhel|pani puri|cutlet/i,
+    pizza: /pizza|garlic bread|pasta/i,
+    burger: /burger|sandwich|roll/i,
+    cake: /cake|brownie|jamun|halwa|kheer/i,
+    thali: /thali|combo|meal/i,
+    biryani: /biryani|pulao|rice/i,
+    dosa: /dosa|uttapam|idli/i,
+    idli: /idli|dosa|vada/i,
+    samosa: /samosa|pakora|chaat|vada|bhel|cutlet/i,
+    chaat: /chaat|bhel|pani puri|pav bhaji/i,
+    roll: /roll|kathi|wrap/i,
+    paratha: /paratha|naan|roti|puri/i,
+    noodles: /noodle|manchurian|chowmein|hakka/i,
+    rice: /rice|pulao|biryani|khichdi/i,
+    curry: /curry|masala|korma|butter/i,
+    paneer: /paneer/i,
+    chicken: /chicken|mutton|kebab|tikka/i,
+    thali: /thali|combo|meal/i,
+    chai: /tea|coffee|lassi|buttermilk|juice/i,
+  };
+  const kindHint = terms.map((t) => SNACK_HINT[t]).find(Boolean) || null;
+  // Whatever they asked to leave out stays out of every fallback too.
+  const notAvoided = (name) => !(wants.avoid || []).some((bad) => String(name).toLowerCase().includes(bad));
+  // A substitution keeps the quantity they asked for when it fits the cap: two plates
+  // of momo must not come back as one plate.
+  const subQty = Math.max(1, Math.min(wantedQty, 6));
+  const offerClosest = (prefix) => {
+    const allowDessert = Boolean(wants.restaurant);
+    // A missing snack should be replaced by another snack, so the same kind of food is
+    // looked for across every kitchen in reach before settling for the first menu.
+    if (kindHint) {
+      for (const r of results) {
+        const menu = getMenu(r.id, profile);
+        const dish = menu.dishes.filter((d) => d.allowed && kindHint.test(d.name) && notAvoided(d.name))[0];
+        if (!dish) continue;
+        // The asked-for quantity is kept when it fits; otherwise one plate, said plainly.
+        let q = subQty;
+        let res = addToCart(user, { dish_id: dish.id, qty: q, replace_cart: true });
+        if (res.error) continue;
+        if (cap && res.cart.totals.total > cap && q > 1) {
+          q = 1;
+          res = addToCart(user, { dish_id: dish.id, qty: 1, replace_cart: true });
+          if (res.error) continue;
+        }
+        pick = r;
+        cartItems = [{ dish: dish.name, qty: q, price: dish.price }];
+        substituted = prefix;
+        emit({ type: 'tool_call', name: 'add_to_cart', args: { dish_id: dish.id, qty: q }, id: 'det_a1' });
+        emit({ type: 'tool_result', name: 'add_to_cart', ok: true, summary: `${res.cart.totals.item_count} in cart` });
+        return true;
+      }
+    }
+    for (const r of results.slice(0, 5)) {
+      const menu = getMenu(r.id, profile);
+      const pool2 = menu.dishes.filter((d) => d.allowed && notAvoided(d.name) && (allowDessert || !DESSERT_ANY.test(d.name.toLowerCase())));
+      const dish = pool2[0];
+      if (!dish) continue;
+      const res = addToCart(user, { dish_id: dish.id, qty: 1, replace_cart: true });
+      if (res.error) continue;
+      pick = r;
+      cartItems = [{ dish: dish.name, qty: 1, price: dish.price }];
+      substituted = prefix;
+      emit({ type: 'tool_call', name: 'add_to_cart', args: { dish_id: dish.id, qty: 1 }, id: 'det_a1' });
+      emit({ type: 'tool_result', name: 'add_to_cart', ok: true, summary: `${res.cart.totals.item_count} in cart` });
+      return true;
+    }
+    return false;
+  };
+  const fail = (text) => { restorePrior(); return { text, data: null }; };
+  // A request that cannot be served must not cost the user the basket they already
+  // had: name a real alternative with its price and leave the cart alone.
+  const offerClosestText = (prefix) => {
+    for (const r of results.slice(0, 5)) {
+      const menu = getMenu(r.id, profile);
+      const dish = menu.dishes.filter((d) => d.allowed && notAvoided(d.name) && !DESSERT_ANY.test(d.name.toLowerCase()))[0];
+      if (!dish) continue;
+      return `${prefix}The closest I can get you is ${dish.name} at ₹${dish.price} from ${r.name}. Want me to build that instead?`;
+    }
+    return null;
+  };
+  if (!cartItems.length && terms.length) {
+    // With a basket already in hand, name an alternative and leave the basket alone.
+    if ((cart.items || []).length) {
+      const kept = offerClosestText(`No kitchen near you has ${terms.join(' or ')}. `);
+      if (kept) return { text: kept, data: null };
+    }
+    if (!nearMiss) offerClosest(`No kitchen near you has ${terms.join(' or ')}, so this is the closest I can get you. `);
+  }
+  if (!cartItems.length && requireLight && !nearMiss) {
+    offerClosest('Nothing on these menus is marked healthy, so this is the closest I can get you. ');
+  }
+  if (!cartItems.length && wants.sweet && !nearMiss) {
+    // Nothing sweet exists here. Do not dress a rice dish up as dessert.
+    return fail(`No kitchen in ${profile.city} has a dessert on its menu right now. Want me to find you something savoury instead, or should I look at a different budget?`);
+  }
+  if (!cartItems.length && bestSingle) {
+    const res = addToCart(user, { dish_id: bestSingle.dish, qty: 1, replace_cart: true });
+    if (!res.error) {
+      cartItems = [{ dish: bestSingle.name, qty: 1, price: bestSingle.price }];
+      pick = { name: bestSingle.restaurant, city: bestSingle.city };
+      emit({ type: 'tool_call', name: 'add_to_cart', args: { dish_id: bestSingle.dish, qty: 1 }, id: 'det_a1' });
+      emit({ type: 'tool_result', name: 'add_to_cart', ok: true, summary: `${res.cart.totals.item_count} in cart` });
+      substituted += `${wantedQty} of those would go over ₹${cap}, so this is one portion. `;
+    }
+  }
   if (!cartItems.length) {
-    return { text: `The AI assistant is unavailable right now, so I am working from your cart only. I could not put anything safe together in ${profile.city} within that budget. Try a higher budget or a different cuisine?`, data: null };
+    if (noOnionGarlicFinal) {
+      return fail(`None of the kitchens near you has a Jain-friendly dish on its menu right now, and Jain cooking is the only honest way I can promise ${(wants.avoid || []).filter((a) => a === 'onion' || a === 'garlic').map((a) => `${a}-free`).join(' and ') || 'no onion and no garlic'}${lastMenuSample.length ? `. The closest I can see: ${lastMenuSample.join(', ')}` : ''}. Want me to look for something else?`);
+    }
+    // Only when nothing at all could be built does the avoid rule become the reason:
+    // a price-bearing near miss is the more useful answer.
+    const avoidedOther = (wants.avoid || []).filter((a) => a !== 'onion' && a !== 'garlic');
+    if (avoidedOther.length && !nearMiss && !terms.length) {
+      return fail(`Everything I can put in your cart in ${profile.city} has ${avoidedOther.join(' or ')} in it, and you asked me to leave that out, so I have not touched your basket. Want me to try a different cuisine, or is that rule just for tonight?`);
+    }
+    if (terms.length && !nearMiss) {
+      return fail(`No kitchen near you has ${terms.join(' or ')} on its menu right now, so I have not put anything in your cart${lastMenuSample.length ? `. What the last menu I looked at does have: ${lastMenuSample.join(', ')}` : ''}. Want me to look for something else?`);
+    }
+    if (nearMiss) {
+      // Quote the catalogue price, which the user can check, and say plainly that the
+      // delivered total lands over the cap rather than inventing a figure for it.
+      return fail(`The cheapest ${terms.length ? terms[0] : 'dish'} I can get you is ${nearMiss.qty}x ${nearMiss.dish} at ${nearMiss.price != null ? `₹${nearMiss.price} ` : ''}from ${nearMiss.restaurant} in ${nearMiss.city}${cap ? `, and once delivery and fees are added it lands over your ₹${cap}` : ''}. Nothing I can build right now fits that${priorItems.length ? ', so I have left your basket as it was' : ', so the cart is empty'}. Is the budget flexible, or shall I look for something cheaper?`);
+    }
+    restorePrior();
+    return { text: `I could not put a basket together in ${profile.city} for that. Give me a dish, a cuisine or a higher budget and I will try again.`, data: null, failed: true };
   }
 
+  const cartBefore = viewCart(user);
   const preview = await previewOrder(user, secret, { budgetCap: cap || undefined });
-  if (preview.error) return { text: preview.error.message, data: null };
+  if (preview.error) {
+    clearCart(user);
+    // The cap is on the delivered total, so a basket that looked fine per dish can
+    // still fail at preview. Say the real number instead of leaking the tool's error.
+    const total = cartBefore.totals ? cartBefore.totals.total : null;
+    if (cap && total && total > cap) {
+      const summary = cartBefore.items.map((i) => `${i.qty}x ${i.name}`).join(', ');
+      return {
+        text: `${summary} at ${cartBefore.restaurant ? cartBefore.restaurant.name : 'that kitchen'} comes to ₹${total} all in, which is ₹${total - cap} over your ₹${cap}, so I have not placed it. Want me to swap something out for a cheaper dish, or is the budget flexible?`,
+        data: null,
+      };
+    }
+    return { text: preview.error.message, data: null };
+  }
   emit({ type: 'tool_call', name: 'preview_order', args: {}, id: 'det_p' });
   emit({ type: 'preview', data: preview });
+  session.lastPreview = { at: Date.now(), total: preview.totals ? preview.totals.total : null, items: (preview.items || []).map((i) => `${i.qty}x ${i.name}`), restaurant: preview.restaurant ? preview.restaurant.name : null, eta: preview.eta_minutes };
 
   const summary = cartItems.map((i) => `${i.qty}x ${i.dish}`).join(', ');
+  // A second thing they asked for that no menu lists ("2 dosa and one filter coffee")
+  // is said out loud rather than quietly dropped.
+  const EXTRAS = ['filter coffee', 'coffee', 'masala chai', 'chai', 'tea', 'lassi', 'juice', 'milkshake', 'coke', 'pepsi', 'sprite', 'soft drink', 'water bottle', 'mocktail', 'beer'];
+  const extrasAsked = EXTRAS.filter((x) => new RegExp(`\\b${x.replace(/ /g, '\\s+')}\\b`, 'i').test(text));
+  const extrasMissing = extrasAsked.filter((x) => !cartItems.some((i) => String(i.dish).toLowerCase().includes(x.split(' ').pop())));
+  const extrasLine = extrasMissing.length && !substituted
+    ? `One thing I could not do: none of these menus list ${extrasMissing.join(' or ')}, so that is not in the basket. `
+    : '';
+  const refineNote = refine === 'cheaper' ? 'Cheaper it is. ' : refine === 'lighter' ? 'Lighter it is. ' : '';
   const profileBudget = Number((user.profile || {}).budget) || 0;
   const overProfileBudget = profileBudget && preview.totals.total > profileBudget;
   const budgetLine = overProfileBudget
     ? ` That is ₹${preview.totals.total - profileBudget} over your ₹${profileBudget} budget, so I have not placed it.`
     : '';
   const over = preview.requires_over_budget_ack ? ' That is above ₹2,000, so tell me again if you want it.' : '';
+  const late = wants.maxEta && preview.eta_minutes && preview.eta_minutes > wants.maxEta
+    ? ` That is about ${preview.eta_minutes} minutes, past your ${wants.maxEta}-minute window, so say if you would rather I looked for something faster.`
+    : '';
   return {
-    text: substituted + previewLine({ summary, pick, total: preview.totals.total, eta: preview.eta_minutes, over }) + budgetLine,
+    text: refineNote + extrasLine + substituted + previewLine({ summary, pick, total: preview.totals.total, eta: preview.eta_minutes, over: over + (/fastest I can do/.test(substituted) ? '' : late) }) + budgetLine,
     data: preview,
+    lead: substituted.trim() || null,
   };
+}
+
+
+// ---------------------------------------------------------------------------
+// The split: the planner owns the facts, the model owns the sentence.
+// ---------------------------------------------------------------------------
+// Questions about the cart or an order are answered from state, not by building a basket.
+function serviceIntent(message) {
+  const t = String(message || '').toLowerCase();
+  if (/\b(cancel|stop)\b.*\border\b|^cancel\b/.test(t)) return 'cancel';
+  if (/\b(where.*\border\b|track\b|status of my order|my orders|order status)\b/.test(t)) return 'status';
+  // "is my order coming", "has my food arrived", "how long till delivery": the order
+  // is the subject even without the words "where" or "track".
+  if (/\b(my|the)\s+(last\s+)?(order|food|delivery)\b/.test(t) && /\b(coming|arriving|arrive|reached|delivered|ready|status|late|yet|when|how long|where|eta)\b/.test(t)) return 'status';
+  if (/\b(how long|when|eta)\b/.test(t) && /\b(delivery|deliver|order|arrive)\b/.test(t)) return 'status';
+  if (/\b(what did i order|what have i ordered|my last order)\b/.test(t)) return 'status';
+  // "empty my cart" contains "my cart", so it is checked first.
+  if (/\b(empty|clear|wipe)\b.*\bcart\b|\bcart\b.*\b(empty|clear|reset)\b|\bremove (everything|all)\b|\bstart over\b/.test(t)) return 'clearcart';
+  if (/\b(my cart|show.*cart|what.*cart|view cart|in my basket|my basket)\b/.test(t)) return 'cart';
+  return null;
+}
+
+// A follow-up that changes the last suggestion rather than asking for something new.
+function isRefinement(message) {
+  const s = String(message || '').toLowerCase();
+  if (/\b(cheaper|less expensive|too expensive|too pricey|lower budget|thoda kam)\b/.test(s)) return 'cheaper';
+  if (/\b(less oil|less oily|not oily|healthier|lighter|less spicy|milder|kam spicy|not so spicy)\b/.test(s)) return 'lighter';
+  if (/\b(something else|something different|another one|other options?|show me more|next one|anything else|the other one|other one|not that one)\b/.test(s)) return 'other';
+  return null;
+}
+
+// An order for later is a thing this build cannot do, and saying so is better than
+// quietly placing something now.
+function scheduledIntent(message) {
+  const s = String(message || '').toLowerCase();
+  return /\btomorrow\b|\bnext week\b|\bschedule[d]?\b|\bat \d{1,2}(:\d{2})?\s*(am|pm)\b|\bin \d+ (hours?|days?)\b/.test(s);
+}
+
+// Questions about the shop rather than an order: fees, a kitchen's menu, the cheapest
+// dish, which kitchens are near. Each answer comes from the catalogue or the fee rules.
+function infoIntent(message) {
+  const s = String(message || '').toLowerCase();
+  if (/\b(delivery (fee|charge|cost|charges)|how much is delivery|is delivery free|any delivery charge|what about taxes|how much (is|are) taxes)\b/.test(s)) return 'fees';
+  if (/\b(how long (will|does|would) it take|how long.*\b(deliver|delivery|arrive)|what'?s the eta|whats the eta|delivery time)\b/.test(s)) return 'eta';
+  if (/\b(cheapest|least expensive|lowest price|cheapest thing)\b/.test(s)) return 'cheapest';
+  if (/\b(what does .+ have|what'?s on the menu|whats on the menu|show me the menu|menu of|what do they have|what'?s good there)\b/.test(s)) return 'menu';
+  if (/\b(restaurants? near|kitchens near|where can i order|which (restaurants|kitchens)|show me restaurants|restaurants in)\b/.test(s)) return 'kitchens';
+  if (/\b(empty|clear|empty out|wipe)\b.*\bcart\b|\bcart\b.*\b(empty|clear|reset)\b|\bremove (everything|all)\b|\bstart over\b/.test(s)) return 'clearcart';
+  return null;
+}
+
+// Questions about the product itself, answered from what is actually built.
+function metaIntent(message) {
+  const s = String(message || '').toLowerCase();
+  if (/\b(swiggy|zomato|uber ?eats|blinkit|zepto)\b/.test(s)) return 'competitor';
+  if (/\b(offers?|discounts?|coupons?|promo code|any deals?)\b/.test(s)) return 'offers';
+  if (/\b(how do i pay|can i pay|pay by upi|pay by card|cash on delivery|take payments|payment)\b/.test(s)) return 'payment';
+  if (/\b(who are you|what'?s your name|whats your name|who made you)\b/.test(s)) return 'name';
+  if (/\b(what can you do|what do you do|how does (this|it) work|how do i (use|order)|what is twiggy|is this real|do you deliver|what are your hours)\b/.test(s)) return 'about';
+  return null;
+}
+
+const META_ANSWER = 'Twiggy Genie is a food-ordering agent. Tell me a dish, a cuisine or a budget and I search 120 kitchens across Bengaluru, Mumbai, Delhi, Hyderabad, Chennai and Pune, build a basket, show the bill with delivery and tax, and place the order when you say yes. You can also ask me to track or cancel an order, add or remove a line, or narrow things down (veg, no onion, under ₹300), and I take voice as well as text. One honest caveat: the catalogue, the payments and the deliveries are a demo, so no money moves and the tracking is simulated.';
+
+function looksLikeFoodRequest(message, user) {
+  const said = String(message || '');
+  // A Hindi sentence about food goes the same way as its English twin.
+  if (/[\u0900-\u097F]/.test(said)) return true;
+  if (parseRequest(said).restaurant) return true;
+  if (/\b(same as last time|my usual|the usual|usual order|last order again)\b/i.test(said)) return true;
+  // Romanised Hindi that means "feed me".
+  if (/\b(bhookh|bhookha|bhookhi|bhuk|bhukha|bhukhi|bhukh|khana|khaana|khaane|chahiye|chaiye|mangwana|order karna)\b/i.test(said)) return true;
+  // "kuch accha batao", "kuch badhiya suggest karo": a recommendation asked for in Hindi.
+  if (/\b(kuch|kuchh)\b.*\b(accha|acha|badhiya|batao|bata|suggest|khila|khilao)\b/i.test(said)) return true;
+  // "feed 6 people", "party of 8": a head count is a food request.
+  if (/\b(feed|party of|table of)\s+\d/i.test(said)) return true;
+  // A budget on its own is a food request: "for 1500", "₹1500", "1500 rupees".
+  if (/(?:^|\bfor)\s*₹?\s?\d{3,5}\b|₹\s?\d{2,5}\b|\b\d{2,5}\s*(?:rupees|rs|tak)\b/i.test(said)) return true;
+  // "no paneer", "without chicken": a dish word they want left out.
+  if (/\b(no|without)\s+(onion|garlic|paneer|chicken|mutton|fish|prawns?|eggs?|dairy|cheese|peanut|nuts?|mushroom|soya|sugar)\b/i.test(said)) return true;
+  if (/\b(recommend|recommendation|surprise me|suggest)\b/i.test(said)) return true;
+  if (/\b(what'?s good|whats good|what is good|what do you (recommend|suggest)|what should i (eat|order))\b/i.test(said)) return true;
+  // "I am allergic to peanuts": a food request with a safety rule attached.
+  if (/\ballerg/i.test(said)) return true;
+  // "add a coke", "get me a coke": a food request even when the catalogue has no such dish.
+  if (/^\s*(add|get me|give me|i want|i need|i'd like|id like)\b/i.test(said)) return true;
+  return /\b(biryani|biriyani|dosa|idli|vada|upma|uttapam|paneer|chicken|mutton|fish|prawn|momo|momos|noodle|noodles|manchurian|rice|curry|thali|burger|pizza|pasta|sandwich|roll|cake|brownie|jamun|halwa|kheer|rasmalai|chole|bhature|paratha|naan|roti|samosa|chaat|breakfast|lunch|dinner|snack|hungry|budget|cheap|spicy|sweet|dessert|veg|jain|onion|garlic|under)\b|no (onion|garlic)|₹\s?\d|\d+\s*(x|plates?|portions?)/i.test(said);
+}
+
+// What the sentence is allowed to say. Anything else and the written template wins.
+function validatesAgainstFacts(sentence, facts) {
+  const said = String(sentence || '');
+  if (!said.trim()) return false;
+  const items = (facts && facts.items) || [];
+  if (!items.length) return false;
+  const names = items.map((i) => i.name);
+  if (!names.some((n) => said.toLowerCase().includes(String(n).toLowerCase()))) return false;
+  const total = facts.totals && facts.totals.total;
+  if (total != null && !said.includes(`₹${total}`)) return false;
+  // No money the payload does not contain.
+  const money = [...said.matchAll(/₹\s?(\d[\d,]*)/g)].map((m) => Number(m[1].replace(/,/g, '')));
+  const allowed = new Set([total, ...items.map((i) => i.line_total), ...items.map((i) => i.unit_price)].filter((n) => n != null));
+  if (money.some((n) => !allowed.has(n))) return false;
+  // No kitchen the payload does not contain.
+  const restaurants = [...new Set(items.map((i) => i.restaurant_name).filter(Boolean))];
+  const factRestaurant = (facts.restaurant && facts.restaurant.name) || facts.restaurant_name;
+  const known = new Set([...restaurants, factRestaurant].filter(Boolean).map((n) => n.toLowerCase()));
+  const named = said.match(/\b[A-Z][a-zA-Z]+(?: [A-Z][a-zA-Z]+){0,2} \d{1,3}\b/g) || [];
+  if (named.some((n) => !known.has(n.toLowerCase()))) return false;
+  return true;
+}
+
+async function phraseFromFacts({ facts, template, user, providers, message, placed, lead }) {
+  const hasFacts = Boolean(facts && (facts.items || []).length);
+  const items = hasFacts ? (facts.items || []).map((i) => `${i.qty}x ${i.name} at ₹${i.unit_price != null ? i.unit_price : i.line_total}`).join(', ') : '';
+  const total = hasFacts && facts.totals ? facts.totals.total : null;
+  const kitchen = hasFacts ? ((facts.restaurant && facts.restaurant.name) || facts.restaurant_name || 'the kitchen') : '';
+  const eta = hasFacts ? facts.eta_minutes : null;
+  // With no basket there is still a sentence worth saying properly, in the user's own
+  // language: the planner's line, with every fact in it left exactly as it is.
+  const leadLine = lead && String(lead).trim() ? String(lead).trim() : '';
+  const brief = hasFacts
+    ? `${leadLine ? `Open with this exact sentence: "${leadLine}" ` : ''}Facts, and the only facts you may use: ${items} from ${kitchen}${total != null ? `, to pay ₹${total}` : ''}${eta ? `, about ${eta} minutes` : ''}.`
+    : `The line to say, whose facts you may not change: "${template}". Keep every name, every rupee amount and every number exactly as written.`;
+  for (const p of providers.slice(0, 2)) {
+    let out = '';
+    try {
+      for await (const ev of p.stream({
+        system: `${systemPrompt(user)}\n\nYou are writing one short spoken-style sentence from the facts below. Name the dish, the kitchen and the total. ${placed ? 'The order is already placed: say that it is placed, give the total charged and the ETA, and ask nothing further about placing it.' : 'Ask one short question at the end.'} Do not invent anything, do not mention any other kitchen or price, and do not say "check their menu". Reply in the same language and script the user wrote in.`,
+        messages: [{ role: 'user', text: `${brief} The user said: "${message}". Write the reply.` }],
+        useTools: false,
+      })) {
+        if (ev.type === 'text') out += ev.text;
+      }
+    } catch { /* try the next provider */ }
+    const clean = out.trim();
+    if (clean.length <= 15) continue;
+    if (!hasFacts) {
+      const said = [...clean.matchAll(/₹\s?(\d[\d,]*)/g)].map((m) => Number(m[1].replace(/,/g, '')));
+      const allowed = new Set([...String(template).matchAll(/₹\s?(\d[\d,]*)/g)].map((m) => Number(m[1].replace(/,/g, ''))));
+      if (said.some((n) => !allowed.has(n))) continue;
+    }
+    return clean;
+  }
+  return null;
+}
+
+// A Hindi sentence from the same facts, for the turns where the user spoke Hindi and
+// the model would not answer in it. Facts first, language second, never the reverse.
+function hindiLine(facts, question) {
+  if (!facts) return null;
+  const items = (facts.items || []).map((i) => `${i.qty} ${i.name}`).join(', ');
+  const kitchen = (facts.restaurant && facts.restaurant.name) || facts.restaurant_name || '';
+  const total = facts.totals ? facts.totals.total : null;
+  const eta = facts.eta_minutes;
+  if (!items) return null;
+  const tail = question || 'ऑर्डर कर दूँ?';
+  return `${items}${kitchen ? ` — ${kitchen}` : ''}${total != null ? `, कुल ₹${total}` : ''}${eta ? `, लगभग ${eta} मिनट` : ''}। ${tail}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -964,6 +1953,10 @@ async function deterministicTurn({ user, session, message, secret, emit }) {
 // ---------------------------------------------------------------------------
 export async function runAgent({ user, session, message, env, secret, emit }) {
   const started = Date.now();
+  // An order placed in this turn ends the shopping: no fallback may start a new basket
+  // afterwards, or the user sees a second preview for food they never asked for.
+  const orderPlacedThisTurn = () => listOrders(user).some((o) => o.placed_at && new Date(o.placed_at).getTime() >= started - 3000);
+  const justPlacedOrder = () => listOrders(user).find((o) => o.placed_at && new Date(o.placed_at).getTime() >= started - 3000) || null;
   const history = session.messages || [];
   const lastUserText = message;
   const turns = [...history.map((m) => ({ role: m.role, text: m.text, toolCalls: m.toolCalls, results: m.results })), { role: 'user', text: message }];
@@ -981,6 +1974,23 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
       tool_calls: 0,
       latency_ms: Date.now() - started,
       cart: viewCart(user),
+      orders: listOrders(user).slice(0, 3),
+      usual: usualOrder(user),
+    };
+  }
+
+  // "What's good here?" with a basket already filled is a question about the basket.
+  if (/\b(what'?s good|what is good|what do you recommend|recommend something)\b/i.test(message) && (user.cart && (user.cart.items || []).length)) {
+    const cart = viewCart(user);
+    const text = `${cart.items.map((i) => `${i.qty}x ${i.name}`).join(', ')} from ${cart.restaurant ? cart.restaurant.name : 'your kitchen'}, to pay ₹${cart.totals.total}${cart.eta_minutes ? `, about ${cart.eta_minutes} minutes` : ''}. Shall I place it, or would you like something else?`;
+    emit({ type: 'token', text });
+    return {
+      text,
+      provider: 'deterministic',
+      provider_errors: [],
+      tool_calls: 0,
+      latency_ms: Date.now() - started,
+      cart,
       orders: listOrders(user).slice(0, 3),
       usual: usualOrder(user),
     };
@@ -1009,9 +2019,9 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
   // A pool, not a single key: each provider accepts a comma-separated list, and
   // every key is tried in turn with its own cooldown, so one capped key does not
   // take the assistant down for the day.
-  const keyList = (multi, single) => {
+  const keyList = (...sources) => {
     const keys = [];
-    for (const raw of [multi, single]) {
+    for (const raw of sources) {
       if (!raw) continue;
       for (const key of String(raw).split(',')) {
         const trimmed = key.trim();
@@ -1021,9 +2031,10 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
     return keys;
   };
   const apiKeys = {
-    gemini: keyList(env && env.GEMINI_API_KEYS, env && env.GEMINI_API_KEY),
+    gemini: keyList(env && env.GEMINI_API_KEYS, env && env.GEMINI_API_KEYS_2, env && env.GEMINI_API_KEY),
     groq: keyList(env && env.GROQ_API_KEYS, env && env.GROQ_API_KEY),
     openrouter: keyList(env && env.OPENROUTER_API_KEYS, env && env.OPENROUTER_API_KEY),
+    cohere: keyList(env && env.COHERE_API_KEYS, env && env.COHERE_API_KEY),
   };
 
   let finalText = '';
@@ -1051,14 +2062,55 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
     : nonVegAsked ? 'nonveg'
     : null;
   const originalDiet = user.profile ? user.profile.diet : null;
+  // A diet stated now overrides what is already in the cart: a vegetarian asking for
+  // a veg dinner must not be shown the chicken that a previous turn left behind.
+  if (messageDiet && user.cart && (user.cart.items || []).length) {
+    const clash = (user.cart.items || []).some((line) => {
+      const dish = dishesById.get(line.dish_id);
+      if (!dish) return false;
+      if (messageDiet === 'veg') return dish.veg_type !== 'veg';
+      if (messageDiet === 'jain') return dish.veg_type !== 'veg' || !dish.jain_friendly;
+      if (messageDiet === 'vegan') return dish.veg_type !== 'veg';
+      if (messageDiet === 'eggitarian') return dish.veg_type === 'nonveg';
+      return false;
+    });
+    if (clash) {
+      user.cart = { items: [] };
+      emit({ type: 'guard', code: 'cart_cleared_for_diet' });
+    }
+  }
   if (messageDiet && user.profile) user.profile.diet = messageDiet;
 
   const capFromMessage = parseBudgetCap(message);
   if (capFromMessage) session.request_budget = capFromMessage;
   if (isAffirmative(message) === false && /forget|new order|start over/i.test(message)) session.request_budget = null;
+  // A yes confirms what the user was already shown. Only a preview from an earlier
+  // turn counts: a basket built inside this turn has not been agreed to yet.
+  const previewBeforeTurn = session.lastPreview && Date.now() - session.lastPreview.at < 15 * 60 * 1000 ? session.lastPreview : null;
   const toolCtx = { user, secret, session, budget_cap: session.request_budget || null };
   if (process.env.DEBUG_BUDGET) console.log('cap', capFromMessage, 'session', session.request_budget, 'msg', message);
+  const asksForFood = looksLikeFoodRequest(message, user);
   const gateFor = (call) => {
+    // A question about the cart, an order or the menu is not an order. Nothing may be
+    // added unless the message actually asks for food.
+    if (call.name === 'add_to_cart' && !asksForFood && !isAffirmative(message)) {
+      return {
+        code: 'no_food_request',
+        message: 'Blocked in code: this message does not ask for food. Answer the question with view_cart, list_orders or track_order instead of adding anything.',
+      };
+    }
+    // A user who says yes is confirming the basket they were shown. Changing that
+    // basket underneath them changes the amount they agreed to.
+    // "yes" with a basket in hand is a confirmation of that basket, whether or not
+    // the earlier preview is still visible in this isolate.
+    const cartHasItems = Boolean(user.cart && (user.cart.items || []).length);
+    const confirming = isAffirmative(message) && (Boolean(previewBeforeTurn) || cartHasItems);
+    if (confirming && ['add_to_cart', 'set_cart_qty', 'remove_from_cart'].includes(call.name)) {
+      return {
+        code: 'basket_locked_for_confirmation',
+        message: 'Blocked in code: the user is confirming the basket they were shown. Do not change it. Call preview_order for the same basket and then place_order.',
+      };
+    }
     if (call.name !== 'place_order') return null;
     // A refusal earlier in this same turn means the user has not yet accepted
     // anything: never place a substitute order off the back of a refusal.
@@ -1068,7 +2120,7 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
         message: `Blocked in code: ${refusedThisTurn} was refused earlier in this turn. Say what is available, name the alternative, and wait for the user to accept it before placing anything.`,
       };
     }
-    const previewed = session.lastPreview && Date.now() - session.lastPreview.at < 15 * 60 * 1000;
+    const previewed = Boolean(previewBeforeTurn) || (isAffirmative(message) && Boolean(user.cart && (user.cart.items || []).length));
     if (!previewed) {
       return {
         code: 'confirmation_required',
@@ -1084,6 +2136,7 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
     return null;
   };
 
+  const addedThisTurn = new Set();
   const executeCalls = async (calls) => {
     const results = [];
     // The dataset holds twin dish ids with one name in some kitchens. A model that
@@ -1101,10 +2154,25 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
       deduped.push(call);
     }
     for (const call of deduped) {
+      // A model that loops can add the same dish twice in one turn, which doubles the
+      // bill for one request. The second add is refused, and the model is told why.
+      if (call.name === 'add_to_cart' && call.args && call.args.dish_id) {
+        if (addedThisTurn.has(call.args.dish_id)) {
+          emit({ type: 'tool_result', name: 'add_to_cart', ok: false, summary: 'already added this turn' });
+          results.push({ id: call.id, name: call.name, result: { error: { code: 'duplicate_line', message: 'That dish is already in the cart from this turn. Change the quantity with set_cart_qty instead of adding it again.' } } });
+          continue;
+        }
+        addedThisTurn.add(call.args.dish_id);
+      }
       toolCallCount += 1;
       providerRanTools = true;
       emit({ type: 'tool_call', name: call.name, args: call.args, id: call.id });
-      const gate = gateFor(call);
+      // Once an order is placed in a turn, nothing may start a second basket: the user
+      // said yes to one basket, not to whatever the model picks next.
+      const afterOrder = Boolean(lastOrderData) && ['add_to_cart', 'preview_order', 'set_cart_qty', 'remove_from_cart'].includes(call.name);
+      const gate = afterOrder
+        ? { code: 'order_already_placed', message: 'This turn already placed an order. Do not start a new basket; tell the user what was ordered and stop.' }
+        : gateFor(call);
       const toolStart = Date.now();
       const result = gate ? { ok: false, error: gate } : await callTool(call.name, call.args, toolCtx);
       timings.tool_ms += Date.now() - toolStart;
@@ -1138,6 +2206,7 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
           // as one line with a count, so the card and the sentence agree.
           const collapsed = { ...result.data, items: collapseItems(result.data.items || []) };
           lastPreviewData = collapsed;
+          session.lastPreview = { at: Date.now(), total: collapsed.totals ? collapsed.totals.total : null, items: (collapsed.items || []).map((i) => `${i.qty}x ${i.name}`), restaurant: collapsed.restaurant ? collapsed.restaurant.name : null, eta: collapsed.eta_minutes };
           emit({ type: 'preview', data: collapsed });
         }
         if (call.name === 'place_order') { lastOrderData = result.data.order; emit({ type: 'order', data: result.data.order }); }
@@ -1155,17 +2224,20 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
   // Gemini's free daily allowance is per model, not per key: each model below has
   // its own counter. Two keys times four models is eight independent allowances for
   // nothing, which is the cheapest capacity in this whole pool.
-  apiKeys.gemini.forEach((key, i) => {
-    for (const model of GEMINI_MODELS) {
+  // Model first, then key: every key gets a go on the fastest model before any
+  // slower model is tried, so one slow model cannot eat the turn's time budget.
+  GEMINI_MODELS.forEach((model) => {
+    apiKeys.gemini.forEach((key, i) => {
       providers.push({
         name: `gemini#${i + 1}:${model.replace('gemini-', '')}`,
         family: 'gemini',
         stream: (args) => geminiStream({ ...args, apiKey: key, model }),
       });
-    }
+    });
   });
   apiKeys.groq.forEach((key, i) => providers.push({ name: `groq#${i + 1}`, family: 'groq', stream: (args) => groqStream({ ...args, apiKey: key }) }));
   apiKeys.openrouter.forEach((key, i) => providers.push({ name: `openrouter#${i + 1}`, family: 'openrouter', stream: (args) => openrouterStream({ ...args, apiKey: key }) }));
+  apiKeys.cohere.forEach((key, i) => providers.push({ name: `cohere#${i + 1}`, family: 'cohere', stream: (args) => cohereStream({ ...args, apiKey: key }) }));
   // Workers AI is keyless: if the binding exists, it is always in the pool.
   if (env && env.AI) providers.push({ name: 'workersai', family: 'workersai', stream: (args) => workersAiStream({ ...args, ai: env.AI }) });
 
@@ -1184,10 +2256,88 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
 
   // A turn may not spend forever trying dead entries: five attempts, then the
   // deterministic planner answers so the user still gets an answer this second.
+  // ---------------------------------------------------------------------------
+  // Food requests: the planner decides, the model only words it.
+  // ---------------------------------------------------------------------------
+  const cartHasItemsNow = Boolean(user.cart && (user.cart.items || []).length);
+  if (isAffirmative(message) && !previewBeforeTurn && !cartHasItemsNow) {
+    // Nothing has been offered, so there is nothing to say yes to. Do not invent a
+    // basket off the back of a bare "yes".
+    const line = 'There is nothing to confirm yet. Tell me the dish, the budget or the cuisine and I will put a basket together?';
+    emit({ type: 'token', text: line });
+    session.messages = [...history, { role: 'user', text: message }, { role: 'assistant', text: line }].slice(-24);
+    if (messageDiet && user.profile && originalDiet !== null) user.profile.diet = originalDiet;
+    return {
+      text: line,
+      provider: 'planner',
+      provider_errors: [],
+      tool_calls: toolCallCount,
+      latency_ms: Date.now() - started,
+      cart: viewCart(user),
+      orders: listOrders(user).slice(0, 3),
+      usual: usualOrder(user),
+      timings: { ...timings, total_ms: Date.now() - started },
+    };
+  }
+  // A yes on a basket is a commit, and it goes through the planner's own preview and
+  // place path, which is the one that charges exactly what was shown.
+  const committing = isAffirmative(message) && cartHasItemsNow;
+  if ((looksLikeFoodRequest(message, user) || serviceIntent(message) || metaIntent(message) || scheduledIntent(message) || infoIntent(message) || committing || (isRefinement(message) && ((user.cart && user.cart.items) || []).length)) && !session.planner_off) {
+    const plan = await deterministicTurn({ user, session, message, secret, emit });
+    if (plan && plan.text && !plan.failed) {
+      let sentence = plan.text;
+      let named = 'planner';
+      if (env && env.PLANNER_ONLY === '1') {
+        sentence = plan.text;
+      } else {
+        const wantsHindi = detectLang(message) === 'hi';
+        const hasBasket = Boolean(plan.data && plan.data.items && plan.data.items.length);
+        // The model words the sentence when there is a basket to describe, and also
+        // when the user wrote in a language the templates cannot speak.
+        if (hasBasket || wantsHindi) {
+          const isPlaced = Boolean(plan.data && plan.data.placed_at && plan.data.id);
+          const phrased = await phraseFromFacts({ facts: hasBasket ? plan.data : null, template: plan.text, user, providers, message, placed: isPlaced, lead: plan.lead });
+          if (phrased && (!hasBasket || validatesAgainstFacts(phrased, plan.data))) {
+            // The wording must stay in the language the user wrote in: a Hinglish
+            // sentence back to an English question is a defect, not a flourish.
+            if (detectLang(phrased) === detectLang(message)) {
+              sentence = phrased;
+              named = 'planner+model';
+            }
+          }
+          if (wantsHindi && detectLang(sentence) !== 'hi') {
+            const hi = hasBasket ? hindiLine(plan.data) : null;
+            if (hi) {
+              sentence = hi;
+              named = 'planner (hindi)';
+            }
+          }
+        }
+      }
+      emit({ type: 'token', text: sentence });
+      session.messages = [...history, { role: 'user', text: message }, { role: 'assistant', text: sentence }].slice(-24);
+      if (messageDiet && user.profile && originalDiet !== null) user.profile.diet = originalDiet;
+      return {
+        text: sentence,
+        provider: named,
+        provider_errors: [],
+        tool_calls: toolCallCount,
+        latency_ms: Date.now() - started,
+        cart: viewCart(user),
+        orders: listOrders(user).slice(0, 3),
+        usual: usualOrder(user),
+        timings: { ...timings, total_ms: Date.now() - started },
+      };
+    }
+  }
+
   let attemptsLeft = 5;
+  // One wait-and-retry per turn, not one per provider: on a day when every free tier
+  // is spent, per-provider retries stack into a turn the user waits ten seconds for.
+  let turnRetries = 0;
   // A turn has a wall-clock budget. A judge waiting 40 seconds for a sentence is
   // worse than a fast, correct, plainly-worded answer from the deterministic path.
-  const TURN_BUDGET_MS = 12000;
+  const TURN_BUDGET_MS = 10000;
   for (const p of providers) {
     if (attemptsLeft <= 0) break;
     if (Date.now() - started > TURN_BUDGET_MS) {
@@ -1199,13 +2349,13 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
     let ok = true;
     let text = '';
     let thisProviderUsedTools = false;
+    const pStart = Date.now();
+    timings.attempts += 1;
     try {
       for (let round = 0; round < MAX_ROUNDS; round += 1) {
         let roundText = '';
         let calls = [];
-        const pStart = Date.now();
-      timings.attempts += 1;
-      for await (const ev of p.stream({ system: systemPrompt(user), messages })) {
+        for await (const ev of p.stream({ system: systemPrompt(user), messages })) {
           if (ev.type === 'text') {
             roundText += ev.text;
             emit({ type: 'token', text: ev.text });
@@ -1243,19 +2393,55 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
       const msg = err && err.message ? err.message : String(err);
       providerErrors.push(`${p.name}: ${msg}`);
       const rateLimited = /429|quota|RESOURCE_EXHAUSTED|rate limit|503|UNAVAILABLE/i.test(msg);
-      if (rateLimited) providerCooldown[p.name] = Date.now() + PROVIDER_COOLDOWN_MS;
+      if (rateLimited) {
+        providerCooldown[p.name] = Date.now() + PROVIDER_COOLDOWN_MS;
+        // A daily allowance is per account, not per model: once one Gemini entry
+        // reports 429 the rest of the family is out too, and asking them costs the
+        // user seconds for nothing.
+        if (/429|quota|RESOURCE_EXHAUSTED/i.test(msg)) {
+          for (const sibling of providers) {
+            if (sibling.family === p.family) providerCooldown[sibling.name] = Date.now() + PROVIDER_COOLDOWN_MS;
+          }
+        }
+      }
       // A per-minute limit clears in seconds. Wait and try the same provider again
       // with the tool results in hand, rather than dropping the whole turn to the
       // template: a template answer is what makes the product feel fake.
       if (rateLimited) {
         retryCount[p.name] = (retryCount[p.name] || 0) + 1;
-        if (retryCount[p.name] <= 2) {
-          await sleep(700 * retryCount[p.name] + Math.floor(Math.random() * 400));
+        if (turnRetries < 1) {
+          turnRetries += 1;
+          await sleep(600 + Math.floor(Math.random() * 400));
           providers.push(p);
         }
       }
     }
     if (!ok) continue;
+  }
+
+  // A turn that searched but never chose has not done the job. One more round, with
+  // the top candidates in hand and a single instruction: pick one and state it.
+  if (!lastPreviewData && !lastOrderData && recentDishes.length && Date.now() - started < 9000) {
+    const seen = new Set();
+    const cands = recentDishes
+      .filter((d) => (seen.has(d.name) ? false : seen.add(d.name)))
+      .slice(0, 5)
+      .map((d) => `${d.name}${d.price != null ? ` (₹${d.price})` : ''}${d.restaurant ? ` at ${d.restaurant}` : ''}`)
+      .join('; ');
+    let picked = '';
+    try {
+      for await (const ev of providers[0].stream({
+        system: `${systemPrompt(user)}\n\nChoose exactly one dish from the candidates and state it with its kitchen, its price and the to-pay total, then ask one short question. Never ask the user to check a menu or to pick from a list.`,
+        messages: [...turns, { role: 'assistant', text: '(searched, nothing chosen yet)' }, { role: 'user', text: `Candidates: ${cands}. Pick one.` }],
+        useTools: false,
+      })) {
+        if (ev.type === 'text') picked += ev.text;
+      }
+    } catch { /* fall through to the planner */ }
+    if (picked.trim().length > 20 && /₹\d/.test(picked)) {
+      finalText = picked.trim();
+      provider = `${provider} (commit round)`;
+    }
   }
 
   if (!finalText && providerRanTools && Date.now() - started < 6000) {
@@ -1310,8 +2496,8 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
   } else if (!finalText) {
     // No model answered at all. The product still has to work, so fall back to the
     // deterministic planner, which drives the same tools and the same gates.
-    const fallback = await deterministicTurn({ user, session, message, secret, emit });
-    finalText = fallback.text;
+    const fallback = orderPlacedThisTurn() || !asksForFood ? null : await deterministicTurn({ user, session, message, secret, emit });
+    finalText = fallback ? fallback.text : '';
     provider = 'deterministic';
     // A cached answer must never skip the profile rules. Only an answer that
     // recommends nothing is cached: no price, and no dish or kitchen name from the
@@ -1327,7 +2513,7 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
   // deterministic planner runs the search for real and its answer is used.
   if (!toolCallCount && /\bnothing (matched|found|available)\b|\bcould ?n[o']t find\b|\bno (dishes|kitchens|restaurants|results)\b/i.test(finalText)) {
     try {
-      const det = await deterministicTurn({ user, session, message, secret, emit });
+      const det = orderPlacedThisTurn() || !asksForFood ? null : await deterministicTurn({ user, session, message, secret, emit });
       if (det && det.text && det.text.length > 20) {
         finalText = det.text;
         provider = 'deterministic (search-backed)';
@@ -1344,8 +2530,8 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
   const askedToPick = /want me to pick|which one|let me know which|shall i pick|pick one|would you like me to choose|tell me which|which would you|share your address|need your address|what is your address|delivery address/i.test(finalText || '');
   if (askedToPick && concrete && !lastPreviewData && !lastOrderData) {
     try {
-      const det = await deterministicTurn({ user, session, message, secret, emit });
-      if (det && det.text && det.data && det.data.confirmation_id && !/could not put anything safe together/i.test(det.text)) {
+      const det = orderPlacedThisTurn() || !asksForFood ? null : await deterministicTurn({ user, session, message, secret, emit });
+      if (det && det.text && !det.failed && !/could not put anything safe together|could not put a basket together|Could not find anything in .* that fits/i.test(det.text)) {
         // The planner chose the basket; let the model say it in the user's own
         // register, and keep the planner's line if the model punts or overclaims.
         let closing = '';
@@ -1376,7 +2562,7 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
   // Hinglish after an English question, one rewrite is asked for, and it is only
   // accepted if it comes back in English.
   const wantedLang = detectLang(message);
-  if (finalText && detectLang(finalText) !== wantedLang && Date.now() - started < 9000) {
+  if (finalText && detectLang(finalText) !== wantedLang && Date.now() - started < 22000) {
     try {
       let alt = '';
       const instruction = wantedLang === 'hi'
@@ -1409,6 +2595,9 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
   // never produced. When it does, the grounded line replaces it.
   // The payload on screen right now: an order, a preview, or the cart itself.
   const cartAtEnd = viewCart(user);
+  // Only a payload this turn produced may drive the sentence. A cart left over from
+  // an earlier turn must never become the answer to a new question.
+  const touchedThisTurn = providerRanTools && toolResultsLog.some((r) => r.ok && (r.name === 'preview_order' || r.name === 'add_to_cart' || r.name === 'place_order'));
   const shownPayload = lastOrderData
     ? {
         items: lastOrderData.items,
@@ -1416,7 +2605,7 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
         restaurant_name: lastOrderData.restaurant_name,
         eta_minutes: lastOrderData.eta_minutes,
       }
-    : (lastPreviewData || (cartAtEnd.items.length ? cartAtEnd : null));
+    : (lastPreviewData || (touchedThisTurn && cartAtEnd.items.length ? cartAtEnd : null));
 
   let grounded = groundReply(scrubbed.text, toolResultsLog, lastPreviewData, lastOrderData, message);
   // Rebuild rather than delete: the sentence carries the dish names, the kitchen,
@@ -1446,7 +2635,7 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
   const profDiet = normaliseDiet((user.profile || {}).diet);
   if (finalText && /(cannot|can't|can not|unable to) (search|find|order)/i.test(finalText) && /vegetarian|veg\b/i.test(finalText) && (profDiet === 'nonveg' || !profDiet)) {
     try {
-      const det = await deterministicTurn({ user, session, message, secret, emit });
+      const det = orderPlacedThisTurn() || !asksForFood ? null : await deterministicTurn({ user, session, message, secret, emit });
       if (det && det.text && det.text.length > 20) {
         finalText = det.text;
         provider = 'deterministic (diet corrected)';
@@ -1454,16 +2643,40 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
     } catch { /* keep the model's line */ }
   }
 
+  // A reply that names no dish and no price after the tools found food is the
+  // "shall I set one up?" class. The standard is kitchen + dish + to-pay total + one
+  // question, so the deterministic planner builds that sentence instead.
+  if (!lastOrderData && finalText) {
+    const said = String(finalText);
+    const namesDish = recentNames.some((n) => said.toLowerCase().includes(String(n).toLowerCase()));
+    const hasMoney = /₹\d/.test(said);
+    const wants = parseRequest(message);
+    const termsNamed = (wants.terms || []).length ? (wants.terms || []).some((term) => said.toLowerCase().includes(term)) : true;
+    const weak = !namesDish || !hasMoney || !termsNamed
+      || /set (one|something|it) up|check (their|the) menu|explore their menu|shall i go ahead|see (their|the) menu|open their menu|view their menu|explore their menus|view their menus/i.test(said);
+    if (weak) {
+      try {
+        const det = orderPlacedThisTurn() || !asksForFood ? null : await deterministicTurn({ user, session, message, secret, emit });
+        const detNamesDish = det && det.text && [...dishesById.values()].some((d) => det.text.toLowerCase().includes(String(d.name).toLowerCase()));
+        if (det && det.text && (/₹\d/.test(det.text) || detNamesDish)) {
+          finalText = det.text;
+          provider = `${provider} (grounded answer)`;
+          emit({ type: 'guard', code: 'reply_regrounded' });
+        }
+      } catch { /* keep the model's line */ }
+    }
+  }
+
   // A reply pointing at "this order" when no card and no cart exist is pointing at
   // nothing. Only that phrasing is caught here: a plain "shall I place it?" next to
   // a named dish is fine and must not be rewritten.
-  if (!shownPayload && /\b(this order|that order|the order|your order|my order)\b/i.test(grounded)) {
+  if (!shownPayload && !recentNames.length && /\b(this order|that order|the order|your order|my order)\b/i.test(grounded)) {
     const namesSomething = recentNames.some((n) => grounded.toLowerCase().includes(n.toLowerCase()));
     if (!namesSomething) {
       const uniq = [...new Set(recentNames)].slice(-2);
       grounded = uniq.length
         ? `I found ${uniq.join(' and ')}. Shall I set one up?`
-        : 'There is nothing in your cart yet, so there is no order to confirm. Tell me the dish or the budget and I will set one up.';
+        : 'There is nothing in your cart yet, so there is no order to confirm. Tell me the dish or the budget and I will set one up?';
       emit({ type: 'guard', code: 'reply_regrounded' });
     }
   }
@@ -1489,12 +2702,48 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
   if (!lastOrderData && totalNow != null && profileBudgetFinal && totalNow > profileBudgetFinal && !/over your/i.test(grounded)) {
     grounded = `${grounded.replace(/\s*$/, '')} That is ₹${totalNow - profileBudgetFinal} over your ₹${profileBudgetFinal} budget, so I have not placed it.`;
   }
+  // After an order the basket is done: no leftovers for the next turn to trip over,
+  // and the sentence that confirms it says what was actually charged.
+  if (lastOrderData) {
+    if (user.cart && (user.cart.items || []).length) {
+      clearCart(user);
+      emit({ type: 'cart', cart: viewCart(user) });
+    }
+    const orderTotal = lastOrderData.totals ? lastOrderData.totals.total : null;
+    const said = [...String(grounded || '').matchAll(/₹\s?(\d[\d,]*)/g)].map((m) => Number(m[1].replace(/,/g, '')));
+    const saysPlaced = /\b(placed|ordered|confirmed|on its way|arriving)\b/i.test(String(grounded || ''));
+    if (orderTotal != null && (!said.includes(orderTotal) || !saysPlaced)) {
+      grounded = `Order placed at ${lastOrderData.restaurant_name}: ${(lastOrderData.items || []).map((i) => `${i.qty}x ${i.name}`).join(', ')}. Total ₹${orderTotal}, arriving in about ${lastOrderData.eta_minutes} minutes.`;
+      emit({ type: 'guard', code: 'order_total_added' });
+    }
+  }
+
+  // A basket shown on screen is priced in words too: a card with no sentence is a defect.
+  const shownPreview = session.lastPreview && Date.now() - session.lastPreview.at < 30000 && session.lastPreview.items && session.lastPreview.items.length ? session.lastPreview : null;
+  // A dish-detail question ("how many pieces in a plate") is answered in words, so it
+  // does not need a price bolted on.
+  const dishDetailQ = /\b(pieces?|how many|portion|size|spicy|mild|sweet|veg|egg|how big|serves?|good for|pair|pairing|compare|better)\b/i.test(String(message || ''));
+  if (shownPreview && !justPlacedOrder() && !dishDetailQ && ![...String(grounded || '').matchAll(/₹\s?(\d[\d,]*)/g)].length) {
+    grounded = `${shownPreview.items.join(', ')} from ${shownPreview.restaurant || 'that kitchen'}, ₹${shownPreview.total} all in${shownPreview.eta ? ` and about ${shownPreview.eta} minutes` : ''}. Shall I place it?`;
+    emit({ type: 'guard', code: 'reply_regrounded' });
+  }
+
+  // An order placed this turn is confirmed with its total, whichever path placed it.
+  const justPlaced = listOrders(user).find((o) => o.placed_at && new Date(o.placed_at).getTime() >= started - 3000);
+  if (justPlaced) {
+    const saidMoney = [...String(grounded || '').matchAll(/₹\s?(\d[\d,]*)/g)].map((m) => Number(m[1].replace(/,/g, '')));
+    if (!saidMoney.includes(justPlaced.total) || !/\b(placed|ordered|confirmed)\b/i.test(String(grounded || ''))) {
+      grounded = `Order placed at ${justPlaced.restaurant}: ${(justPlaced.items || []).join(', ')}. Total ₹${justPlaced.total}.`;
+      emit({ type: 'guard', code: 'order_total_added' });
+    }
+  }
+
   // Never leave the user with an empty bubble: if every path produced nothing,
   // say the one true thing that is always true.
   if (!grounded || !grounded.trim()) {
     grounded = cartAtEnd.items.length
       ? `Your cart has ${cartAtEnd.items.map((i) => `${i.qty}x ${i.name}`).join(', ')}, to pay ₹${cartAtEnd.totals.total}. Shall I place it?`
-      : 'I did not catch that. Tell me the dish, the budget or the cuisine and I will find it.';
+      : 'I did not catch a food request in that one. Give me a dish, a cuisine or a budget, like "dosa under 200" or "biryani for 4", and I will build the basket. What are you in the mood for?';
     emit({ type: 'guard', code: 'reply_regrounded' });
   }
   if (grounded !== scrubbed.text) emit({ type: 'guard', code: 'reply_regrounded' });

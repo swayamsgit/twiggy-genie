@@ -111,11 +111,14 @@ const AFFIRMATIVES = new Set([
   'proceed', 'sounds good', 'yes please', 'yes place it', 'yes do it', 'haan',
   'haanji', 'han', 'theek hai', 'thik hai', 'kar do', 'kardo', 'chal', 'chalo',
   'ha bhai', 'yes order it', 'ok place it', 'okay place it',
+  // Spoken Hindi, which the voice path hears as often as English.
+  'हाँ', 'हां', 'हाँ ठीक है', 'हां ठीक है', 'ठीक है', 'कर दो', 'ऑर्डर कर दो', 'हाँ कर दो', 'बिल्कुल', 'जी हाँ', 'जी हां', 'हो जाए', 'हाँ ऑर्डर कर दो',
 ]);
 
 const NEGATIVES = new Set([
   'no', 'nope', 'nah', 'cancel', 'stop', 'not now', 'dont', "don't", 'na', 'nahi',
   'no thanks', 'never mind', 'nevermind',
+  'नहीं', 'ना', 'रुको', 'मत करो', 'अभी नहीं', 'नहीं चाहिए',
 ]);
 
 // The cap a user states inside one request ("under 300", "below ₹350"). This is a
@@ -133,7 +136,8 @@ export function parseBudgetCap(text) {
 export function normaliseIntentText(text) {
   return String(text || '')
     .toLowerCase()
-    .replace(/[^a-z0-9\s']/g, ' ')
+    // Devanagari is kept: a spoken Hindi yes is still a yes.
+    .replace(/[^a-z0-9\s'\u0900-\u097F]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -148,6 +152,10 @@ export function isAffirmative(text) {
   if (words.length <= 4 && words.some((w) => AFFIRMATIVES.has(w)) && !words.some((w) => NEGATIVES.has(w))) {
     return true;
   }
+  // "yes, that is fine", "ok, go ahead then": people open with the yes and finish the
+  // sentence. It only counts while nothing in the message asks for a change.
+  const asksForChange = /\b(but|instead|rather|cheaper|change|add|remove|without|except|another|different|wait|hold)\b|\bno\b|\bnot\b|n't\b/.test(t);
+  if (AFFIRMATIVES.has(words[0]) && !asksForChange) return true;
   return false;
 }
 
