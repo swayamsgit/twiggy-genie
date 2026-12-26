@@ -44,6 +44,7 @@
     nomic: 'No microphone found. Typing still works.',
     network: 'Speech needs a connection. Typing still works.',
     unavailable: 'Speech is not responding in this browser. Typing still works.',
+    asking: 'Waiting for the microphone…',
   };
 
   function el(tag, cls, html) {
@@ -72,12 +73,20 @@
       hint.textContent = SAY[mode] || '';
       hint.hidden = !SAY[mode];
       hint.dataset.mode = mode;
+      // A failure line explains itself once, then gets out of the way.
+      if (hint._t) { clearTimeout(hint._t); hint._t = null; }
+      if (SAY[mode] && ['denied', 'unavailable', 'nomic', 'network', 'silent'].indexOf(mode) !== -1) {
+        hint._t = setTimeout(function () { hint.hidden = true; }, 6000);
+      }
     }
   }
 
   function mount() {
     var form = document.querySelector('#ask');
     if (!form) return;
+    // Ask the server once whether Gnani is available, so the microphone and the
+    // reply use it instead of whatever the browser happens to ship.
+    checkProvider();
     if (!form.querySelector('#mic')) {
       var mic = el('button', 'send mic', '');
       mic.type = 'button';
@@ -144,8 +153,17 @@
   async function startViaGnani() {
     var base = window.TWIGGY && window.TWIGGY.base ? window.TWIGGY.base() : '';
     if (!navigator.mediaDevices || !window.MediaRecorder) { setState('unavailable'); return; }
+    // A permission prompt can sit there unanswered. Say what is happening, and stop
+    // claiming to listen if nothing arrives.
+    setState('asking');
+    var answered = false;
+    var watchdog = setTimeout(function () {
+      if (!answered) setState('denied');
+    }, 6000);
     try {
       var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      answered = true;
+      clearTimeout(watchdog);
       var chunks = [];
       var rec = new MediaRecorder(stream);
       state.recorder = rec;
@@ -169,6 +187,8 @@
       state.listening = true;
       setState('listening');
     } catch (err) {
+      answered = true;
+      clearTimeout(watchdog);
       state.listening = false;
       if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) setState('denied');
       else if (err && err.name === 'NotFoundError') setState('nomic');
@@ -176,8 +196,9 @@
     }
   }
 
-  function start(options) {
+  async function start(options) {
     options = options || {};
+    if (!provider.checked) { try { await checkProvider(); } catch (e) { /* browser fallback */ } }
     // Gnani first when the deployment has it; the browser API otherwise.
     if (provider.stt && !options.forceBrowser) { startViaGnani(); return; }
     if (!SR) { setState('unsupported'); return; }
@@ -308,10 +329,24 @@
     }
   }
 
+  // Speech reads a cleaned copy: rupee signs become words, markdown goes, and the
+  // sentence stops at a sensible length.
+  function speakable(text) {
+    return String(text)
+      .replace(/₹\s?(\d[\d,]*)/g, '$1 rupees')
+      .replace(/[#*_`>]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 420);
+  }
+
   function speak(text) {
     if (!state.voiceOn || !text) return;
-    if (provider.tts) { speakViaGnani(String(text)).then(function (ok) { if (!ok) speakBrowser(text); }); return; }
-    speakBrowser(text);
+    var said = speakable(text);
+    if (!said) return;
+    if (provider.tts) { speakViaGnani(said).then(function (ok) { if (!ok) speakBrowser(said); }); return; }
+    if (!provider.checked) checkProvider();
+    speakBrowser(said);
   }
 
   function speakBrowser(text) {

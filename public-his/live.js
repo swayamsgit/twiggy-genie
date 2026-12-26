@@ -330,6 +330,15 @@
       stack = [];
       openPage('done', out.order.id, true);
       track(out.order.id);
+      // Placing from the card is the same turn as far as the user is concerned, so the
+      // spoken confirmation comes from the order the server returned.
+      var od = out.order || {};
+      var oTotal = od.totals && od.totals.total;
+      var spoken = 'Order placed' + (od.restaurant_name ? ' at ' + od.restaurant_name : '') + '. ' +
+        (od.items || []).map(function (i) { return i.qty + ' x ' + i.name; }).join(', ') +
+        (oTotal != null ? '. Total ₹' + oTotal : '') +
+        (od.eta_minutes ? ', arriving in about ' + od.eta_minutes + ' minutes.' : '.');
+      if (window.TWIGGY && window.TWIGGY.onTurnEnd) window.TWIGGY.onTurnEnd({ text: spoken, preview: null });
     } catch (err) {
       toast(err.message);
       if (button) { button.disabled = false; button.textContent = 'Place order'; }
@@ -739,7 +748,13 @@
           else steps.push({ tool: frame.name, text: resultText });
           renderTrace(steps, trace);
         }
-        if (frame.type === 'token' || frame.type === 'delta') { textSoFar += frame.text || ''; say.innerHTML = esc(textSoFar); }
+        if (frame.type === 'token' || frame.type === 'delta') {
+          textSoFar += frame.text || '';
+          say.innerHTML = esc(textSoFar);
+          // An answer with no tool steps has nothing to narrate: clear the "thinking…"
+          // placeholder the moment its text arrives instead of leaving it above the reply.
+          if (!steps.length && trace && /thinking/.test(trace.textContent || '')) trace.textContent = '';
+        }
         if (frame.type === 'preview') {
           lastPreview = frame.data;
           mirror({ items: frame.data.items });
@@ -751,6 +766,14 @@
             '<button class="primary" data-go="place-chat" data-confirm="' + frame.data.confirmation_id + '">Place order · ₹' + frame.data.totals.total + '</button></div>';
         }
         if (frame.type === 'order') {
+          // The turn ends on the confirmation screen, so the line worth saying out loud
+          // is written here, from the order the server returned.
+          var od = frame.data || {};
+          var oTotal = od.totals && od.totals.total;
+          textSoFar = 'Order placed' + (od.restaurant_name ? ' at ' + od.restaurant_name : '') + '. ' +
+            (od.items || []).map(function (i) { return i.qty + ' x ' + i.name; }).join(', ') +
+            (oTotal != null ? '. Total ₹' + oTotal : '') +
+            (od.eta_minutes ? ', arriving in about ' + od.eta_minutes + ' minutes.' : '.');
           cards.innerHTML = '<div class="banner"><b>Order placed</b><small>' + esc(frame.data.id) + '</small></div>';
           mirror({ items: [] });
           openPage('done', frame.data.id, true);
@@ -794,7 +817,9 @@
     if (!textSoFar && !cards.innerHTML) say.textContent = 'I could not put that together. Try naming a dish or a budget.';
     if (textSoFar) say.textContent = textSoFar;
     if (window.TWIGGY && window.TWIGGY.onTurnEnd) {
-      window.TWIGGY.onTurnEnd({ text: say.textContent, preview: lastPreview && document.querySelector('[data-go="place-chat"]') ? lastPreview : null });
+      // The confirmation screen replaces the chat, so the spoken line comes from the
+      // turn's own text rather than from whatever the chat bubble still holds.
+      window.TWIGGY.onTurnEnd({ text: textSoFar || say.textContent, preview: lastPreview && document.querySelector('[data-go="place-chat"]') ? lastPreview : null });
     }
     trace.className = 'trace done';
     refreshCart().catch(function () {});
