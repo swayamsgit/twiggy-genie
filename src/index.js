@@ -241,6 +241,31 @@ function gnaniLang(raw) {
   return 'indic-auto';
 }
 
+// Second transcription path for the audio Gnani does not decode (webm/opus straight
+// from MediaRecorder). Groq's Whisper endpoint takes the same bytes.
+async function transcribeElsewhere(env, clip, mime, language) {
+  const key = env.GROQ_API_KEY;
+  if (!key) return null;
+  try {
+    const form = new FormData();
+    form.append('file', new File([clip], 'clip.webm', { type: mime || 'audio/webm' }));
+    form.append('model', 'whisper-large-v3-turbo');
+    form.append('language', language === 'hi-IN' ? 'hi' : 'en');
+    form.append('response_format', 'json');
+    const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${key}` },
+      body: form,
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    const text = data && data.text ? String(data.text).trim() : '';
+    return text ? { transcript: text, provider: 'groq-whisper' } : null;
+  } catch {
+    return null;
+  }
+}
+
 async function voiceProxy(request, env, url, kind) {
   const key = env.GNANI_API_KEY;
   if (!key) {
@@ -267,15 +292,20 @@ async function voiceProxy(request, env, url, kind) {
         body: form,
       });
       const text = await res.text();
-      let out = text;
+      let heard = '';
+      let detected;
       try {
         const parsed = JSON.parse(text);
-        out = JSON.stringify({ transcript: parsed.transcript || parsed.text || '', detected_language_code: parsed.detected_language_code, provider: 'gnani' });
+        heard = String(parsed.transcript || parsed.text || '').trim();
+        detected = parsed.detected_language_code;
       } catch { /* pass the upstream body through as-is */ }
-      return new Response(out, {
-        status: res.status,
-        headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...CORS },
-      });
+      // The browser records webm/opus, which Gnani answers with an empty transcript.
+      // A second provider is tried before telling the user nothing was heard.
+      if (!heard && clip.byteLength < 8_000_000) {
+        const second = await transcribeElsewhere(env, clip, mime, language);
+        if (second) return json({ transcript: second.transcript, detected_language_code: detected || language, provider: second.provider }, 200);
+      }
+      return json({ transcript: heard, detected_language_code: detected, provider: 'gnani' }, res.ok ? 200 : res.status);
     }
     // TTS: the client posts plain text; Gnani wants JSON and answers with audio.
     const text = (await request.text()).slice(0, 1200);
