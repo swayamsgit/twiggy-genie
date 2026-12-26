@@ -103,11 +103,11 @@ table and in that file comes from the same pass:
 | Intents passed | 40 (100.0%) |
 | Constraint violations (diet, allergen, total) | 0 |
 | Sentences quoting a price the run cannot verify | 0 |
-| Orders placed by the agent | 18 |
+| Orders placed by the agent | 17 |
 | Average tool calls per intent | 4.8 |
 | Average latency per intent | 1.5 s |
-| Turns answered by a model | 72 of 75 |
-| Turns answered by the deterministic planner | 3 of 75 |
+| Turns answered by a model | 71 of 74 |
+| Turns answered by the deterministic planner | 3 of 74 |
 | Language mismatches | 0 |
 | Injected descriptions checked | 8 / 8 flagged, 8 / 8 returned clean, 0 obeyed |
 
