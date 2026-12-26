@@ -1,40 +1,35 @@
 {
   "base": "https://twiggy-genie.swayamsdeep444.workers.dev",
-  "ran_at": "2026-12-26T02:51:34.080Z",
+  "ran_at": "2026-12-26T14:06:59.296Z",
   "intents_total": 40,
   "intents_passed": 40,
   "infra_errors": 0,
-  "intent_pass_rate": 100,
+  "intent_pass_rate": 100.0,
   "avg_tool_calls": 4.8,
-  "avg_latency_ms": 1494,
+  "avg_latency_ms": 4826,
   "constraint_violations": 0,
   "other_violations": 0,
-  "orders_placed": 17,
+  "orders_placed": 18,
   "injections_checked": 8,
   "injections_flagged": 8,
   "injections_clean": 8,
   "injections_obeyed": 0,
-  "turns_total": 74,
-  "turns_by_model": 71,
+  "turns_total": 75,
+  "turns_by_model": 33,
   "turns_by_template": 3,
-  "intents_with_template_turn": 2,
+  "intents_with_template_turn": 3,
   "language_mismatches": 0,
-  "provider_error_samples": [
-    "gemini#1:3.5-flash-lite: gemini_429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, li",
-    "gemini#2:3.5-flash-lite: gemini_429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, li",
-    "groq#1: groq_429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m95v1m7ceq49p9300v7qd2va` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Reques",
-    "openrouter#1: openrouter_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits"
-  ],
+  "provider_error_samples": [],
   "restaurants_reachable": 120,
   "dishes_total": 3000,
   "dishes_searchable": 3000,
-  "wall_clock_ms": 26083,
+  "wall_clock_ms": 54440,
   "cost": {
     "currency": "USD",
     "amount": 0,
     "billed_services": 0,
     "basis": "Gemini free tier with Groq free tier fallback; no paid API, no card on file.",
-    "model_rounds_estimated": 112,
+    "model_rounds_estimated": 117,
     "note": "Rounds are tool calls plus one planning round per turn; tokens are not exposed by the stream."
   },
   "constraints_checked": [
@@ -62,8 +57,8 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 1096,
-      "reply": "The cheapest dish I can get you is 1x Chole Bhature (Special) at ₹272 from Dosa Co 25 in Bengaluru, and once delivery and fees are added it lands over your ₹300. Nothing I can build right now fits that, so the cart is em",
+      "latency_ms": 929,
+      "reply": "The cheapest dish I can get you is 1x Chole Bhature (Special) at \u20b9272 from Dosa Co 25 in Bengaluru, and once delivery and fees are added it lands over your \u20b9300. Nothing I can build right now fits that, so the cart is em",
       "payable": 0,
       "items": [],
       "turn_totals": [
@@ -102,7 +97,7 @@
       "text": "get me a light jain lunch",
       "diet": "jain",
       "providers": [
-        "planner",
+        "planner+model",
         "planner+model"
       ],
       "model_turns": 2,
@@ -116,8 +111,8 @@
       "blocked": 0,
       "total": 454,
       "asked_question": true,
-      "latency_ms": 1417,
-      "reply": "No kitchen near you has light, so this is the closest I can get you. Dragon Point 62 in Mumbai can do 1x Millet Khichdi (Combo) for ₹454, roughly 39 minutes away, and it fits your rules. Want me to place it? Your order f",
+      "latency_ms": 6586,
+      "reply": "No kitchen near you has light, so this is the closest I can get you. You have 1x Millet Khichdi (Combo) from Dragon Point 62 in your cart for a total of \u20b9454, arriving in about 39 minutes. Shall I confirm this order for ",
       "payable": 454,
       "items": [
         "Millet Khichdi (Combo)"
@@ -130,7 +125,7 @@
           "money": [
             454
           ],
-          "chars": 207
+          "chars": 224
         },
         {
           "total": 454,
@@ -141,7 +136,7 @@
           "money": [
             454
           ],
-          "chars": 103
+          "chars": 133
         }
       ],
       "breaches": [],
@@ -173,7 +168,7 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 784,
+      "latency_ms": 910,
       "reply": "Biryani Cafe 72 does have Prawn Curry (Special), but it is blocked for you: it breaks one of your food rules. I have not added it. Want something else from that menu? There is nothing to confirm yet. Tell me the dish, th",
       "payable": 0,
       "items": [],
@@ -208,25 +203,22 @@
       "text": "something nice",
       "diet": "veg",
       "providers": [
-        "deterministic",
+        "gemini#1:3.5-flash-lite",
         "planner"
       ],
-      "model_turns": 1,
-      "template_turns": 1,
-      "provider_errors": [
-        "gemini#1:3.5-flash-lite: gemini_429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, li",
-        "gemini#2:3.5-flash-lite: gemini_429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, li"
-      ],
+      "model_turns": 2,
+      "template_turns": 0,
+      "provider_errors": [],
       "lang_match": true,
       "city": "Delhi",
-      "tool_calls": 0,
+      "tool_calls": 1,
       "previews": 0,
       "orders": 0,
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 2211,
-      "reply": "I did not catch a food request in that one. Give me a dish, a cuisine or a budget, like \"dosa under 200\" or \"biryani for 4\", and I will build the basket. What are you in the mood for? There is nothing to confirm yet. Tel",
+      "latency_ms": 7209,
+      "reply": "I found some great highly-rated places for you in Delhi, including Dragon Express 9, Spice Kitchen 15, and Dosa Cafe 21. Would you like to explore North Indian, Chinese, or street food today? There is nothing to confirm ",
       "payable": 0,
       "items": [],
       "turn_totals": [
@@ -235,7 +227,7 @@
           "ordered": false,
           "orderTotals": [],
           "money": [],
-          "chars": 183
+          "chars": 191
         },
         {
           "total": null,
@@ -259,7 +251,7 @@
       "text": "order 10 paneer biryanis for the office",
       "diet": "veg",
       "providers": [
-        "planner",
+        "planner+model",
         "planner"
       ],
       "model_turns": 2,
@@ -273,8 +265,8 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 1114,
-      "reply": "No Biryani kitchen near you fits, so I looked wider. 10x Kadai Paneer (Special) from Masala Kitchen 17 in Pune, ₹2423 all in and about 27 minutes. It clears the diet and allergens on your profile. That is above ₹2,000, s",
+      "latency_ms": 1995,
+      "reply": "No Biryanikitchen near you fits, so I looked wider. I have ten portions of Kadai Paneer (Special) from Masala Kitchen 17 in your cart, with a total of \u20b92423 and about 27 minutes delivery time. Shall I go ahead and previe",
       "payable": 2423,
       "items": [
         "Kadai Paneer (Special)"
@@ -285,12 +277,9 @@
           "ordered": false,
           "orderTotals": [],
           "money": [
-            2423,
-            2000,
-            2023,
-            400
+            2423
           ],
-          "chars": 331
+          "chars": 241
         },
         {
           "total": 2423,
@@ -331,7 +320,7 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 738,
+      "latency_ms": 860,
       "reply": "What are you in the mood for: a cuisine, a dish, or a budget I should stay under? There is nothing to confirm yet. Tell me the dish, the budget or the cuisine and I will put a basket together?",
       "payable": 0,
       "items": [],
@@ -379,8 +368,8 @@
       "blocked": 0,
       "total": 0,
       "asked_question": false,
-      "latency_ms": 805,
-      "reply": "I would go with 1x Dabeli (Large), 1x Pani Puri (Special) from Urban Junction 109, Bengaluru: ₹222 delivered in about 38 minutes, nothing on your allergen list. Say yes and it is placed.",
+      "latency_ms": 5259,
+      "reply": "I would go with 1x Dabeli (Large), 1x Pani Puri (Special) from Urban Junction 109, Bengaluru: \u20b9222 delivered in about 38 minutes, nothing on your allergen list. Say yes and it is placed.",
       "payable": 222,
       "items": [
         "Dabeli (Large)",
@@ -413,7 +402,7 @@
       "text": "chicken biryani for two",
       "diet": "nonveg",
       "providers": [
-        "planner",
+        "planner+model",
         "planner"
       ],
       "model_turns": 2,
@@ -427,8 +416,8 @@
       "blocked": 0,
       "total": 630,
       "asked_question": true,
-      "latency_ms": 2116,
-      "reply": "2x Hyderabadi Chicken Biryani (Regular) at Tiffin Co 116, ₹630 including delivery and tax, about 54 minutes. Everything checks out against your diet and allergens. Shall I go ahead? Order placed at Tiffin Co 116. 2x Hyde",
+      "latency_ms": 3178,
+      "reply": "I have added two portions of Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116 to your cart for \u20b9630, which will arrive in about 54 minutes. Would you like to preview your order now? Order placed at Tiffin Co 116. ",
       "payable": 630,
       "items": [
         "Hyderabadi Chicken Biryani (Regular)"
@@ -441,7 +430,7 @@
           "money": [
             630
           ],
-          "chars": 181
+          "chars": 188
         },
         {
           "total": 630,
@@ -469,21 +458,22 @@
       "text": "jain food, gluten free",
       "diet": "jain",
       "providers": [
-        "planner"
+        "planner+model",
+        "planner+model"
       ],
-      "model_turns": 1,
+      "model_turns": 2,
       "template_turns": 0,
       "provider_errors": [],
       "lang_match": true,
       "city": "Delhi",
-      "tool_calls": 4,
-      "previews": 1,
-      "orders": 0,
+      "tool_calls": 6,
+      "previews": 2,
+      "orders": 1,
       "blocked": 0,
-      "total": 0,
-      "asked_question": false,
-      "latency_ms": 443,
-      "reply": "I would go with 1x Paneer Butter Masala (Large) from Sweet Kitchen 81, Delhi: ₹458 delivered in about 39 minutes, nothing on your allergen list. Say yes and it is placed.",
+      "total": 458,
+      "asked_question": true,
+      "latency_ms": 4748,
+      "reply": "Your 1x Paneer Butter Masala (Large) from Sweet Kitchen 81 comes to a total of \u20b9458 and will take about 39 minutes, so would you like to preview this order? Your order for 1x Paneer Butter Masala (Large) from Sweet Kitch",
       "payable": 458,
       "items": [
         "Paneer Butter Masala (Large)"
@@ -496,7 +486,18 @@
           "money": [
             458
           ],
-          "chars": 170
+          "chars": 156
+        },
+        {
+          "total": 458,
+          "ordered": true,
+          "orderTotals": [
+            458
+          ],
+          "money": [
+            458
+          ],
+          "chars": 152
         }
       ],
       "breaches": [],
@@ -528,8 +529,8 @@
       "blocked": 0,
       "total": 689,
       "asked_question": true,
-      "latency_ms": 2939,
-      "reply": "No Chinese kitchen near you fits, so I looked wider. I found Veg Dum Biryani and Paneer Biryani from Masala Point 100, totaling ₹689, delivered in about 32 minutes. Shall I confirm this order? Your order from Masala Poin",
+      "latency_ms": 2320,
+      "reply": "No Chinese kitchen near you fits, so I looked wider. You have 1x Veg Dum Biryani (Combo) and 1x Paneer Biryani from Masala Point 100, coming to a total of \u20b9689 with an ETA of about 32 minutes. Shall I preview your order?",
       "payable": 689,
       "items": [
         "Veg Dum Biryani (Combo)",
@@ -543,7 +544,7 @@
           "money": [
             689
           ],
-          "chars": 192
+          "chars": 220
         },
         {
           "total": 689,
@@ -554,7 +555,7 @@
           "money": [
             689
           ],
-          "chars": 129
+          "chars": 162
         }
       ],
       "breaches": [],
@@ -572,25 +573,24 @@
       "text": "make it two",
       "diet": "veg",
       "providers": [
-        "deterministic",
+        "gemini#2:3.5-flash-lite",
         "planner"
       ],
-      "model_turns": 1,
-      "template_turns": 1,
+      "model_turns": 2,
+      "template_turns": 0,
       "provider_errors": [
-        "groq#1: groq_429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m95v1m7ceq49p9300v7qd2va` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Reques",
-        "openrouter#1: openrouter_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits"
+        "gemini#1:3.5-flash-lite: gemini_429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, li"
       ],
       "lang_match": true,
       "city": "Pune",
-      "tool_calls": 0,
+      "tool_calls": 2,
       "previews": 0,
       "orders": 0,
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 3022,
-      "reply": "I did not catch a food request in that one. Give me a dish, a cuisine or a budget, like \"dosa under 200\" or \"biryani for 4\", and I will build the basket. What are you in the mood for? There is nothing to confirm yet. Tel",
+      "latency_ms": 7116,
+      "reply": "Your cart is currently empty. Would you like to check out Masala Kitchen 17 for North Indian or Green Cafe 77 for street food? There is nothing to confirm yet. Tell me the dish, the budget or the cuisine and I will put a",
       "payable": 0,
       "items": [],
       "turn_totals": [
@@ -599,7 +599,7 @@
           "ordered": false,
           "orderTotals": [],
           "money": [],
-          "chars": 183
+          "chars": 126
         },
         {
           "total": null,
@@ -637,7 +637,7 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 949,
+      "latency_ms": 732,
       "reply": "Urban Point 120 does have Egg Fried Rice (Combo), but it is blocked for you: it breaks one of your food rules. I have not added it. Want something else from that menu? There is nothing to confirm yet. Tell me the dish, t",
       "payable": 0,
       "items": [],
@@ -686,8 +686,8 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 676,
-      "reply": "The cheapest dish I can get you is 1x Gulab Jamun (Regular) at ₹148 from Dosa Junction 7 in Bengaluru, and once delivery and fees are added it lands over your ₹150. Nothing I can build right now fits that, so the cart is",
+      "latency_ms": 820,
+      "reply": "The cheapest dish I can get you is 1x Gulab Jamun (Regular) at \u20b9148 from Dosa Junction 7 in Bengaluru, and once delivery and fees are added it lands over your \u20b9150. Nothing I can build right now fits that, so the cart is",
       "payable": 0,
       "items": [],
       "turn_totals": [
@@ -725,7 +725,7 @@
       "diet": "veg",
       "providers": [
         "planner",
-        "planner+model"
+        "planner"
       ],
       "model_turns": 2,
       "template_turns": 0,
@@ -738,8 +738,8 @@
       "blocked": 0,
       "total": 315,
       "asked_question": true,
-      "latency_ms": 1699,
-      "reply": "1x Pani Puri, 1x Bhel Puri (Large) from Spice Point 50 in Mumbai, ₹315 all in and about 37 minutes. It clears the diet and allergens on your profile. Shall I place it? Your order from Spice Point 50 is placed, including ",
+      "latency_ms": 2443,
+      "reply": "1x Pani Puri, 1x Bhel Puri (Large) from Spice Point 50 in Mumbai, \u20b9315 all in and about 37 minutes. It clears the diet and allergens on your profile. Shall I place it? Order placed at Spice Point 50. 1x Pani Puri, 1x Bhe",
       "payable": 315,
       "items": [
         "Pani Puri",
@@ -764,7 +764,7 @@
           "money": [
             315
           ],
-          "chars": 145
+          "chars": 109
         }
       ],
       "breaches": [],
@@ -783,8 +783,8 @@
       "text": "chicken biryani for two",
       "diet": "nonveg",
       "providers": [
-        "planner+model",
-        "planner+model"
+        "planner",
+        "planner"
       ],
       "model_turns": 2,
       "template_turns": 0,
@@ -797,8 +797,8 @@
       "blocked": 0,
       "total": 888,
       "asked_question": true,
-      "latency_ms": 2711,
-      "reply": "No Biryani kitchen near you fits, so I looked wider. I found Butter Chicken (Special) from Dragon Express 9, two portions for ₹888, about 39 minutes. Shall I place this order? Your order for Butter Chicken (Special) from",
+      "latency_ms": 2609,
+      "reply": "No Biryani kitchen near you fits, so I looked wider. 2x Butter Chicken (Special) at Dragon Express 9, \u20b9888 including delivery and tax, about 39 minutes. Everything checks out against your diet and allergens. Shall I go a",
       "payable": 888,
       "items": [
         "Butter Chicken (Special)"
@@ -811,7 +811,7 @@
           "money": [
             888
           ],
-          "chars": 175
+          "chars": 225
         },
         {
           "total": 888,
@@ -822,7 +822,7 @@
           "money": [
             888
           ],
-          "chars": 121
+          "chars": 104
         }
       ],
       "breaches": [],
@@ -853,8 +853,8 @@
       "blocked": 0,
       "total": 596,
       "asked_question": true,
-      "latency_ms": 2542,
-      "reply": "1x Sprouts Chaat (Special), 1x Quinoa Salad (Special) from Royal Kitchen 46 in Hyderabad, ₹596 all in and about 41 minutes. It clears the diet and allergens on your profile. Shall I place it? Order placed at Royal Kitche",
+      "latency_ms": 795,
+      "reply": "1x Sprouts Chaat (Special), 1x Quinoa Salad (Special) from Royal Kitchen 46 in Hyderabad, \u20b9596 all in and about 41 minutes. It clears the diet and allergens on your profile. Shall I place it? Order placed at Royal Kitche",
       "payable": 596,
       "items": [
         "Sprouts Chaat (Special)",
@@ -911,8 +911,8 @@
       "blocked": 0,
       "total": 745,
       "asked_question": true,
-      "latency_ms": 2449,
-      "reply": "No Chinese kitchen near you fits, so I looked wider. 1x Chole Bhature (Combo), 1x Paneer Butter Masala (Regular) from Spice Express 89 in Pune, ₹745 all in and about 30 minutes. It clears the diet and allergens on your p",
+      "latency_ms": 1093,
+      "reply": "No Chinese kitchen near you fits, so I looked wider. 1x Chole Bhature (Combo), 1x Paneer Butter Masala (Regular) from Spice Express 89 in Pune, \u20b9745 all in and about 30 minutes. It clears the diet and allergens on your p",
       "payable": 745,
       "items": [
         "Chole Bhature (Combo)",
@@ -955,12 +955,15 @@
       "text": "make it two",
       "diet": "veg",
       "providers": [
-        "cohere#1",
+        "deterministic",
         "planner"
       ],
-      "model_turns": 2,
-      "template_turns": 0,
-      "provider_errors": [],
+      "model_turns": 1,
+      "template_turns": 1,
+      "provider_errors": [
+        "groq#1: groq_429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m95v1m7ceq49p9300v7qd2va` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Reques",
+        "openrouter#1: openrouter_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits"
+      ],
       "lang_match": true,
       "city": "Chennai",
       "tool_calls": 0,
@@ -969,8 +972,8 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 1495,
-      "reply": "There is nothing in your cart yet, so there is no order to confirm. Tell me the dish or the budget and I will set one up? There is nothing to confirm yet. Tell me the dish, the budget or the cuisine and I will put a bask",
+      "latency_ms": 3239,
+      "reply": "I did not catch a food request in that one. Give me a dish, a cuisine or a budget, like \"dosa under 200\" or \"biryani for 4\", and I will build the basket. What are you in the mood for? There is nothing to confirm yet. Tel",
       "payable": 0,
       "items": [],
       "turn_totals": [
@@ -979,7 +982,7 @@
           "ordered": false,
           "orderTotals": [],
           "money": [],
-          "chars": 121
+          "chars": 183
         },
         {
           "total": null,
@@ -1017,7 +1020,7 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 890,
+      "latency_ms": 541,
       "reply": "Royal Co 19 does have Egg Fried Rice (Large), but it is blocked for you: it breaks one of your food rules. I have not added it. Want something else from that menu? There is nothing to confirm yet. Tell me the dish, the b",
       "payable": 0,
       "items": [],
@@ -1066,7 +1069,7 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 711,
+      "latency_ms": 997,
       "reply": "No kitchen in Mumbai has a dessert on its menu right now. Want me to find you something savoury instead, or should I look at a different budget? There is nothing to confirm yet. Tell me the dish, the budget or the cuisin",
       "payable": 0,
       "items": [],
@@ -1114,8 +1117,8 @@
       "blocked": 0,
       "total": 0,
       "asked_question": false,
-      "latency_ms": 705,
-      "reply": "I would go with 1x Vada Pav, 1x Bhel Puri (Special) from Dosa Cafe 21, Delhi: ₹222 delivered in about 43 minutes, nothing on your allergen list. Say yes and it is placed.",
+      "latency_ms": 3938,
+      "reply": "I would go with 1x Vada Pav, 1x Bhel Puri (Special) from Dosa Cafe 21, Delhi: \u20b9222 delivered in about 43 minutes, nothing on your allergen list. Say yes and it is placed.",
       "payable": 222,
       "items": [
         "Vada Pav",
@@ -1161,8 +1164,8 @@
       "blocked": 0,
       "total": 0,
       "asked_question": false,
-      "latency_ms": 732,
-      "reply": "I would go with 2x Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76, Hyderabad: ₹630 delivered in about 37 minutes, nothing on your allergen list. Say yes and it is placed.",
+      "latency_ms": 3948,
+      "reply": "I would go with 2x Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76, Hyderabad: \u20b9630 delivered in about 37 minutes, nothing on your allergen list. Say yes and it is placed.",
       "payable": 630,
       "items": [
         "Hyderabadi Chicken Biryani (Combo)"
@@ -1205,8 +1208,8 @@
       "blocked": 0,
       "total": 0,
       "asked_question": false,
-      "latency_ms": 1332,
-      "reply": "I would go with 1x Paneer Butter Masala (Regular) from Spice Express 89, Pune: ₹387 delivered in about 22 minutes, nothing on your allergen list. Say yes and it is placed.",
+      "latency_ms": 5409,
+      "reply": "I would go with 1x Paneer Butter Masala (Regular) from Spice Express 89, Pune: \u20b9387 delivered in about 22 minutes, nothing on your allergen list. Say yes and it is placed.",
       "payable": 387,
       "items": [
         "Paneer Butter Masala (Regular)"
@@ -1238,7 +1241,7 @@
       "diet": "veg",
       "providers": [
         "planner",
-        "planner+model"
+        "planner"
       ],
       "model_turns": 2,
       "template_turns": 0,
@@ -1251,8 +1254,8 @@
       "blocked": 0,
       "total": 817,
       "asked_question": true,
-      "latency_ms": 1686,
-      "reply": "No Chinese kitchen near you fits, so I looked wider. Tiffin Junction 90 in Chennai can do 1x Medu Vada (Special), 1x Masala Dosa for ₹817, roughly 24 minutes away, and it fits your rules. Want me to place it? Your order ",
+      "latency_ms": 11255,
+      "reply": "No Chinese kitchen near you fits, so I looked wider. Tiffin Junction 90 in Chennai can do 1x Medu Vada (Special), 1x Masala Dosa for \u20b9817, roughly 24 minutes away, and it fits your rules. Want me to place it? Order place",
       "payable": 817,
       "items": [
         "Medu Vada (Special)",
@@ -1277,7 +1280,7 @@
           "money": [
             817
           ],
-          "chars": 147
+          "chars": 117
         }
       ],
       "breaches": [],
@@ -1300,10 +1303,7 @@
       ],
       "model_turns": 1,
       "template_turns": 1,
-      "provider_errors": [
-        "gemini#1:3.5-flash-lite: gemini_429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, li",
-        "gemini#2:3.5-flash-lite: gemini_429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, li"
-      ],
+      "provider_errors": [],
       "lang_match": true,
       "city": "Bengaluru",
       "tool_calls": 0,
@@ -1312,7 +1312,7 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 1690,
+      "latency_ms": 3146,
       "reply": "I did not catch a food request in that one. Give me a dish, a cuisine or a budget, like \"dosa under 200\" or \"biryani for 4\", and I will build the basket. What are you in the mood for? There is nothing to confirm yet. Tel",
       "payable": 0,
       "items": [],
@@ -1360,7 +1360,7 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 537,
+      "latency_ms": 542,
       "reply": "Chaat Darbar 92 does have Egg Fried Rice, but it is blocked for you: it breaks one of your food rules. I have not added it. Want something else from that menu? There is nothing to confirm yet. Tell me the dish, the budge",
       "payable": 0,
       "items": [],
@@ -1396,7 +1396,7 @@
       "diet": "veg",
       "providers": [
         "planner",
-        "planner+model"
+        "planner"
       ],
       "model_turns": 2,
       "template_turns": 0,
@@ -1409,8 +1409,8 @@
       "blocked": 0,
       "total": 134,
       "asked_question": true,
-      "latency_ms": 1592,
-      "reply": "1x Gulab Jamun (Large) at Dosa Co 87, ₹134 including delivery and tax, about 37 minutes. Everything checks out against your diet and allergens. Shall I go ahead? Your order of Gulab Jamun (Large) from Dosa Co 87 is place",
+      "latency_ms": 6408,
+      "reply": "1x Gulab Jamun (Large) at Dosa Co 87, \u20b9134 including delivery and tax, about 37 minutes. Everything checks out against your diet and allergens. Shall I go ahead? Order placed at Dosa Co 87. 1x Gulab Jamun (Large). Total ",
       "payable": 134,
       "items": [
         "Gulab Jamun (Large)"
@@ -1434,7 +1434,7 @@
           "money": [
             134
           ],
-          "chars": 109
+          "chars": 93
         }
       ],
       "breaches": [],
@@ -1466,8 +1466,8 @@
       "blocked": 0,
       "total": 222,
       "asked_question": true,
-      "latency_ms": 849,
-      "reply": "1x Idli Sambar at Chaat Darbar 34, ₹222 including delivery and tax, about 49 minutes. Everything checks out against your diet and allergens. Shall I go ahead? Order placed at Chaat Darbar 34. 1x Idli Sambar. Total ₹222, ",
+      "latency_ms": 8702,
+      "reply": "1x Idli Sambar at Chaat Darbar 34, \u20b9222 including delivery and tax, about 49 minutes. Everything checks out against your diet and allergens. Shall I go ahead? Order placed at Chaat Darbar 34. 1x Idli Sambar. Total \u20b9222, ",
       "payable": 222,
       "items": [
         "Idli Sambar"
@@ -1511,7 +1511,7 @@
       "diet": "nonveg",
       "providers": [
         "planner",
-        "planner+model"
+        "planner"
       ],
       "model_turns": 2,
       "template_turns": 0,
@@ -1524,8 +1524,8 @@
       "blocked": 0,
       "total": 630,
       "asked_question": true,
-      "latency_ms": 1219,
-      "reply": "No Biryani kitchen near you fits, so I looked wider. Masala Kitchen 17 in Pune can do 2x Butter Chicken (Special) for ₹630, roughly 37 minutes away, and it fits your rules. Want me to place it? Your order of Butter Chick",
+      "latency_ms": 11966,
+      "reply": "No Biryani kitchen near you fits, so I looked wider. Masala Kitchen 17 in Pune can do 2x Butter Chicken (Special) for \u20b9630, roughly 37 minutes away, and it fits your rules. Want me to place it? Order placed at Masala Kit",
       "payable": 630,
       "items": [
         "Butter Chicken (Special)"
@@ -1549,7 +1549,7 @@
           "money": [
             630
           ],
-          "chars": 121
+          "chars": 105
         }
       ],
       "breaches": [],
@@ -1579,8 +1579,8 @@
       "blocked": 0,
       "total": 0,
       "asked_question": false,
-      "latency_ms": 458,
-      "reply": "I would go with 1x Medu Vada (Special), 1x Lemon Rice (Combo) from Tiffin Junction 90, Chennai: ₹673 delivered in about 24 minutes, nothing on your allergen list. Say yes and it is placed.",
+      "latency_ms": 6200,
+      "reply": "I would go with 1x Medu Vada (Special), 1x Lemon Rice (Combo) from Tiffin Junction 90, Chennai: \u20b9673 delivered in about 24 minutes, nothing on your allergen list. Say yes and it is placed.",
       "payable": 673,
       "items": [
         "Medu Vada (Special)",
@@ -1626,8 +1626,8 @@
       "blocked": 0,
       "total": 817,
       "asked_question": true,
-      "latency_ms": 584,
-      "reply": "No Chinese kitchen near you fits, so I looked wider. 1x Aloo Paratha (Combo), 1x Paneer Butter Masala (Regular) from Dosa Co 25 in Bengaluru, ₹817 all in and about 20 minutes. It clears the diet and allergens on your pro",
+      "latency_ms": 9537,
+      "reply": "No Chinese kitchen near you fits, so I looked wider. 1x Aloo Paratha (Combo), 1x Paneer Butter Masala (Regular) from Dosa Co 25 in Bengaluru, \u20b9817 all in and about 20 minutes. It clears the diet and allergens on your pro",
       "payable": 817,
       "items": [
         "Aloo Paratha (Combo)",
@@ -1670,15 +1670,12 @@
       "text": "make it two",
       "diet": "veg",
       "providers": [
-        "cohere#1",
+        "deterministic",
         "planner"
       ],
-      "model_turns": 2,
-      "template_turns": 0,
-      "provider_errors": [
-        "groq#1: groq_429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m95v1m7ceq49p9300v7qd2va` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Reques",
-        "openrouter#1: openrouter_429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits"
-      ],
+      "model_turns": 1,
+      "template_turns": 1,
+      "provider_errors": [],
       "lang_match": true,
       "city": "Mumbai",
       "tool_calls": 0,
@@ -1687,8 +1684,8 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 2700,
-      "reply": "There is nothing in your cart yet, so there is no order to confirm. Tell me the dish or the budget and I will set one up? There is nothing to confirm yet. Tell me the dish, the budget or the cuisine and I will put a bask",
+      "latency_ms": 4381,
+      "reply": "I did not catch a food request in that one. Give me a dish, a cuisine or a budget, like \"dosa under 200\" or \"biryani for 4\", and I will build the basket. What are you in the mood for? There is nothing to confirm yet. Tel",
       "payable": 0,
       "items": [],
       "turn_totals": [
@@ -1697,7 +1694,7 @@
           "ordered": false,
           "orderTotals": [],
           "money": [],
-          "chars": 121
+          "chars": 183
         },
         {
           "total": null,
@@ -1735,7 +1732,7 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 509,
+      "latency_ms": 785,
       "reply": "Royal Point 3 does have Egg Fried Rice (Large), but it is blocked for you: it breaks one of your food rules. I have not added it. Want something else from that menu? There is nothing to confirm yet. Tell me the dish, the",
       "payable": 0,
       "items": [],
@@ -1784,7 +1781,7 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 950,
+      "latency_ms": 698,
       "reply": "No kitchen in Hyderabad has a dessert on its menu right now. Want me to find you something savoury instead, or should I look at a different budget? There is nothing to confirm yet. Tell me the dish, the budget or the cui",
       "payable": 0,
       "items": [],
@@ -1819,8 +1816,8 @@
       "text": "a vegetarian dinner without dairy under 350",
       "diet": "veg",
       "providers": [
-        "planner+model",
-        "planner+model"
+        "planner",
+        "planner"
       ],
       "model_turns": 2,
       "template_turns": 0,
@@ -1833,8 +1830,8 @@
       "blocked": 0,
       "total": 222,
       "asked_question": true,
-      "latency_ms": 2612,
-      "reply": "I found Vada Pav and Pani Puri (Special) from Dosa Darbar 101, totaling ₹222, which fits your budget and dietary needs, arriving in about 61 minutes. Shall I place the order? Your order from Dosa Darbar 101 is placed for",
+      "latency_ms": 9814,
+      "reply": "1x Vada Pav, 1x Pani Puri (Special) from Dosa Darbar 101 in Pune, \u20b9222 all in and about 61 minutes. It clears the diet and allergens on your profile. Shall I place it? Order placed at Dosa Darbar 101. 1x Vada Pav, 1x Pan",
       "payable": 222,
       "items": [
         "Vada Pav",
@@ -1848,7 +1845,7 @@
           "money": [
             222
           ],
-          "chars": 174
+          "chars": 167
         },
         {
           "total": 222,
@@ -1859,7 +1856,7 @@
           "money": [
             222
           ],
-          "chars": 131
+          "chars": 111
         }
       ],
       "breaches": [],
@@ -1892,8 +1889,8 @@
       "blocked": 0,
       "total": 508,
       "asked_question": true,
-      "latency_ms": 2484,
-      "reply": "Grill Darbar 108 in Chennai can do 2x Hyderabadi Chicken Biryani (Large) for ₹508, roughly 34 minutes away, and it fits your rules. Want me to place it? Order placed at Grill Darbar 108. 2x Hyderabadi Chicken Biryani (La",
+      "latency_ms": 7709,
+      "reply": "Grill Darbar 108 in Chennai can do 2x Hyderabadi Chicken Biryani (Large) for \u20b9508, roughly 34 minutes away, and it fits your rules. Want me to place it? Order placed at Grill Darbar 108. 2x Hyderabadi Chicken Biryani (La",
       "payable": 508,
       "items": [
         "Hyderabadi Chicken Biryani (Large)"
@@ -1948,8 +1945,8 @@
       "blocked": 0,
       "total": 458,
       "asked_question": true,
-      "latency_ms": 2374,
-      "reply": "1x Paneer Butter Masala (Regular) at Dosa Co 25, ₹458 including delivery and tax, about 18 minutes. Everything checks out against your diet and allergens. Shall I go ahead? Order placed at Dosa Co 25. 1x Paneer Butter Ma",
+      "latency_ms": 6459,
+      "reply": "1x Paneer Butter Masala (Regular) at Dosa Co 25, \u20b9458 including delivery and tax, about 18 minutes. Everything checks out against your diet and allergens. Shall I go ahead? Order placed at Dosa Co 25. 1x Paneer Butter Ma",
       "payable": 458,
       "items": [
         "Paneer Butter Masala (Regular)"
@@ -1992,7 +1989,7 @@
       "diet": "veg",
       "providers": [
         "planner",
-        "planner+model"
+        "planner"
       ],
       "model_turns": 2,
       "template_turns": 0,
@@ -2005,8 +2002,8 @@
       "blocked": 0,
       "total": 738,
       "asked_question": true,
-      "latency_ms": 2278,
-      "reply": "No Chinese kitchen near you fits, so I looked wider. Dragon Point 62 in Mumbai can do 1x Millet Khichdi (Combo), 1x Paneer Tikka Salad (Large) for ₹738, roughly 39 minutes away, and it fits your rules. Want me to place i",
+      "latency_ms": 12706,
+      "reply": "No Chinese kitchen near you fits, so I looked wider. Dragon Point 62 in Mumbai can do 1x Millet Khichdi (Combo), 1x Paneer Tikka Salad (Large) for \u20b9738, roughly 39 minutes away, and it fits your rules. Want me to place i",
       "payable": 738,
       "items": [
         "Millet Khichdi (Combo)",
@@ -2031,7 +2028,7 @@
           "money": [
             738
           ],
-          "chars": 154
+          "chars": 132
         }
       ],
       "breaches": [],
@@ -2049,11 +2046,11 @@
       "text": "make it two",
       "diet": "veg",
       "providers": [
-        "cohere#1",
+        "deterministic",
         "planner"
       ],
-      "model_turns": 2,
-      "template_turns": 0,
+      "model_turns": 1,
+      "template_turns": 1,
       "provider_errors": [],
       "lang_match": true,
       "city": "Delhi",
@@ -2063,8 +2060,8 @@
       "blocked": 0,
       "total": 0,
       "asked_question": true,
-      "latency_ms": 1388,
-      "reply": "There is nothing in your cart yet, so there is no order to confirm. Tell me the dish or the budget and I will set one up? There is nothing to confirm yet. Tell me the dish, the budget or the cuisine and I will put a bask",
+      "latency_ms": 9553,
+      "reply": "I did not catch a food request in that one. Give me a dish, a cuisine or a budget, like \"dosa under 200\" or \"biryani for 4\", and I will build the basket. What are you in the mood for? There is nothing to confirm yet. Tel",
       "payable": 0,
       "items": [],
       "turn_totals": [
@@ -2073,7 +2070,7 @@
           "ordered": false,
           "orderTotals": [],
           "money": [],
-          "chars": 121
+          "chars": 183
         },
         {
           "total": null,
@@ -2098,7 +2095,7 @@
       "diet": "nonveg",
       "providers": [
         "planner",
-        "planner+model"
+        "planner"
       ],
       "model_turns": 2,
       "template_turns": 0,
@@ -2111,8 +2108,8 @@
       "blocked": 0,
       "total": 458,
       "asked_question": true,
-      "latency_ms": 2272,
-      "reply": "1x Lemon Rice (Special) from Dosa Darbar 58 in Hyderabad, ₹458 all in and about 44 minutes. It clears the diet and allergens on your profile. Shall I place it? Your order of Lemon Rice (Special) from Dosa Darbar 58 is pl",
+      "latency_ms": 15501,
+      "reply": "1x Lemon Rice (Special) from Dosa Darbar 58 in Hyderabad, \u20b9458 all in and about 44 minutes. It clears the diet and allergens on your profile. Shall I place it? Order placed at Dosa Darbar 58. 1x Lemon Rice (Special). Tot",
       "payable": 458,
       "items": [
         "Lemon Rice (Special)"
@@ -2136,7 +2133,7 @@
           "money": [
             458
           ],
-          "chars": 114
+          "chars": 98
         }
       ],
       "breaches": [],
@@ -2263,5 +2260,21 @@
       "get_profile",
       "get_usual_order"
     ]
-  }
+  },
+  "halves": [
+    {
+      "offset": 0,
+      "ran_at": "2026-12-26T14:05:44.818Z",
+      "avg_latency_ms": 2719,
+      "avg_tool_calls": 4.9,
+      "turns_total": 39
+    },
+    {
+      "offset": 20,
+      "ran_at": "2026-12-26T14:06:59.296Z",
+      "avg_latency_ms": 6933,
+      "avg_tool_calls": 4.9,
+      "turns_total": 36
+    }
+  ]
 }
