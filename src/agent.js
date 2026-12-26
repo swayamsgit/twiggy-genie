@@ -723,7 +723,7 @@ function parseRequest(text) {
   const leadingItem = (t.match(/^(?:add|get me|give me|i want|i need|i'd like|id like)\s+(?:a|an|one|two|three|some)?\s*([a-z]{3,})\b/) || [])[1];
   // A generic word is not a dish: "add a dessert" is a sweet request, not a search for a
   // dish literally called dessert.
-  const GENERIC = new Set(['dessert', 'sweet', 'food', 'meal', 'snack', 'something', 'thing', 'stuff', 'drink', 'starter', 'main', 'dish', 'item', 'more', 'another', 'other', 'from', 'different', 'variety', 'options', 'choice']);
+  const GENERIC = new Set(['dessert', 'sweet', 'food', 'meal', 'snack', 'something', 'thing', 'stuff', 'drink', 'starter', 'main', 'dish', 'item', 'more', 'another', 'other', 'from', 'different', 'variety', 'options', 'choice', 'the', 'a', 'an', 'some', 'that', 'those', 'this', 'same']);
   if (leadingItem && !terms.length && !GENERIC.has(leadingItem) && !dishes.some((d) => d.name.toLowerCase().includes(leadingItem))) terms.push(leadingItem);
   // Two dishes in one breath ("2 dosa and 1 idli") are two lines, not one request
   // with a tie-breaker.
@@ -748,7 +748,10 @@ function parseRequest(text) {
   const phraseAllowed = phrase && !avoid.some((a) => phrase.includes(a)) ? phrase : null;
   // "anything but spicy" is a constraint, not a shrug: only a bare "anything" is vague.
   const vague = /something nice|anything|whatever|surprise me|make it two/.test(t) && !spicy && !mild && !cuisine && !terms.length && !budget;
-  return { budget, qty, cuisine, restaurant, phrase: phraseAllowed, lines, maxEta, dessert: wantsSweet, sweet: wantsSweet, spicy, light, avoid, terms, vague: /something nice|anything|whatever|surprise me|make it two/.test(t) };
+  // "a dosa and a dessert" is a dosa request with a caveat, not a dessert hunt: one
+  // basket comes from one kitchen, and the sentence says the dessert is left out.
+  const sweetWithDish = Boolean(wantsSweet && (terms.length || phraseAllowed));
+  return { budget, qty, cuisine, restaurant, phrase: phraseAllowed, lines, maxEta, dessert: wantsSweet && !sweetWithDish, sweet: wantsSweet && !sweetWithDish, sweetAlsoAsked: sweetWithDish, spicy, light, avoid, terms, vague: /something nice|anything|whatever|surprise me|make it two/.test(t) };
 }
 
 
@@ -1078,6 +1081,12 @@ async function deterministicTurn({ user, session, message, secret, emit }) {
       data: null,
     };
   }
+  if (meta === 'reservation') {
+    return {
+      text: 'I cannot book a table: Twiggy delivers, so there is no dining-in or reservation flow here. Tell me a dish and I will send it to your address instead.',
+      data: null,
+    };
+  }
   if (meta === 'offers') {
     return {
       text: 'There are no offers, coupons or discounts in this build, and I will not invent one: the price on the dish is the price, and the bill shows delivery and tax before you confirm, so the total I quote is what gets recorded.',
@@ -1093,7 +1102,7 @@ async function deterministicTurn({ user, session, message, secret, emit }) {
   }
 
   // "add one more", "2 more" act on the line already in the basket.
-  const moreM = /\b(?:add\s+)?(?:one|two|three|\d{1,2})?\s*more\b|\badd another\b|\banother one\b/i.test(text);
+  const moreM = moreIntent(text);
   if (moreM && (cart.items || []).length) {
     const n = (text.match(/\b(\d{1,2})\s*more\b/) || [])[1];
     const add = n ? Math.max(1, Math.min(10, Number(n))) : 1;
@@ -1158,6 +1167,12 @@ async function deterministicTurn({ user, session, message, secret, emit }) {
   }
 
   const info = infoIntent(text);
+  if (info === 'drinks') {
+    return {
+      text: 'There are no drinks on these menus: the catalogue is food only, so I cannot add a coke, a juice or a water bottle. The bill still has delivery and tax on it, and I can build the food part now if you want.',
+      data: null,
+    };
+  }
   if (info === 'clearcart') {
     clearCart(user);
     emit({ type: 'tool_call', name: 'clear_cart', args: {}, id: 'det_cc1' });
@@ -1770,6 +1785,9 @@ async function deterministicTurn({ user, session, message, secret, emit }) {
   const EXTRAS = ['filter coffee', 'coffee', 'masala chai', 'chai', 'tea', 'lassi', 'juice', 'milkshake', 'coke', 'pepsi', 'sprite', 'soft drink', 'water bottle', 'mocktail', 'beer'];
   const extrasAsked = EXTRAS.filter((x) => new RegExp(`\\b${x.replace(/ /g, '\\s+')}\\b`, 'i').test(text));
   const extrasMissing = extrasAsked.filter((x) => !cartItems.some((i) => String(i.dish).toLowerCase().includes(x.split(' ').pop())));
+  const sweetNote = wants.sweetAlsoAsked
+    ? 'You also asked for something sweet: one basket comes from one kitchen, so a dessert would be a separate order. '
+    : '';
   const extrasLine = extrasMissing.length && !substituted
     ? `One thing I could not do: none of these menus list ${extrasMissing.join(' or ')}, so that is not in the basket. `
     : '';
@@ -1784,7 +1802,7 @@ async function deterministicTurn({ user, session, message, secret, emit }) {
     ? ` That is about ${preview.eta_minutes} minutes, past your ${wants.maxEta}-minute window, so say if you would rather I looked for something faster.`
     : '';
   return {
-    text: refineNote + extrasLine + substituted + previewLine({ summary, pick, total: preview.totals.total, eta: preview.eta_minutes, over: over + (/fastest I can do/.test(substituted) ? '' : late) }) + budgetLine,
+    text: refineNote + sweetNote + extrasLine + substituted + previewLine({ summary, pick, total: preview.totals.total, eta: preview.eta_minutes, over: over + (/fastest I can do/.test(substituted) ? '' : late) }) + budgetLine,
     data: preview,
     lead: substituted.trim() || null,
   };
@@ -1808,6 +1826,12 @@ function serviceIntent(message) {
   if (/\b(empty|clear|wipe)\b.*\bcart\b|\bcart\b.*\b(empty|clear|reset)\b|\bremove (everything|all)\b|\bstart over\b/.test(t)) return 'clearcart';
   if (/\b(my cart|show.*cart|what.*cart|view cart|in my basket|my basket)\b/.test(t)) return 'cart';
   return null;
+}
+
+// "one more", "another", "the same again": a request about the basket already open.
+function moreIntent(message) {
+  const s = String(message || '').toLowerCase();
+  return /\b(?:one|two|three|\d{1,2})?\s*more\b|\banother\b|\bsame again\b|\bone of those\b|\bof those\b/.test(s);
 }
 
 // A follow-up that changes the last suggestion rather than asking for something new.
@@ -1836,6 +1860,7 @@ function infoIntent(message) {
   if (/\b(what does .+ have|what'?s on the menu|whats on the menu|show me the menu|menu of|what do they have|what'?s good there)\b/.test(s)) return 'menu';
   if (/\b(restaurants? near|kitchens near|where can i order|which (restaurants|kitchens)|show me restaurants|restaurants in)\b/.test(s)) return 'kitchens';
   if (/\b(empty|clear|empty out|wipe)\b.*\bcart\b|\bcart\b.*\b(empty|clear|reset)\b|\bremove (everything|all)\b|\bstart over\b/.test(s)) return 'clearcart';
+  if (/\b(drinks?|beverages?|soft drink|coke|pepsi|sprite|water bottle|juice|lassi|milkshake)\b/.test(s)) return 'drinks';
   return null;
 }
 
@@ -1844,6 +1869,7 @@ function metaIntent(message) {
   const s = String(message || '').toLowerCase();
   if (/\b(swiggy|zomato|uber ?eats|blinkit|zepto)\b/.test(s)) return 'competitor';
   if (/\b(offers?|discounts?|coupons?|promo code|any deals?)\b/.test(s)) return 'offers';
+  if (/\b(book a table|reserve a table|reservation|dine in|table for)\b/.test(s)) return 'reservation';
   if (/\b(how do i pay|can i pay|pay by upi|pay by card|cash on delivery|take payments|payment)\b/.test(s)) return 'payment';
   if (/\b(who are you|what'?s your name|whats your name|who made you)\b/.test(s)) return 'name';
   if (/\b(what can you do|what do you do|how does (this|it) work|how do i (use|order)|what is twiggy|is this real|do you deliver|what are your hours)\b/.test(s)) return 'about';
@@ -2282,7 +2308,7 @@ export async function runAgent({ user, session, message, env, secret, emit }) {
   // A yes on a basket is a commit, and it goes through the planner's own preview and
   // place path, which is the one that charges exactly what was shown.
   const committing = isAffirmative(message) && cartHasItemsNow;
-  if ((looksLikeFoodRequest(message, user) || serviceIntent(message) || metaIntent(message) || scheduledIntent(message) || infoIntent(message) || committing || (isRefinement(message) && ((user.cart && user.cart.items) || []).length)) && !session.planner_off) {
+  if ((looksLikeFoodRequest(message, user) || serviceIntent(message) || metaIntent(message) || scheduledIntent(message) || infoIntent(message) || (moreIntent(message) && ((user.cart && user.cart.items) || []).length) || committing || (isRefinement(message) && ((user.cart && user.cart.items) || []).length)) && !session.planner_off) {
     const plan = await deterministicTurn({ user, session, message, secret, emit });
     if (plan && plan.text && !plan.failed) {
       let sentence = plan.text;
