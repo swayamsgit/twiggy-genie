@@ -359,11 +359,43 @@
           return '<small>' + esc(s.status.replace(/_/g, ' ').toLowerCase()) + ' · ' + new Date(s.at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) + '</small>';
         }).join('') + '</div>' : '') + '</div>';
     };
+    var lastStatus = null;
+    var STATUS_WORDS = {
+      placed: 'Order placed',
+      accepted: 'The kitchen accepted it',
+      preparing: 'Being prepared',
+      out_for_delivery: 'On the way',
+      delivered: 'Delivered',
+      cancelled: 'Cancelled',
+    };
+    // Each real status change is pushed into the conversation too, not only the
+    // tracking box, so somebody who goes back to the chat sees the order move
+    // without asking. One line per change, never a repeat.
+    var pushUpdate = function (data) {
+      var key = String(data.status || '').toLowerCase();
+      if (!key || key === lastStatus) return;
+      lastStatus = key;
+      var words = STATUS_WORDS[key] || key.replace(/_/g, ' ');
+      var line = 'Order update · ' + words +
+        (data.eta_minutes != null && key !== 'delivered' && key !== 'cancelled' ? ' · about ' + data.eta_minutes + ' minutes' : '');
+      try {
+        if (typeof chat !== 'undefined' && chat && chat.push) {
+          chat.push({ q: '', text: line });
+          if (chat.length > 40) chat.splice(0, chat.length - 40);
+        }
+      } catch (e) { /* the chat page is not loaded on every screen */ }
+      var feed = document.getElementById('messages');
+      if (feed) {
+        feed.appendChild(bubble('<small class="trace">' + esc(line) + '</small>'));
+        var content = $('.content');
+        if (content) content.scrollTop = content.scrollHeight;
+      }
+    };
     try {
       stream = new EventSource(BASE + '/api/orders/' + orderId + '/stream?token=' + encodeURIComponent(token));
       stream.onmessage = function (event) {
         var frame = JSON.parse(event.data);
-        if (frame.type === 'status') paintStatus(frame);
+        if (frame.type === 'status') { paintStatus(frame); pushUpdate(frame); }
         if (frame.type === 'done') { stream.close(); stream = null; }
         if (frame.type === 'error') { stream.close(); stream = null; }
       };
