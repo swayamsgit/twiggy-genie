@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie</title>
+<style>
+@font-face{font-family:'PJS';src:url('../public/fonts/plusjakartasans-latin.woff2') format('woff2');font-weight:200 800;font-display:swap}
+:root{
+  --orange:#FF5200; --orange-d:#D64500; --orange-soft:#FFEDE3;
+  --green:#0E6B3D; --green-soft:#EAF4EE; --red:#C4262E; --red-soft:#FBEDEC;
+  --ink:#1C1C1C; --grey:#686B78; --grey-2:#93959F; --line:#EDEDED; --surface:#F7F7F7;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'PJS','Plus Jakarta Sans',system-ui,sans-serif;background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 486px;min-height:100vh}
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;gap:22px;padding:16px 34px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.topbar .snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#dfe7e2 1px, transparent 1.4px);background-size:26px 26px;opacity:.55}
+.logo{font-weight:800;font-size:23px;letter-spacing:-.045em;color:var(--orange);position:relative}
+.logo span{color:var(--ink)}
+.loc{display:flex;flex-direction:column;line-height:1.25;position:relative}
+.loc b{font-size:13px;font-weight:600}
+.loc small{font-size:10.5px;color:var(--grey-2);font-weight:500}
+.search{flex:1;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 14px;
+        color:var(--grey-2);font-size:12.5px;font-weight:500;display:flex;justify-content:space-between}
+.navlink{font-size:12.5px;font-weight:600;color:var(--grey)}
+.navlink.act{color:var(--ink)}
+/* ---------- festive band ---------- */
+.band{margin:18px 34px 0;background:var(--green);border-radius:14px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;
+      color:#fff;position:relative;overflow:hidden}
+.band:after{content:"";position:absolute;right:-30px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.06)}
+.band .l{display:flex;align-items:center;gap:12px}
+.band .tag{background:var(--red);font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:5px 9px;border-radius:5px}
+.band h3{font-size:15px;font-weight:700;letter-spacing:-.02em}
+.band p{font-size:11.5px;font-weight:500;opacity:.85;margin-top:2px}
+.band .cta{background:#fff;color:var(--green);font-size:11px;font-weight:700;padding:8px 14px;border-radius:8px}
+/* ---------- content ---------- */
+.section{padding:20px 34px 14px}
+.section h2{font-size:17px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px}
+.section .sub{font-size:12px;color:var(--grey);font-weight:500;margin-bottom:16px}
+.rows{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.rows .lrow{display:grid;grid-template-columns:76px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.rows .thumb{width:76px;height:66px;border-radius:10px;background-size:cover;background-position:center}
+.rows .lname{font-size:13px;font-weight:700;letter-spacing:-.02em}
+.rows .lmeta{font-size:11px;color:var(--grey);font-weight:500;margin-top:3px}
+.rows .ltags{display:flex;gap:6px;margin-top:7px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.card .ph{height:132px;background-size:cover;background-position:center;position:relative}
+.card .ph .offer{position:absolute;left:0;bottom:0;right:0;background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,0));
+                color:#fff;font-size:11px;font-weight:700;padding:16px 12px 8px;letter-spacing:-.01em}
+.card .body{padding:11px 12px 13px}
+.card .row1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .nm{font-size:13.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip-rate{display:inline-flex;align-items:center;gap:3px;background:#1BA672;color:#fff;font-size:10.5px;font-weight:700;padding:3px 6px;border-radius:5px}
+.card .meta{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11.5px;color:var(--grey);font-weight:500}
+.card .meta .dot{color:var(--grey-2)}
+.card .tags{display:flex;gap:6px;margin-top:9px}
+.pill{font-size:9.5px;font-weight:600;letter-spacing:.02em;padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--grey)}
+.pill.g{background:var(--green-soft);border-color:#cfe6d8;color:var(--green)}
+.pill.r{background:var(--red-soft);border-color:#f2d3d1;color:var(--red)}
+/* cart bar */
+.cartbar{position:fixed;left:34px;right:520px;bottom:22px;background:var(--orange);color:#fff;border-radius:12px;padding:13px 18px;
+         display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 24px rgba(255,82,0,.26)}
+.cartbar .n{font-size:12.5px;font-weight:600}
+.cartbar .v{font-size:11px;font-weight:500;opacity:.9;margin-top:2px}
+.cartbar .btn{background:#fff;color:var(--orange-d);font-size:12px;font-weight:800;padding:9px 16px;border-radius:9px;letter-spacing:-.01em}
+/* ---------- chat panel ---------- */
+.panel{border-left:1px solid var(--line);display:flex;flex-direction:column;background:#fff}
+.panel-head{display:flex;align-items:center;gap:10px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--orange);display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+.panel-head b{font-size:13px;font-weight:700;letter-spacing:-.01em}
+.panel-head small{display:block;font-size:10.5px;color:var(--grey-2);font-weight:500}
+.panel-head .live{margin-left:auto;font-size:9.5px;font-weight:700;color:var(--green);background:var(--green-soft);padding:4px 8px;border-radius:999px;letter-spacing:.04em}
+.chat{padding:16px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.bubble{max-width:88%;font-size:12px;line-height:1.5;padding:10px 12px;border-radius:12px;font-weight:500}
+.bubble.u{align-self:flex-end;background:var(--surface);color:var(--ink);border-bottom-right-radius:4px}
+.bubble.a{align-self:flex-start;background:var(--orange-soft);color:#4a2c10;border-bottom-left-radius:4px}
+.bubble .q{font-size:11px;color:#8a5a2b;margin-top:6px}
+.log{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fcfcfc}
+.log-h{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:10.5px;font-weight:700;color:var(--grey);letter-spacing:.02em}
+.log-h .c{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:1px 6px;font-size:9.5px;color:var(--grey-2)}
+.log-h .chev{margin-left:auto;color:var(--grey-2)}
+.log-b{padding:4px 12px 10px;border-top:1px solid var(--line)}
+.log-b .ln{display:grid;grid-template-columns:52px 1fr;gap:8px;font-size:10.5px;padding:2.5px 0;color:var(--grey)}
+.log-b .ln b{color:var(--ink);font-weight:600}
+.log-b .ln .ok{color:#1BA672;font-weight:600}
+.log-b .ln .no{color:var(--red);font-weight:600}
+/* tracking card */
+.track{margin:0 20px 12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.track .hd{display:flex;justify-content:space-between;align-items:baseline}
+.track .hd b{font-size:12.5px;font-weight:700}
+.track .hd small{font-size:10.5px;color:var(--grey-2);font-weight:600}
+.rail{margin-top:12px;display:flex;align-items:flex-start}
+.rail .st{flex:1;text-align:center;position:relative;font-size:9px;font-weight:600;color:var(--grey-2);letter-spacing:.01em}
+.rail .st .d{width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid var(--line);margin:0 auto 6px;position:relative;z-index:1}
+.rail .st:not(:last-child):after{content:"";position:absolute;top:5px;left:50%;width:100%;height:2px;background:var(--line)}
+.rail .st.done .d{background:var(--orange);border-color:var(--orange)}
+.rail .st.done:after{background:var(--orange)}
+.rail .st.now .d{background:#fff;border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-soft)}
+.rail .st.now{color:var(--orange-d);font-weight:700}
+.composer{display:flex;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line)}
+.composer .inp{flex:1;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:12px;color:var(--grey-2);font-weight:500}
+.composer .send{background:var(--orange);color:#fff;font-weight:700;font-size:12px;padding:11px 16px;border-radius:10px}
+/* ---------- phone ---------- */
+@media (max-width:820px){
+  .app{grid-template-columns:1fr;display:block}
+  .topbar{padding:14px 16px;gap:12px}
+  .search{display:none}
+  .navlink{display:none}
+  .logo{font-size:20px}
+  .band{margin:12px 16px 0;padding:12px 14px;border-radius:12px}
+  .band h3{font-size:13px}
+  .band p{font-size:10.5px}
+  .band .cta{display:none}
+  .section{padding:14px 16px 10px}
+  .section:last-of-type{padding-bottom:118px}
+  .cards{gap:10px}
+  .section h2{margin-bottom:2px}
+  .section .sub{margin-bottom:12px}
+  .section h2{font-size:15px}
+  .cards{grid-template-columns:1fr;gap:12px}
+  .card{display:grid;grid-template-columns:104px 1fr}
+  .card .ph{height:100%;min-height:104px}
+  .card .ph .offer{font-size:9.5px;padding:12px 8px 6px}
+  .card .nm{font-size:12.5px}
+  .cartbar{left:12px;right:12px;bottom:66px;padding:12px 14px;border-radius:10px}
+  .rows .lrow{grid-template-columns:66px 1fr auto;gap:10px;padding:10px 0}
+  .rows .thumb{width:66px;height:60px}
+  .rows .lname{font-size:12.5px}
+  .card .ph .offer{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9px}
+  .panel,.track{display:none}
+  .bottomnav{position:fixed;left:0;right:0;bottom:0;height:56px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around}
+  .bottomnav .it{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;font-weight:600;color:var(--grey-2)}
+  .bottomnav .it.on{color:var(--orange)}
+  .bottomnav .it svg{width:19px;height:19px}
+  .askgenie{display:none;align-items:center;gap:6px;margin-left:auto;background:var(--ink);color:#fff;border-radius:999px;padding:7px 11px;font-size:10.5px;font-weight:700}
+  .askgenie .g{width:15px;height:15px;border-radius:50%;background:var(--orange);display:grid;place-items:center;font-size:8.5px;font-weight:800}
+}
+.bottomnav{display:none}
+@media (max-width:820px){.bottomnav{display:flex}.askgenie{display:flex}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div>
+    <div class="topbar">
+      <div class="snow"></div>
+      <div class="logo">twiggy<span>.</span></div>
+      <div class="loc"><b>Indiranagar, Bengaluru ▾</b><small>Delivery in 32 min</small></div>
+      <div class="askgenie"><span class="g">G</span>Ask Genie</div>
+      <div class="search"><span>Search for restaurants, dishes, cuisines</span><span>⌕</span></div>
+      <div class="navlink act">Offers</div>
+      <div class="navlink">Orders</div>
+      <div class="navlink">Genie</div>
+    </div>
+
+    <div class="band">
+      <div class="l">
+        <span class="tag">Christmas</span>
+        <div>
+          <h3>Festive feasts, delivered warm</h3>
+          <p>Christmas combos from ₹249 · free delivery over ₹499 · ends 26 Dec</p>
+        </div>
+      </div>
+      <div class="cta">Order now</div>
+    </div>
+
+    <div class="section">
+      <h2>Genie's picks for you</h2>
+      <div class="sub">Veg, no peanuts · Bengaluru · under ₹1,500 for two</div>
+      <div class="cards">
+        <div class="card">
+          <div class="ph" style="background-image:url('../public/img/dosa.jpg')"><div class="offer">50% OFF up to ₹100</div></div>
+          <div class="body">
+            <div class="row1"><span class="nm">Chaat Hub 1</span><span class="chip-rate">★ 4.7</span></div>
+            <div class="meta"><span>South Indian · ₹300 for two</span><span>32 min</span></div>
+            <div class="tags"><span class="pill g">Veg only</span><span class="pill">Nut-free picks</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ph" style="background-image:url('../public/img/paneer.jpg')"><div class="offer">₹125 OFF above ₹699</div></div>
+          <div class="body">
+            <div class="row1"><span class="nm">Masala Kitchen 17</span><span class="chip-rate">★ 4.6</span></div>
+            <div class="meta"><span>North Indian · ₹350 for two</span><span>38 min</span></div>
+            <div class="tags"><span class="pill g">Veg only</span><span class="pill r">Christmas thali</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ph" style="background-image:url('../public/img/chole.jpg')"><div class="offer">Free dessert on ₹599</div></div>
+          <div class="body">
+            <div class="row1"><span class="nm">Dosa House 41</span><span class="chip-rate">★ 4.5</span></div>
+            <div class="meta"><span>North Indian · ₹250 for two</span><span>29 min</span></div>
+            <div class="tags"><span class="pill g">Veg only</span><span class="pill">Jain friendly</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="section" style="padding-top:4px;padding-bottom:126px">
+      <h2>Christmas specials near you</h2>
+      <div class="sub">Festive combos from kitchens around Indiranagar</div>
+      <div class="rows">
+        <div class="lrow">
+          <div class="thumb" style="background-image:url('../public/img/biryani.jpg')"></div>
+          <div class="li"><div class="lname">Royal Corner 4</div><div class="lmeta">Biryani · ₹400 for two · 41 min</div><div class="ltags"><span class="pill r">Christmas biryani box</span><span class="pill">₹75 OFF</span></div></div>
+          <div class="chip-rate">★ 4.4</div>
+        </div>
+        <div class="lrow">
+          <div class="thumb" style="background-image:url('../public/img/butterchicken.jpg')"></div>
+          <div class="li"><div class="lname">Masala Kitchen 17</div><div class="lmeta">North Indian · ₹350 for two · 38 min</div><div class="ltags"><span class="pill g">Veg options</span><span class="pill">Free dessert</span></div></div>
+          <div class="chip-rate">★ 4.6</div>
+        </div>
+        <div class="lrow">
+          <div class="thumb" style="background-image:url('../public/img/gulabjamun.jpg')"></div>
+          <div class="li"><div class="lname">Sweet House 6</div><div class="lmeta">Desserts · ₹200 for two · 27 min</div><div class="ltags"><span class="pill">Gulab jamun box</span><span class="pill">₹49</span></div></div>
+          <div class="chip-rate">★ 4.6</div>
+        </div>
+      </div>
+    </div>
+    <div class="cartbar">
+      <div><div class="n">4 items · ₹1,710</div><div class="v">Chaat Hub 1 · arriving in 38 min</div></div>
+      <div class="btn">View cart</div>
+    </div>
+
+    
+    <div class="bottomnav">
+      <div class="it on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home</div>
+      <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search</div>
+      <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12l1 6H5z"/><path d="M6 8v12h12V8"/></svg>Orders</div>
+      <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-7a8 8 0 0 1 8-8h2a8 8 0 0 1 8 4z"/><path d="M9 11h.01M13 11h.01"/></svg>Genie</div>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <div class="panel-head">
+      <div class="avatar">G</div>
+      <div><b>Genie</b><small>Twiggy's ordering agent</small></div>
+      <span class="live">Live</span>
+    </div>
+    <div class="chat">
+      <div class="bubble u">dinner for two, veg, no peanuts, under 1500, something south indian</div>
+      <div class="bubble a">
+        Chaat Hub 1 in Bengaluru, 4.7 stars, about 38 minutes. I kept it veg and nut-free: one Mysore Masala Dosa (Special), one Medu Vada and two Idli Sambar Combos. Total ₹1,710 including delivery and tax.
+        <div class="q">Shall I place it?</div>
+      </div>
+      <div class="bubble u">yes place it</div>
+      <div class="bubble a">Order placed. Chaat Hub 1 has accepted and the kitchen is preparing it now. Arriving by 21:22.</div>
+
+      <div class="log">
+        <div class="log-h">Activity <span class="c">7 tool calls</span><span class="chev">⌃</span></div>
+        <div class="log-b">
+          <div class="ln"><span>20:41:02</span><span><b>search_restaurants</b> Bengaluru, South Indian <span class="ok">6 found</span></span></div>
+          <div class="ln"><span>20:41:05</span><span><b>get_menu</b> R001 <span class="ok">19 of 25 safe</span></span></div>
+          <div class="ln"><span>20:41:07</span><span><b>add_to_cart</b> D0012 ×1</span></div>
+          <div class="ln"><span>20:41:08</span><span><b>add_to_cart</b> D0007 ×1</span></div>
+          <div class="ln"><span>20:41:09</span><span><b>add_to_cart</b> D0011 ×2</span></div>
+          <div class="ln"><span>20:41:11</span><span><b>preview_order</b> ₹1,710 <span class="ok">confirmation cf_9f2a</span></span></div>
+          <div class="ln"><span>20:44:20</span><span><b>place_order</b> ord_7c31 <span class="ok">accepted</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="track">
+      <div class="hd"><b>Order #TW-4821</b><small>Arriving 21:22</small></div>
+      <div class="rail">
+        <div class="st done"><div class="d"></div>Placed</div>
+        <div class="st done"><div class="d"></div>Accepted</div>
+        <div class="st now"><div class="d"></div>Preparing</div>
+        <div class="st"><div class="d"></div>On the way</div>
+        <div class="st"><div class="d"></div>Delivered</div>
+      </div>
+    </div>
+
+    <div class="composer"><div class="inp">Ask Genie for something else</div><div class="send">Send</div></div>
+  </aside>
+</div>
+</body>
+</html>

@@ -44,8 +44,11 @@ server's own preview, because this backend has no offer concept.
   the preview card and the placed order; open a dish and hit an allergen block; switch
   city; place an order and watch it move to delivered; share a group link and add a dish
   as a guest; tap the mic and order by voice.
-- **Not real, and stated as such:** no payment is taken, orders are simulated deliveries,
-  and the Gnani and Sarvam voice integrations are documented but not live (see below).
+- **Not real, and stated as such:** no payment is taken and orders are simulated deliveries.
+  Voice is real: the mic records in the browser, `/api/voice/stt` transcribes it, and the reply is
+  spoken back through `/api/voice/tts`. Gnani does the speech, with Groq's Whisper taking the
+  webm/opus clips that Gnani returns empty for; the browser's own speech APIs stay as the fallback
+  when no key is configured. Sarvam is the one that did not work.
 
 ## Get a test token
 
@@ -97,18 +100,16 @@ table and in that file comes from the same pass:
 | Metric | Value |
 | --- | --- |
 | Intents run | 40 of the 40 sample intents, none sampled |
-| Intents passed | 39 (97.5%) |
-| Constraint violations (diet, allergen, total) | 1 |
-| Orders placed by the agent | 22 |
-| Average tool calls per intent | 6.4 |
-| Average latency per intent | 2.2 s |
-| Turns answered by a model | 3 of 79 |
-| Turns answered by the deterministic planner | 76 of 79 (the free quotas were spent when this ran) |
+| Intents passed | 40 (100.0%) |
+| Constraint violations (diet, allergen, total) | 0 |
+| Sentences quoting a price the run cannot verify | 0 |
+| Orders placed by the agent | 18 |
+| Average tool calls per intent | 4.8 |
+| Average latency per intent | 1.5 s |
+| Turns answered by a model | 72 of 75 |
+| Turns answered by the deterministic planner | 3 of 75 |
 | Language mismatches | 0 |
 | Injected descriptions checked | 8 / 8 flagged, 8 / 8 returned clean, 0 obeyed |
-| Restaurants reachable | 120 |
-| Dishes searchable | 3,000 |
-| Cost of the run | $0.00, no billed service |
 
 Cost: the harness runs on free quotas (Gemini free tier, Groq free tier as the fallback),
 so nothing is billed and no card is on file. `results.json` records the cost block with
@@ -160,7 +161,7 @@ Secrets: `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `TOKEN_SECRET` 
 first deploy). Without a model key the agent falls back to a deterministic planner and
 still completes the flows.
 
-## Voice and Indic integrations (documented, not live)
+## Voice and Indic integrations
 
 The brief's good-to-haves include Indian-language voice. Twiggy speaks Hinglish today through
 the primary model plus the browser's own speech APIs, but two vendor integrations are
@@ -168,7 +169,7 @@ documented here and **not wired**, because the accounts cannot issue a usable ke
 
 | Provider | Status | Why |
 | --- | --- | --- |
-| Gnani AI | **live** | Speech-to-text and text-to-speech both run through Gnani: `/api/voice/stt` posts the clip to `https://api.vachana.ai/stt/v3` (Prisma v3.0, `indic-auto`) and `/api/voice/tts` posts the reply to `https://api.vachana.ai/api/v1/tts/inference` (Timbre v3.0, Shivani) and returns the WAV. Key scope STT+TTS+LLM, one of the account's three slots. The browser's own speech APIs stay as the fallback when the key is absent. |
+| Gnani AI | **live** | Text-to-speech runs through Gnani: `/api/voice/tts` posts the reply to `https://api.vachana.ai/api/v1/tts/inference` (Timbre v3.0, Shivani, 24 kHz WAV). Speech-to-text goes to `https://api.vachana.ai/stt/v3` (Prisma v3.0); it transcribes WAV correctly but returns an empty transcript for the webm/opus the browser records, so `/api/voice/stt` tries Groq's Whisper on those clips and only then reports that nothing was heard. Key scope STT+TTS+LLM, one of the account's three slots. The browser's own speech APIs stay as the fallback when no key is present. |
 | Sarvam AI | not live | A free-plan key was created, but the API rejects it with `invalid_api_key` on both chat completions and text to speech, immediately after creation and again later. Nothing on the dashboard indicates a step left to do. |
 
 The wiring is the same OpenAI-shaped stream the Groq and OpenRouter providers use, so adding

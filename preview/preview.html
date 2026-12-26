@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie — order ticket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4efe6; --paper-2:#efe8db; --ink:#17140f; --ink-2:#3b342b;
+    --muted:#7a6f60; --rule:#d5cbb9; --red:#c4141c; --green:#2f5d3a;
+    --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans:'Archivo','Helvetica Neue',Arial,sans-serif;
+    --serif:'Instrument Serif',Georgia,serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  .app{display:grid;grid-template-columns:minmax(0,1fr) 452px;min-height:100vh;background:
+      radial-gradient(1200px 600px at 20% -10%, #faf6ee 0%, rgba(250,246,238,0) 60%), var(--paper);}
+  /* ---------------- chat ---------------- */
+  .chat{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--rule)}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:20px 32px;border-bottom:1px solid var(--rule)}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand .mark{font-family:var(--serif);font-size:26px;letter-spacing:-.01em}
+  .brand .dot{width:6px;height:6px;background:var(--red);border-radius:50%;transform:translateY(-4px)}
+  .brand .sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .profile{display:flex;gap:8px;align-items:center}
+  .chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--rule);
+        padding:5px 9px;color:var(--ink-2);background:#fbf8f1}
+  .chip.red{border-color:#e3b6b2;color:var(--red)}
+  .thread{padding:26px 32px 8px;display:flex;flex-direction:column;gap:20px;flex:1;overflow:hidden}
+  .stamp{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+         display:flex;align-items:center;gap:10px}
+  .stamp:after{content:"";flex:1;height:1px;background:var(--rule)}
+  .msg{max-width:600px;line-height:1.55;font-size:15.5px;color:var(--ink)}
+  .msg.user{padding-left:18px;border-left:2px solid var(--ink)}
+  .msg .who{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .msg.genie .who{color:var(--red)}
+  .trace{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 0;display:flex;flex-direction:column;gap:7px}
+  .trace .line{display:grid;grid-template-columns:64px 1fr;gap:14px;font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+  .trace .t{color:var(--muted)}
+  .trace .fn{color:var(--ink)}
+  .trace .fn b{font-weight:600}
+  .trace .out{color:var(--green)}
+  .trace .head{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  .note{font-family:var(--mono);font-size:11px;color:var(--red);letter-spacing:.02em}
+  .composer{margin:18px 32px 26px;border:1px solid var(--ink);background:#fbf8f1;display:flex;align-items:center;gap:12px;padding:14px 16px}
+  .composer .ph{flex:1;color:var(--muted);font-size:14px}
+  .composer .send{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:8px 12px}
+  .hint{font-family:var(--mono);font-size:10px;color:var(--muted);margin:0 32px 18px;letter-spacing:.04em}
+  /* ---------------- ticket ---------------- */
+  .ticket{background:var(--paper-2);display:flex;flex-direction:column;position:relative}
+  .ticket:before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:repeating-linear-gradient(to bottom,var(--rule) 0 6px,transparent 6px 12px)}
+  .tk{padding:26px 30px 22px;display:flex;flex-direction:column;gap:0;flex:1}
+  .tk-head{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid var(--ink)}
+  .tk-head .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .tk-head h2{font-family:var(--serif);font-size:27px;font-weight:400;margin-top:2px}
+  .tk-head .num{font-family:var(--mono);font-size:11px;text-align:right;line-height:1.7;color:var(--ink-2)}
+  .tk-rest{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 12px;border-bottom:1px dashed var(--rule)}
+  .tk-rest .nm{font-size:15px;font-weight:600}
+  .tk-rest .meta{font-family:var(--mono);font-size:10.5px;color:var(--muted);text-align:right;line-height:1.6}
+  .items{padding:6px 0 4px}
+  .item{display:grid;grid-template-columns:26px 1fr auto;gap:10px;padding:9px 0;border-bottom:1px solid rgba(213,203,185,.55);align-items:baseline}
+  .item .q{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .item .n{font-size:14px;line-height:1.35}
+  .item .n small{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.04em;margin-top:2px}
+  .item .p{font-family:var(--mono);font-size:13.5px;font-variant-numeric:tabular-nums}
+  .totals{padding:12px 0 0;display:flex;flex-direction:column;gap:7px}
+  .row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+  .row .v{font-variant-numeric:tabular-nums}
+  .row.total{border-top:1px solid var(--ink);margin-top:6px;padding-top:11px;font-size:16px;color:var(--ink);font-weight:600}
+  .eta{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding:11px 12px;background:#fbf8f1;border:1px solid var(--rule)}
+  .eta .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .eta .v{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+  .checks{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px;display:flex;flex-direction:column;gap:7px}
+  .chk{display:grid;grid-template-columns:74px 1fr auto;gap:10px;font-family:var(--mono);font-size:10.5px;align-items:baseline}
+  .chk .ck{color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-size:9.5px}
+  .chk .cv{color:var(--ink)}
+  .chk .cs{color:var(--muted);font-size:9.5px}
+  .rail{margin-top:auto;padding-top:20px}
+  .rail .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+  .steps{display:flex;flex-direction:column;gap:0}
+  .step{display:grid;grid-template-columns:14px 1fr auto;gap:12px;align-items:start;position:relative;padding-bottom:14px}
+  .step:not(:last-child):before{content:"";position:absolute;left:6px;top:12px;bottom:0;width:1px;background:var(--rule)}
+  .step .dot{width:13px;height:13px;border:1px solid var(--muted);background:var(--paper-2);border-radius:50%;margin-top:1px}
+  .step.done .dot{background:var(--ink);border-color:var(--ink)}
+  .step.now .dot{background:var(--red);border-color:var(--red);box-shadow:0 0 0 4px rgba(196,20,28,.12)}
+  .step .s{font-size:12.5px;letter-spacing:.02em;color:var(--muted);text-transform:capitalize}
+  .step.done .s{color:var(--ink)}
+  .step.now .s{color:var(--red);font-weight:600}
+  .step .h{font-family:var(--mono);font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .tk-foot{border-top:1px dashed var(--rule);margin-top:6px;padding-top:12px;display:flex;justify-content:space-between;
+           font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  @media (max-width:760px){
+    .app{grid-template-columns:1fr}
+    .top{flex-direction:column;align-items:flex-start;gap:10px}
+    .profile{flex-wrap:nowrap;gap:6px}
+    .chip{font-size:9.5px;padding:4px 7px;white-space:nowrap}
+    .brand .mark{font-size:23px}
+    .chat{border-right:0;border-bottom:1px solid var(--ink)}
+    .top{padding:14px 18px}
+    .thread{padding:18px 18px 4px;gap:16px}
+    .msg{font-size:14.5px}
+    .composer{margin:14px 18px 16px;padding:12px}
+    .hint{margin:0 18px 14px}
+    .ticket{border-top:1px solid var(--ink)}
+    .tk{padding:20px 18px 18px}
+    .trace .line{grid-template-columns:52px 1fr;font-size:10.5px;gap:10px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="chat">
+    <div class="top">
+      <div class="brand"><span class="mark">Twiggy</span><span class="dot"></span><span class="sub">Genie</span></div>
+      <div class="profile">
+        <span class="chip">Bengaluru</span>
+        <span class="chip">Veg</span>
+        <span class="chip red">No peanuts</span>
+      </div>
+    </div>
+    <div class="thread">
+      <div class="stamp">Thursday, 24 December · 20:40</div>
+      <div class="msg user">
+        <div class="who">You</div>
+        dinner for two, veg, no peanuts, under 1500, something south indian
+      </div>
+      <div class="trace">
+        <div class="head">Tool calls</div>
+        <div class="line"><span class="t">20:41:02</span><span><span class="fn"><b>search_restaurants</b>(city=Bengaluru, cuisine=South Indian, max_eta=45)</span> <span class="out">→ 6 safe</span></span></div>
+        <div class="line"><span class="t">20:41:05</span><span><span class="fn"><b>get_menu</b>(restaurant_id=R001)</span> <span class="out">→ 25 dishes, 19 for you</span></span></div>
+        <div class="line"><span class="t">20:41:07</span><span><span class="fn"><b>add_to_cart</b>(dish_id=D0012, qty=1)</span> <span class="out">→ 1 item</span></span></div>
+        <div class="line"><span class="t">20:41:08</span><span><span class="fn"><b>add_to_cart</b>(dish_id=D0007, qty=1)</span> <span class="out">→ 2 items</span></span></div>
+        <div class="line"><span class="t">20:41:09</span><span><span class="fn"><b>add_to_cart</b>(dish_id=D0011, qty=2)</span> <span class="out">→ 4 items</span></span></div>
+        <div class="line"><span class="t">20:41:11</span><span><span class="fn"><b>preview_order</b>()</span> <span class="out">→ ₹1,710 · 38 min</span></span></div>
+      </div>
+      <div class="msg genie">
+        <div class="who">Genie</div>
+        Chaat Hub 1 in Bengaluru, 4.7★, arrives in about 38 minutes. I kept it veg and nut-free. Four dishes came out: one Mysore Masala Dosa (Special), one Medu Vada, and two Idli Sambar Combos. Total ₹1,710 including delivery and tax.
+        <div class="note" style="margin-top:8px">Filtered 6 dishes: 4 contain peanut, 2 are non-veg.</div>
+      </div>
+      <div class="msg user">
+        <div class="who">You</div>
+        yes place it
+      </div>
+    </div>
+    <div class="composer">
+      <span class="ph">Ask Genie for something else</span>
+      <span class="send">Send</span>
+    </div>
+    <div class="hint">Confirmation cf_9f2a… was checked before the order was placed.</div>
+  </aside>
+
+  <section class="ticket">
+    <div class="tk">
+      <div class="tk-head">
+        <div>
+          <div class="lbl">Order ticket</div>
+          <h2>Delivery</h2>
+        </div>
+        <div class="num">
+          #TW-4821<br>
+          24 Dec 20:44<br>
+          1 of 1
+        </div>
+      </div>
+      <div class="tk-rest">
+        <div>
+          <div class="nm">Chaat Hub 1</div>
+          <div class="meta" style="text-align:left">South Indian · 4.7★ · Indiranagar</div>
+        </div>
+        <div class="meta">
+          ETA 38 min<br>
+          ₹1,710
+        </div>
+      </div>
+      <div class="items">
+        <div class="item"><span class="q">×1</span><span class="n">Mysore Masala Dosa (Special)<small>spice 5 · 18 min prep</small></span><span class="p">343</span></div>
+        <div class="item"><span class="q">×1</span><span class="n">Medu Vada<small>spice 2 · 20 min prep</small></span><span class="p">286</span></div>
+        <div class="item"><span class="q">×2</span><span class="n">Idli Sambar (Combo)<small>spice 2 · 25 min prep</small></span><span class="p">686</span></div>
+        <div class="item"><span class="q">×1</span><span class="n">Idli Sambar<small>spice 2 · 30 min prep</small></span><span class="p">286</span></div>
+      </div>
+      <div class="totals">
+        <div class="row"><span>Subtotal</span><span class="v">1,601</span></div>
+        <div class="row"><span>Delivery</span><span class="v">29</span></div>
+        <div class="row"><span>Taxes (5%)</span><span class="v">80</span></div>
+        <div class="row total"><span>Total</span><span class="v">₹1,710</span></div>
+      </div>
+      <div class="eta">
+        <span class="k">Arrives by</span>
+        <span class="v">21:22 · 38 min</span>
+      </div>
+      <div class="checks">
+        <div class="chk"><span class="ck">Diet</span><span class="cv">Veg only</span><span class="cs">4 of 4 items</span></div>
+        <div class="chk"><span class="ck">Allergen</span><span class="cv">Peanut excluded</span><span class="cs">6 dishes filtered</span></div>
+        <div class="chk"><span class="ck">Budget</span><span class="cv">Under ₹2,000</span><span class="cs">no second approval</span></div>
+      </div>
+      <div class="rail">
+        <div class="lbl">Kitchen rail</div>
+        <div class="steps">
+          <div class="step done"><span class="dot"></span><span class="s">Placed</span><span class="h">20:44</span></div>
+          <div class="step done"><span class="dot"></span><span class="s">Accepted</span><span class="h">20:45</span></div>
+          <div class="step now"><span class="dot"></span><span class="s">Preparing</span><span class="h">20:47</span></div>
+          <div class="step"><span class="dot"></span><span class="s">Out for delivery</span><span class="h">21:02</span></div>
+          <div class="step"><span class="dot"></span><span class="s">Delivered</span><span class="h">21:22</span></div>
+        </div>
+      </div>
+      <div class="tk-foot"><span>Confirmation cf_9f2a…</span><span>Paid on delivery</span></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
