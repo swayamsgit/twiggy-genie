@@ -112,7 +112,8 @@ test('orders: confirmation is single use and bound to the cart', async () => {
 
 test('orders: over budget needs an explicit second approval', async () => {
   const token = await newUser({ diet: 'veg', city: 'Bengaluru' });
-  await call('/api/cart', { method: 'POST', body: JSON.stringify({ dish_id: 'D0012', qty: 6 }) }, token);
+  // Enough to stay over ₹2,000 after the kitchen's own coupon is taken off.
+  await call('/api/cart', { method: 'POST', body: JSON.stringify({ dish_id: 'D0012', qty: 14 }) }, token);
   const preview = await (await call('/api/orders/preview', { method: 'POST', body: '{}' }, token)).json();
   const first = await call('/api/orders', { method: 'POST', body: JSON.stringify({ confirmation_id: preview.confirmation_id }) }, token);
   assert.equal(first.status, 409);
@@ -134,11 +135,12 @@ test('closed restaurants cannot take orders', async () => {
 
 test('catalogue exposes the whole dataset', async () => {
   const cov = await (await call('/api/coverage')).json();
-  assert.equal(cov.restaurants, 120);
-  assert.equal(cov.dishes, 3000);
+  const dataset = await import('../src/data.js');
+  assert.equal(cov.restaurants, dataset.restaurants.length);
+  assert.equal(cov.dishes, dataset.dishes.length);
   assert.equal(cov.flagged_descriptions.length, 8);
   const page = await (await call('/api/catalogue?city=all&limit=60&offset=60')).json();
-  assert.equal(page.total, 120);
+  assert.equal(page.total, dataset.restaurants.length);
   assert.ok(page.results.length > 0);
   const dishes = await (await call('/api/dishes?q=dosa&limit=5')).json();
   assert.ok(dishes.total > 0);
@@ -477,4 +479,16 @@ test('a cached answer may not recommend food: the profile rules must re-run', as
   assert.equal(cacheIsSafe('No coupon is applied to this order, so the total stands.', []), true);
   assert.equal(cacheIsSafe('1x Medu Vada from Tiffin Junction 90, to pay ₹673.', []), false);
   assert.equal(cacheIsSafe('Shall I add the paneer butter masala?', []), false);
+});
+
+test('an ETA filter and the card ETA are the same number', async () => {
+  // A veg or price filter used to narrow the menu the ETA was computed from, so
+  // "under 30 min" dropped kitchens whose card said 29 and kept ones that said 49.
+  const plain = await (await call('/api/restaurants?city=Bengaluru&cuisine=Pizza&limit=12')).json();
+  const filtered = await (await call('/api/restaurants?city=Bengaluru&cuisine=Pizza&veg=true&max_price=250&limit=12')).json();
+  const etas = (r) => Object.fromEntries(r.results.map((x) => [x.id, x.eta_minutes]));
+  assert.deepEqual(etas(plain), etas(filtered));
+  const quick = await (await call('/api/restaurants?city=Bengaluru&max_eta=30&limit=20')).json();
+  assert.ok(quick.results.length > 0);
+  assert.ok(quick.results.every((r) => r.eta_minutes <= 30), 'every row is inside the ETA the card shows');
 });

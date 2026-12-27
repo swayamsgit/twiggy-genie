@@ -16,6 +16,10 @@ id = "631cd291bdc44b7e8a6a7c639f0a3015"
 [assets]
 directory = "./public"
 not_found_handling = "single-page-application"
+# The guest page for a shared group link is rendered by the worker, not by the SPA
+# fallback: a browser asking for /group/<token> must reach the worker first, or it
+# gets the app shell instead of the group.
+run_worker_first = ["/group/*", "/api/*", "/mcp"]
 
 # Writes live in Durable Objects (SQLite-backed, own free allowance); KV stays
 # bound as a read fallback because its free-tier puts are capped per day.

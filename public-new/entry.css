@@ -1,0 +1,10 @@
+/* His landing animation sits above the app for one play, then removes itself.
+   The colour is the animation's own background so nothing flashes behind it. */
+#entry{position:fixed;inset:0;z-index:60;background:#510924;overflow:hidden;isolation:isolate}
+#entry.leave{animation:entryOut .4s ease-in both}
+#entry iframe{width:100%;height:100%;border:0;display:block}
+/* The lock is a class the script adds and removes: a :has() rule kept the body
+   locked after the animation had gone, which stopped the page scrolling. */
+body.intro-lock{overflow:hidden}
+@keyframes entryOut{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#entry{display:none}}

@@ -582,18 +582,180 @@
     }
   }
 
+  // --- what to eat now: time of day plus live weather, from the server -------------
+  var suggestionCache = null;
+  async function decorateSuggestions() {
+    var content = document.querySelector('dialog .content');
+    if (!content || content.querySelector('#suggest')) return;
+    try {
+      var s = suggestionCache || (suggestionCache = await api('/api/suggestions'));
+      var pick = (s.picks || [])[0];
+      if (!pick) return;
+      var temp = s.weather ? Math.round(s.weather.temperature_2m) : null;
+      var sky = s.rainy ? 'raining' : temp == null ? '' : temp >= 32 ? 'hot and ' + temp + '\u00b0C' : temp <= 18 ? 'cool at ' + temp + '\u00b0C' : temp + '\u00b0C';
+      var slot = String(s.slot || '').charAt(0).toUpperCase() + String(s.slot || '').slice(1);
+      var strip = document.createElement('div');
+      strip.id = 'suggest';
+      strip.className = 'banner';
+      strip.innerHTML = '<b>' + esc(slot) + ' in ' + esc(profile.city || state.city || 'your city') + (sky ? ' \u00b7 ' + esc(sky) : '') + '</b>' +
+        '<small>' + esc(pick.name) + ' \u00b7 ' + esc(pick.cuisine) + ' \u00b7 from \u20b9' + pick.cheapest_dish_price + ' \u00b7 ' + pick.eta_minutes + ' mins</small>' +
+        '<button class="chip active" data-go="ask" data-id="' + esc('something ' + (s.rainy ? 'warm and ' : '') + 'good for ' + s.slot) + '">Ask Genie for ' + esc(String(s.slot || 'this')) + '</button>';
+      var intro = content.querySelector('.chatintro');
+      if (intro && intro.nextSibling) content.insertBefore(strip, intro.nextSibling);
+      else content.insertBefore(strip, content.firstChild);
+    } catch (e) { /* a suggestion is a bonus; it never blocks the chat */ }
+  }
+
+  // --- group orders: a link friends can add to, and the host places it ----------
+  var groupStylesReady = false;
+  function ensureGroupStyles() {
+    if (groupStylesReady) return;
+    groupStylesReady = true;
+    var css = document.createElement('style');
+    css.textContent = [
+      '.gwho{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px}',
+      '.gav{width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.95rem;box-shadow:0 2px 6px #00000014;flex:0 0 auto}',
+      '.gav.sm{width:30px;height:30px;font-size:.8rem;margin-right:-8px}',
+      '.glive{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:#7a7570;margin-left:8px}',
+      '.gdot{width:7px;height:7px;border-radius:50%;background:#2bb673;animation:gpulse 1.8s infinite}',
+      '@keyframes gpulse{0%{box-shadow:0 0 0 0 #2bb67366}70%{box-shadow:0 0 0 8px #2bb67300}100%{box-shadow:0 0 0 0 #2bb67300}}',
+      '.gcard2{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid #f0e3da;border-radius:18px;background:#fff;margin:10px 0;animation:gpop .28s cubic-bezier(.22,1.2,.36,1) both}',
+      '.gcard2.mine{border-color:#ffd0b6;background:#fffaf6}',
+      '.gcard2 .grow{flex:1;min-width:0}',
+      '.gcard2 b{display:block;font-size:.98rem}',
+      '.gcard2 small{color:#7a7570;display:block;line-height:1.5}',
+      '.gcard2 .gsum{font-weight:700;white-space:nowrap}',
+      '.gpill{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px;background:#fff2e8;color:#d44400;margin-left:6px;vertical-align:1px}',
+      '.gpill.wait{background:#f3f1ef;color:#7a7570}',
+      '.gbill{margin:12px 0;padding:14px;border:1px solid #f0e3da;border-radius:18px;background:#fff}',
+      '.gbill .line{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:.95rem}',
+      '.gbill .tot{border-top:1px dashed #eadfd6;margin-top:8px;padding-top:10px;font-weight:800;font-size:1.02rem}',
+      '.gempty{padding:26px 18px;border:1px dashed #eadfd6;border-radius:18px;text-align:center;background:#fffdfb}',
+      '.gempty b{display:block;margin-bottom:4px}',
+      '.gempty small{color:#7a7570}',
+      '.gflash{animation:gflash .9s ease-out}',
+      '@keyframes gpop{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}',
+      '@keyframes gflash{0%{background:#fff2e8}100%{background:#fff}}',
+      '@media (max-width:520px){.gav{width:34px;height:34px}.gcard2{padding:12px}}',
+    ].join('');
+    document.head.appendChild(css);
+  }
+
+  var GROUP_COLOURS = ['#FF5200', '#1F7A6B', '#4B5BD6', '#B4437A', '#8A5A00', '#2E6DA4', '#7A4BD6', '#0F7B3F'];
+  // Colour by position in the group: two people in one order never share a colour.
+  function groupColour(p) {
+    var list = (groupState.group && groupState.group.participants) || [];
+    var at = -1;
+    for (var i = 0; i < list.length; i += 1) if (list[i].id === (p && p.id)) { at = i; break; }
+    return GROUP_COLOURS[(at >= 0 ? at : 0) % GROUP_COLOURS.length];
+  }
+  function groupAvatar(p, small) {
+    return '<span class="gav' + (small ? ' sm' : '') + '" style="background:' + groupColour(p) + '" title="' + esc(p.name) + '">' + esc(String(p.name || '?').charAt(0).toUpperCase()) + '</span>';
+  }
+
+
+  var groupState = { token: null, group: null, preview: null, placing: false };
+
+  function groupLink() {
+    return groupState.group && groupState.group.share_url ? groupState.group.share_url : '';
+  }
+
+  function paintGroup() {
+    var box = document.getElementById('groupbody');
+    if (!box) return;
+    ensureGroupStyles();
+    var g = groupState.group;
+    if (!g) { box.innerHTML = '<div class="blank"><h3>Opening a group order…</h3></div>'; return; }
+    if (g.status === 'placed') {
+      box.innerHTML = '<div class="banner"><b>Order placed</b><small>' + esc(g.placed_order_id || '') + ' · ' + g.participants.length + ' people</small></div>' +
+        '<p>Everyone who added something is on the order. Nobody can add to it now.</p>' +
+        '<button class="primary" data-go="track-order" data-id="' + esc(g.placed_order_id || '') + '">Track this order</button>';
+      return;
+    }
+    var link = groupLink();
+    var me = profile && profile.name ? profile.name : '';
+    var stack = (g.participants || []).slice(0, 6).map(function (p) { return groupAvatar(p, true); }).join('');
+    var people = (g.participants || []).map(function (p) {
+      var mineRow = p.host ? ' mine' : '';
+      return '<div class="gcard2' + mineRow + '">' + groupAvatar(p) +
+        '<span class="grow"><b>' + esc(p.name) + (p.host ? '<span class="gpill">host</span>' : '') + '</b>' +
+        '<small>' + esc(p.diet) + (p.allergens && p.allergens.length ? ' · no ' + esc(p.allergens.join(', ').replace(/_/g, ' ')) : '') + '</small>' +
+        '<small>' + (p.item_count ? p.item_count + ' item' + (p.item_count === 1 ? '' : 's') + ' added' : 'still deciding') + '</small></span>' +
+        (p.item_count ? '' : '<span class="gpill wait">waiting</span>') + '</div>';
+    }).join('');
+    var byId = {};
+    (g.participants || []).forEach(function (p) { byId[p.id] = p; });
+    var lines = (g.per_person || []).map(function (person) {
+      var who = byId[person.participant_id] || { id: person.participant_id, name: person.name };
+      return '<div class="gcard2' + (who.host ? ' mine' : '') + '">' + groupAvatar(who) +
+        '<span class="grow"><b>' + esc(person.name) + '</b><small>' + person.items.map(esc).join(' · ') + '</small></span>' +
+        '<span class="gsum">₹' + person.subtotal + '</span></div>';
+    }).join('');
+    var bill = (g.items || []).length
+      ? '<div class="gbill"><div class="line"><span>Items</span><span>₹' + g.totals.subtotal + '</span></div>' +
+        '<div class="line"><span>Delivery</span><span>' + (g.totals.delivery_fee ? '₹' + g.totals.delivery_fee : 'Free') + '</span></div>' +
+        (g.totals.taxes ? '<div class="line"><span>Taxes</span><span>₹' + g.totals.taxes + '</span></div>' : '') +
+        '<div class="line tot"><span>To pay</span><span>₹' + g.totals.total + '</span></div></div>'
+      : '<div class="gempty"><b>Nobody has added a dish yet</b><small>Send the link and their dishes land here, under their name.</small></div>';
+    var votes = (g.votes || []).length
+      ? '<h3>Votes</h3>' + g.votes.map(function (v) {
+          return '<div class="gcard2"><span class="grow"><b>' + esc(v.name) + '</b><small>' + esc(v.voters.join(', ')) + '</small></span>' +
+            '<span class="gsum">' + v.votes + ' vote' + (v.votes === 1 ? '' : 's') + '</span></div>';
+        }).join('') + '<button class="secondary" data-go="group-resolve">Turn votes into the cart</button>'
+      : '';
+    var foot;
+    if (g.status === 'expired') {
+      foot = '<div class="banner"><b>This link expired</b><small>Group orders last two hours.</small></div><button class="secondary" data-go="group-new">Start a new group</button>';
+    } else if (!(g.items || []).length) {
+      foot = '<button class="secondary" data-go="group-refresh">Refresh</button>';
+    } else if (groupState.preview) {
+      foot = '<div class="banner"><b>' + (groupState.preview.requires_over_budget_ack ? 'Above ₹2,000 · confirm again' : 'Ready to place') + '</b><small>₹' + groupState.preview.totals.total + ' · ' + (groupState.preview.eta_minutes || '') + ' minutes</small></div>' +
+        '<button class="primary" data-go="group-place" data-confirm="' + esc(groupState.preview.confirmation_id) + '">Place order · ₹' + groupState.preview.totals.total + '</button>';
+    } else {
+      foot = '<button class="primary" data-go="group-review">Review and place · ₹' + g.totals.total + '</button>';
+    }
+    box.innerHTML = '<div class="banner"><b>Group order open</b><small>' + (g.restaurant ? esc(g.restaurant.name) : 'No kitchen yet') + ' · ' + esc(g.city) + '</small>' +
+      '<div class="gwho">' + stack + '<span class="glive"><span class="gdot"></span>' + g.participants.length + ' people · ' + (g.totals.item_count || 0) + ' items</span></div></div>' +
+      '<h3>Share this link</h3>' +
+      '<div class="bill" style="word-break:break-all">' + esc(link) + '</div>' +
+      '<button class="secondary" data-go="copy" data-id="' + esc(link) + '">Copy link</button> ' +
+      '<button class="secondary" data-go="group-share" data-id="' + esc(link) + '">Send on WhatsApp</button>' +
+      '<h3>Who is in</h3>' + people +
+      '<h3>What everyone picked</h3>' + (lines || '<div class="gempty"><b>Nothing yet</b><small>As people add dishes they appear here.</small></div>') +
+      bill + votes + foot;
+    // A new dish from somebody else should be visible without a reload.
+    if (groupState.lastCount != null && (g.totals.item_count || 0) !== groupState.lastCount) {
+      var card = box.querySelector('.gbill');
+      if (card) { card.classList.add('gflash'); setTimeout(function () { card.classList.remove('gflash'); }, 900); }
+    }
+    groupState.lastCount = g.totals.item_count || 0;
+  }
+
   async function loadGroup() {
     var box = document.getElementById('groupbody');
     if (!box) return;
+    paintGroup();
     try {
-      var created = await api('/api/group', { method: 'POST', body: { from_cart: Object.keys(state.cart).length > 0 } });
-      var url = created.share_url;
-      box.innerHTML = '<div class="banner"><b>Group order open</b><p>Share this link. Anyone with it can add dishes; the cart stays yours to place.</p></div>' +
-        '<div class="bill">Share link <span style="font-size:.8rem">' + esc(url) + '</span></div>' +
-        '<button class="secondary" data-go="copy" data-id="' + esc(url) + '">Copy link</button>' +
-        '<h3>This group</h3>' + rows([], false) +
-        '<div class="bill total">Items <span>' + (created.group.items || []).reduce(function (n, i) { return n + i.qty; }, 0) + '</span></div>' +
-        '<button class="primary" data-go="group-claim" data-id="' + created.group.token + '">Bring it into my cart</button>';
+      if (!groupState.token) {
+        var created = await api('/api/group', { method: 'POST', body: { from_cart: Object.keys(state.cart).length > 0 } });
+        groupState.token = created.group.token;
+        groupState.group = created.group;
+      } else {
+        var fresh = await api('/api/group/' + groupState.token);
+        groupState.group = fresh.group;
+      }
+      paintGroup();
+      if (!groupState.timer) {
+        groupState.timer = setInterval(async function () {
+          if (!current || current.page !== 'group' || !groupState.token) return;
+          try {
+            var live = await api('/api/group/' + groupState.token);
+            groupState.group = live.group;
+            if (live.group.status === 'placed') groupState.preview = null;
+            paintGroup();
+          } catch (e) { /* the next tick tries again */ }
+        }, 6000);
+      }
     } catch (err) {
       box.innerHTML = blank('Could not open a group order', err.message);
     }
@@ -616,6 +778,7 @@
       // The cart button in the composer must be the server's cart, never a memory
       // of one, or a refusal can sit next to an item that is not there.
       refreshCart().catch(function () {});
+      decorateSuggestions();
       var sub = $('.chatintro small');
       if (sub) sub.textContent = 'Live kitchen · ' + (profile.city || state.city);
     }
@@ -635,7 +798,9 @@
       var body = $('.content');
       if (body && !body.querySelector('[data-go="orders"]')) {
         var extra = document.createElement('div');
-        extra.innerHTML = '<button class="row" data-go="orders">' + icon('bag') + '<span class="grow"><b>Your orders</b><small>Track anything you have placed</small></span>' + icon('next', 18) + '</button>' +
+        var who = (profile && profile.name && profile.name !== 'Guest') ? profile.name : 'Add your name';
+        extra.innerHTML = '<button class="row" data-go="myname">' + icon('user') + '<span class="grow"><b>Your name</b><small>' + esc(who) + '</small></span>' + icon('next', 18) + '</button>' +
+          '<button class="row" data-go="orders">' + icon('bag') + '<span class="grow"><b>Your orders</b><small>Track anything you have placed</small></span>' + icon('next', 18) + '</button>' +
           '<button class="row" data-go="group">' + icon('deal') + '<span class="grow"><b>Group order</b><small>Share a link, order together</small></span>' + icon('next', 18) + '</button>';
         var firstRow = body.querySelector('.row');
         if (firstRow) firstRow.before(extra); else body.prepend(extra);
@@ -899,6 +1064,27 @@
       placeOrder(preview.confirmation_id, btn);
       return;
     }
+    if (go === 'myname') {
+      event.preventDefault();
+      event.stopPropagation();
+      var currentName = (profile && profile.name && profile.name !== 'Guest') ? profile.name : '';
+      btn.outerHTML = '<div class="row" id="nameEdit"><label class="field"><input id="nameInput" type="text" maxlength="40" autocomplete="name" placeholder="Your name" aria-label="Your name" value="' + esc(currentName) + '"></label><button class="primary" data-go="myname-save">Save</button></div>';
+      var box = document.getElementById('nameInput');
+      if (box) box.focus();
+      return;
+    }
+    if (go === 'myname-save') {
+      event.preventDefault();
+      event.stopPropagation();
+      var box2 = document.getElementById('nameInput');
+      var clean = ((box2 && box2.value) || '').trim().slice(0, 40);
+      if (!clean) { toast('A name is needed for group orders'); return; }
+      patchProfile({ name: clean }).then(function () {
+        toast('Saved. Group orders will show ' + clean);
+        redraw();
+      });
+      return;
+    }
     if (go === 'diet') {
       event.preventDefault();
       event.stopPropagation();
@@ -993,6 +1179,66 @@
       event.preventDefault(); event.stopPropagation();
       if (navigator.clipboard) navigator.clipboard.writeText(btn.dataset.id).then(function () { toast('Link copied'); }, function () { toast('Copy failed - select the link'); });
       else toast('Select the link to copy it');
+      return;
+    }
+    if (go === 'group-refresh') {
+      event.preventDefault(); event.stopPropagation();
+      groupState.preview = null;
+      loadGroup();
+      return;
+    }
+    if (go === 'group-new') {
+      event.preventDefault(); event.stopPropagation();
+      groupState.token = null; groupState.group = null; groupState.preview = null;
+      loadGroup();
+      return;
+    }
+    if (go === 'group-share') {
+      event.preventDefault(); event.stopPropagation();
+      window.open('https://wa.me/?text=' + encodeURIComponent('Join my Twiggy group order: ' + btn.dataset.id), '_blank');
+      return;
+    }
+    if (go === 'group-resolve') {
+      event.preventDefault(); event.stopPropagation();
+      btn.disabled = true;
+      api('/api/group/' + groupState.token + '/votes/resolve', { method: 'POST', body: {} }).then(function (out) {
+        groupState.group = out.group;
+        groupState.preview = null;
+        paintGroup();
+        toast('Votes are in the cart');
+      }).catch(function (err) { btn.disabled = false; toast(err.message); });
+      return;
+    }
+    if (go === 'group-review') {
+      event.preventDefault(); event.stopPropagation();
+      btn.disabled = true;
+      api('/api/group/' + groupState.token + '/preview', { method: 'POST', body: {} }).then(function (pv) {
+        groupState.preview = pv;
+        paintGroup();
+      }).catch(function (err) { btn.disabled = false; toast(err.message); });
+      return;
+    }
+    if (go === 'group-place') {
+      event.preventDefault(); event.stopPropagation();
+      if (groupState.placing) return;
+      groupState.placing = true;
+      btn.disabled = true;
+      var body = { confirmation_id: btn.dataset.confirm };
+      // Above ₹2,000 the server asks once more; the second tap is the yes.
+      if (groupState.preview && groupState.preview.requires_over_budget_ack) body.over_budget_ack = true;
+      api('/api/group/' + groupState.token + '/place', { method: 'POST', body: body }).then(function (out) {
+        groupState.placing = false;
+        groupState.preview = null;
+        groupState.group = out.group;
+        paintGroup();
+        track(out.order.id);
+        toast('Group order placed');
+      }).catch(function (err) {
+        groupState.placing = false;
+        btn.disabled = false;
+        toast(err.message);
+        if (err.code === 'cart_changed' || err.code === 'confirmation_expired') { groupState.preview = null; paintGroup(); }
+      });
       return;
     }
     if (go === 'group-claim') {

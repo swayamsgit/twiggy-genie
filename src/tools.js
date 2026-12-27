@@ -22,7 +22,7 @@ const num = (description) => ({ type: 'number', description });
 const str = (description) => ({ type: 'string', description });
 const int = (description) => ({ type: 'integer', description });
 
-export const TOOL_DEFS = [
+const TOOL_DEFS_RAW = [
   {
     name: 'search_restaurants',
     title: 'Search restaurants',
@@ -137,6 +137,29 @@ export const TOOL_DEFS = [
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
 ];
+
+// Every tool declares the shape it returns as well as the shape it accepts, so a
+// client can validate a result instead of guessing from prose. The server already
+// sends structuredContent on success, which is what an outputSchema requires.
+const S = { type: 'string' };
+const N = { type: 'number' };
+const B = { type: 'boolean' };
+const A = { type: 'array', items: {} };
+const O = { type: 'object', additionalProperties: true };
+const out = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: true });
+const OUTPUT_SCHEMAS = {
+  search_restaurants: out({ city: S, diet: S, allergens: A, count: N, results: A }, ['count', 'results']),
+  get_menu: out({ restaurant: O, dishes: A, blocked: A, categories: A }, ['restaurant', 'dishes']),
+  add_to_cart: out({ cart: O, added: O, warnings: A, replaced_cart_from: S }, ['cart']),
+  view_cart: out({ cart: O }, ['cart']),
+  preview_order: out({ confirmation_id: S, expires_at: S, totals: O, items: A, eta_minutes: N, warnings: A, next_step: S, restaurant: O, budget: O, address: S }, ['confirmation_id', 'totals']),
+  place_order: out({ order: O, receipt: O }, ['order']),
+  track_order: out({ order: O, status: S, timeline: A, eta_minutes: N, can_cancel: B }, ['order', 'status']),
+  cancel_order: out({ order: O, refund: O, cancelled_at: S }, ['order']),
+  get_profile: out({ profile: O, diet: S, allergens: A, orders: A }, ['profile']),
+  get_usual_order: out({ usual: O, has_history: B }, ['has_history']),
+};
+export const TOOL_DEFS = TOOL_DEFS_RAW.map((tool) => ({ ...tool, outputSchema: OUTPUT_SCHEMAS[tool.name] }));
 
 // A tool result is { ok, data } or { ok:false, error }.
 export async function callTool(name, args, ctx) {

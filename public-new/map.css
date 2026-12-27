@@ -1,0 +1,18 @@
+/* The tracking map, in his palette rather than the default Leaflet look. */
+.trackmap{position:relative;height:190px;border-radius:18px;overflow:hidden;margin:14px 0;background:#f6ede6;border:1px solid #f0d9c8}
+.trackmap .leaflet-tile-pane{filter:sepia(.55) saturate(.62) hue-rotate(-16deg) brightness(1.04) contrast(.94)}
+.trackmap::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(150deg,#ffe9c755,#ba092922);mix-blend-mode:multiply;border-radius:18px}
+.trackmap .leaflet-control-attribution{font-size:9px;background:#fffaf3cc;color:#8a7d76}
+.trackmap .leaflet-control-attribution a{color:#8a7d76}
+.mapPin{display:grid;place-items:center}
+.mapPin span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;box-shadow:0 4px 12px #51092433;border:2px solid #fff6c3}
+.mapPin.kitchen span{background:#ba0929;color:#fff6c3}
+.mapPin.home span{background:#fff6c3;color:#510924;border-color:#ba0929}
+.mapPin.rider span{background:#fff;color:#ba0929;border-color:#ff8f36;animation:riderBob 1.6s ease-in-out infinite}
+@keyframes riderBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.routeCard{padding:16px;display:grid;gap:8px}
+.routeCard svg{width:100%;height:70px}
+.routeCard .routeEnds{display:flex;justify-content:space-between;font-size:.78rem;color:#8a7d76}
+.routeCard .routeEnds b{color:#ba0929}
+.routeCard.unavailable{color:#8a7d76;font-size:.85rem}
+@media(prefers-reduced-motion:reduce){.mapPin.rider span{animation:none}}

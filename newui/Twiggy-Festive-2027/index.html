@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-IN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Twiggy — New Year 2027</title><meta name="theme-color" content="#fffaf3">
+<link rel="icon" href="assets/star.svg"><link rel="preload" href="assets/Poppins_700Bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/party.webp" as="image">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="midnight.css">
+<script defer src="midnight.js"></script><script defer src="catalog.js"></script><script defer src="adapter.js"></script><script defer src="app.js"></script>
+</head><body>
+<div id="intro" role="region" aria-label="Twiggy New Year countdown">
+<canvas aria-hidden="true"></canvas>
+<div class="splashLogo"><img src="assets/star.svg" alt="">twiggy</div>
+<div id="count" aria-hidden="true"></div>
+<button id="skip">Skip intro <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2l9 6-9 6zM12 2h2v12h-2z"/></svg></button>
+</div>
+<header><nav class="wrap">
+<button class="logo" data-go="home" aria-label="Twiggy home"><img src="assets/star.svg" alt=""><span>twiggy</span></button>
+<button class="place" data-go="location"><i data-icon="pin"></i><span><small>Deliver to</small><b><span id="address"></span><i data-icon="down"></i></b></span></button>
+<button class="search" data-go="search"><i data-icon="search"></i><span>Search dishes or restaurants</span><span class="short">Search food</span><kbd>/</kbd></button>
+<button class="genie" data-go="genie"><i data-icon="stars"></i>Ask Genie</button>
+<button class="navact festive" data-go="offers"><i data-icon="gift"></i>Festive</button>
+<button class="navact bag" data-go="cart"><i data-icon="bag"></i>Cart<span class="counter"></span></button>
+<button class="profile" aria-label="My profile" data-go="profile"><i data-icon="user"></i></button>
+</nav></header>
+<main class="wrap">
+<section class="hero" aria-label="New Year specials">
+<canvas aria-hidden="true"></canvas>
+<div class="yearArt" aria-hidden="true">2027</div>
+<div class="heroCopy">
+<div class="eyebrow"><i data-icon="stars"></i>New Year Edition <span>2027</span></div>
+<h1>New year.<br><em>New cravings.</em></h1>
+<p>Get up to <b>60% off</b> your party favourites.</p>
+<div class="actions"><button class="build" data-go="offers"><i data-icon="gift"></i>Unwrap offers</button><button id="replay" aria-label="Replay intro" title="Replay intro"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 1.1 6M4 4v6h6"/></svg>Replay intro</button>
+</div>
+</div>
+<div class="mascot"><img src="assets/party.webp" alt="Twiggy's party star in sunglasses with a slice of pizza"></div>
+<button id="music" title="Toggle music" aria-label="Music" aria-pressed="false" data-go="music"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"><path d="M9 18V5l12-3v13M9 9l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></svg><span>Music off</span></button><audio src="assets/celebrate.mp3" preload="none" loop></audio></section>
+<section class="rail" id="moods"><div class="head"><h2>Pick your craving</h2><div class="controls"></div></div><div class="railcontent" id="categories"></div></section>
+<section class="rail" id="special"><div class="head"><h2>Top restaurants in <span class="city"></span></h2><div class="controls"></div></div><div class="railcontent" id="popular"></div></section>
+<section class="pick"><div class="dice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div><h2>Feeling lucky?</h2><p>Let Genie pick a dish that fits your preferences.</p></div><button data-go="surprise"><i data-icon="stars"></i>Surprise me</button></section>
+<section id="directory"><div class="head"><h2>Restaurants near you</h2><div class="links"><button data-go="browse">Browse all kitchens</button><button data-go="dishes">All dishes <i data-icon="next"></i></button></div></div><div class="chips" id="filters"></div><div id="results" class="grid"></div><div id="more"></div></section>
+</main>
+<footer><div class="wrap"><b>twiggy</b><span>New Year 2027 &nbsp;·&nbsp; Festive edition</span><button data-go="home">Back to top</button></div></footer>
+<nav id="dock"><button data-go="home"><i data-icon="home"></i>Home</button><button data-go="offers"><i data-icon="deal"></i>Festive</button><button data-go="faves"><i data-icon="heart"></i>Saved</button><button class="bag" data-go="cart"><i data-icon="bag"></i>Cart<span class="counter"></span></button></nav>
+<dialog aria-labelledby="title"></dialog><div role="status" id="toast"></div>
+</body></html>

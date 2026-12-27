@@ -4,6 +4,7 @@
 // from the running code fails the suite instead of surprising a client.
 import worker from '../src/index.js';
 import { MemoryKV } from '../src/store.js';
+import { dishes } from '../src/data.js';
 
 export async function runProbe() {
   const env = { TWIGGY_KV: new MemoryKV(), TOKEN_SECRET: 'probe-secret' };
@@ -47,11 +48,29 @@ export async function runProbe() {
   const dish = menu.dishes.find((d) => d.allowed !== false) || menu.dishes[0];
   await hit('GET /api/catalogue', '/api/catalogue?limit=2');
   await hit('GET /api/dishes', '/api/dishes?q=paneer');
+  await hit('GET /api/compare', '/api/compare?dish=paneer&city=Bengaluru');
   await hit('GET /api/coverage', '/api/coverage');
   await hit('GET /api/suggestions', '/api/suggestions');
+  await hit('GET /api/weather', '/api/weather?city=Bengaluru');
+  await hit('POST /api/party', '/api/party', { method: 'POST' }, tok);
+  await hit('GET /api/party', '/api/party', undefined, tok);
+  await hit('GET /api/party/items', '/api/party/items', undefined, tok);
+  const partyDish = dishes.find((d) => d.veg_type === 'veg');
+  await hit('POST /api/party/items', '/api/party/items', { method: 'POST', body: JSON.stringify({ dish_id: partyDish.id, qty: 2 }) }, tok);
+  await hit('PATCH /api/party/items', '/api/party/items', { method: 'PATCH', body: JSON.stringify({ dish_id: partyDish.id, qty: 1 }) }, tok);
+  const partyPreview = await hit('POST /api/party/preview', '/api/party/preview', { method: 'POST', body: '{}' }, tok);
+  await hit('POST /api/party/place', '/api/party/place', { method: 'POST', body: JSON.stringify({ confirmation_id: partyPreview && partyPreview.confirmation_id, over_budget_ack: true }) }, tok);
+  await hit('GET /api/party/status', '/api/party/status', undefined, tok);
+  await hit('DELETE /api/party', '/api/party', { method: 'DELETE' }, tok);
+  await hit('POST /api/auth/convert', '/api/auth/convert', { method: 'POST', body: JSON.stringify({ email: `probe${Date.now()}@example.com`, password: 'probe-password' }) }, tok);
   await hit('POST /api/cart', '/api/cart', { method: 'POST', body: JSON.stringify({ dish_id: dish.id, qty: 1 }) }, tok);
   await hit('GET /api/cart', '/api/cart', {}, tok);
   await hit('PATCH /api/cart', '/api/cart', { method: 'PATCH', body: JSON.stringify({ dish_id: dish.id, qty: 2 }) }, tok);
+  await hit('GET /api/wallet', '/api/wallet', {}, tok);
+  await hit('POST /api/wallet/topup', '/api/wallet/topup', { method: 'POST', body: JSON.stringify({ amount: 100 }) }, tok);
+  await hit('POST /api/suggest', '/api/suggest', { method: 'POST', body: JSON.stringify({ text: 'something spicy under 200', city: 'Bengaluru' }) }, tok);
+  await hit('GET /api/popular', '/api/popular', {}, tok);
+  await hit('POST /api/quote', '/api/quote', { method: 'POST', body: JSON.stringify({ items: [{ dish_id: dish.id, qty: 2 }] }) }, tok);
   await hit('POST /api/orders/preview', '/api/orders/preview', { method: 'POST' }, tok);
   await hit('DELETE /api/cart/{dish_id}', `/api/cart/${dish.id}`, { method: 'DELETE' }, tok);
   await call('/api/cart', { method: 'POST', body: JSON.stringify({ dish_id: dish.id, qty: 1 }) }, tok);
@@ -75,8 +94,14 @@ export async function runProbe() {
   const g = await (await call('/api/group', { method: 'POST', body: JSON.stringify({ from_cart: false }) }, tok)).json();
   await hit('POST /api/group', '/api/group', { method: 'POST', body: JSON.stringify({ from_cart: false }) }, tok);
   await hit('GET /api/group/{token}', `/api/group/${g.group.token}`);
-  await hit('POST /api/group/{token}/items', `/api/group/${g.group.token}/items`, { method: 'POST', body: JSON.stringify({ dish_id: dish.id, qty: 1, name: 'Rahul' }) });
+  const joined = await hit('POST /api/group/{token}/join', `/api/group/${g.group.token}/join`, { method: 'POST', body: JSON.stringify({ name: 'Rahul', diet: 'veg' }) });
+  await hit('POST /api/group/{token}/items', `/api/group/${g.group.token}/items`, { method: 'POST', body: JSON.stringify({ participant_id: joined.participant.id, dish_id: dish.id, qty: 1 }) });
+  await hit('PATCH /api/group/{token}/items', `/api/group/${g.group.token}/items`, { method: 'PATCH', body: JSON.stringify({ participant_id: joined.participant.id, dish_id: dish.id, qty: 2 }) });
+  await hit('POST /api/group/{token}/votes', `/api/group/${g.group.token}/votes`, { method: 'POST', body: JSON.stringify({ participant_id: joined.participant.id, dish_id: dish.id }) });
+  await hit('POST /api/group/{token}/votes/resolve', `/api/group/${g.group.token}/votes/resolve`, { method: 'POST' }, tok);
   await hit('POST /api/group/{token}/claim', `/api/group/${g.group.token}/claim`, { method: 'POST' }, tok);
+  const groupPreview = await hit('POST /api/group/{token}/preview', `/api/group/${g.group.token}/preview`, { method: 'POST', body: '{}' }, tok);
+  await hit('POST /api/group/{token}/place', `/api/group/${g.group.token}/place`, { method: 'POST', body: JSON.stringify({ confirmation_id: groupPreview.confirmation_id }) }, tok);
   await hit('GET /api/tools', '/api/tools');
   await hit('GET /api/voice/status', '/api/voice/status');
   await hit('GET /api/config.json', '/api/config.json');

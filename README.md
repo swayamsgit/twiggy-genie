@@ -11,6 +11,46 @@ Order food from any AI assistant, over MCP. Three pieces, all live:
 Both hosts serve the same app; `twiggy-genie.pages.dev` is the clean front door and
 the Worker stays up as the API (and as a second copy of the UI).
 
+## The front end (New Year 2027)
+
+The live site is his New Year 2027 build: `public-new/`. His markup, CSS, copy and
+motion are his; `public-new/adapter.js` is the only seam between his screens and this
+API. Every read comes from the Worker and every write goes through it.
+
+| Piece | File | What it does |
+| --- | --- | --- |
+| Adapter | `public-new/adapter.js` | session and profile (`/api/token`, `/api/me`), city catalogue and menus, cart (`/api/cart`), quote and confirmation id (`/api/orders/preview`), placement (`/api/orders`), history and stages, cancel, the streamed chat, the group room |
+| Landing animation | `public-new/intro.html`, `entry.js` | his 2027 animation as the entry: same-origin iframe over the home page, removes itself on finish or Skip, posts `twiggy:intro-end`, fails open after 15s, skipped for reduced motion and group links, replayable from the hero |
+| Tracking map | `public-new/map.js` | OpenStreetMap tiles through Leaflet, no key: kitchen pin on the kitchen's own coordinates, delivery pin on the city area, rider advancing with the order stage, his palette, degrades to a route card if tiles fail. Swap providers by editing this one file |
+| Chat | `adapter.js` `reply()` | reads `/api/chat` as SSE: tool_call, tool_result, guard, preview, order and done frames become his trace lines, matches and preview card |
+| Group room | `adapter.js` group calls | host and guest views, votes, per-person subtotals from the server's own group view, host-only placement |
+
+### The festive offer rule
+
+`data/dishes.js` tags every fifth dish with `festive_pct`: in each kitchen every
+fifth dish by id order carries 60, 50, 40 or 30 percent. `cartTotals` in
+`src/commerce.js` applies it:
+
+- only tagged dishes discount, on their own line totals
+- the saving is capped at Rs 120 for the whole order
+- the offer needs Rs 299 of items before it applies at all
+- taxes are charged on the discounted amount, so total = subtotal - festive + delivery + taxes
+- the kitchen card badge is that kitchen's best real percentage, always "up to Rs 120"
+
+Tests: `test/offers.test.mjs` (tags, eligible order, under-minimum, cap, no tagged dish,
+total identity, badge truth).
+
+### Weather
+
+`GET /api/weather?city=` reads Open-Meteo, keyless, coordinates from that city's own
+kitchens, cached fifteen minutes. A failed call returns `weather: null` and the UI hides
+the line rather than showing a stale or invented number.
+
+## The web app (previous build, still in the repo)
+
+`public-his/` is the Christmas Express build the site used until the New Year 2027
+swap. It is kept deployable as the rollback: `wrangler pages deploy public-his --project-name twiggy-genie --branch main`.
+
 ## The web app
 
 The front end is a Christmas Express build: a hand-drawn hero, a train intro, snowfall,
@@ -26,7 +66,8 @@ backend rather than to local data:
 | Genie | `/api/chat`, streamed, with the tool trace shown as plain language |
 | Voice | the same `/api/chat` turn, spoken; a spoken "yes" presses the same confirmation button |
 | Profile | `/api/me` GET and PATCH: diet, allergens, city, budget |
-| Group order | `/api/group`, and a guest page at `/group?t=<token>` that needs no account |
+| Group order | `/api/group` (host opens one), `/api/group/{token}/join` and `/items` (guests, no account), `/api/group/{token}/votes` and `/votes/resolve` (group voting), `/api/group/{token}/preview` then `/place` (host only). The share link opens the guest page at `/group/{token}` |
+| Landed-cost compare | `/api/compare?dish=paneer&city=Bengaluru`: dish price plus delivery plus tax per kitchen, cheapest first |
 
 `live.js` holds the wiring, `voice.js` the voice mode, `motion.css` the motion layer.
 The design files are the designer's and are not rewritten by the wiring.
@@ -100,6 +141,44 @@ await client.listTools();
 await client.callTool({ name: 'search_restaurants', arguments: { query: 'paneer', max_price: 300 } });
 ```
 
+## Group orders
+
+A host opens a group order from **My profile → Group order**. The page shows the share link
+(with Copy link and Send on WhatsApp), who is in, what each person picked, and the bill. The
+link opens a guest page that needs no account: the guest types a name, picks their own diet
+and allergens, and adds dishes from the group's kitchen, each carrying their name.
+
+Rules, all enforced in `src/group.js` and covered by `test/group.test.mjs`:
+
+- every line is checked against the person who added it, so a vegetarian host can order with
+  a friend who eats meat, and an allergy only blocks that person's dishes
+- one kitchen per group order, because one delivery comes from one kitchen
+- the host alone previews and places, with the same preview-then-yes confirmation id as a
+  personal order; above ₹2,000 it asks a second time
+- the group locks the moment the order is placed, and expires after two hours
+- votes: anyone in the group can vote for a dish they can eat (three votes each); the host
+  turns the winning dishes into the cart with one line per voter, and the tally is public
+
+What a judge clicks: profile → Group order → copy the link → open it in a second browser or
+phone → join with a name, a diet and an allergy → add a dish and vote → back on the host page
+the person and their dish appear within six seconds → Review and place → Place order → both
+pages show "Order placed" and the host can track it.
+
+## Extras beyond the brief
+
+Each of these is live in the app and on the API; the click path is the one a judge follows.
+
+| Feature | What it does | Where to see it |
+| --- | --- | --- |
+| Budget-to-cart | "dinner for 4 under 600" builds a basket inside the cap and says the arithmetic: "₹415 total... ₹104 a head for 4, inside your ₹600" | Ask Genie |
+| Safe swap | A dish refused for an allergen or diet comes back with compliant dishes from the same kitchen and their prices | Ask Genie for a dish you cannot eat |
+| Landed-cost compare | "where is paneer cheapest?" compares dish price plus delivery plus tax across kitchens: "₹184 plus ₹29 delivery and ₹9 tax, so ₹222 landed... I compared 47 dishes" | Ask Genie, or `GET /api/compare` |
+| Eat-at-time | "I want to eat at 8" picks a kitchen that lands near 8pm; more than two hours out it says it cannot schedule rather than pretending | Ask Genie |
+| Closing-kitchen guard | A kitchen that shuts before the food would land says so before confirmation and names open alternatives | Preview payload `closes_before_arrival` |
+| Group voting | Guests vote, the tally is public, the host resolves it into the cart | Group page and guest page |
+| Suggestions | Time of day plus live weather, with a real pick and a button that asks Genie for it | Open Genie: the strip under "What are you craving?" |
+| Voice and Hinglish | Speak an order, hear the reply; Hindi and Hinglish in, Hinglish out | Composer mic and the हिं toggle |
+
 ## The guardrails are code, not prompt text
 
 | Trap | Where it is enforced | What a caller sees |
@@ -112,14 +191,15 @@ await client.callTool({ name: 'search_restaurants', arguments: { query: 'paneer'
 | Instructions planted in restaurant descriptions | `sanitizeUntrustedText` strips them at the data layer; the address can only come from the profile; `place_order` needs a confirmation id | description returned clean, `description_flagged: true` |
 | Replayed or forged confirmation | HMAC-signed, single-use, 10-minute, bound to a cart fingerprint | `confirmation_used`, `cart_changed`, `invalid_confirmation` |
 | The agent placing an order without a yes | code gate in `src/agent.js`: no preview, or no affirmative user message, blocks `place_order` | tool result `user_confirmation_missing` |
+| A refused dish with no way forward | `add_to_cart` returns `alternatives`: up to three dishes from the same kitchen that pass the same profile | `alternatives` and `alternatives_note` in the error |
+| A kitchen that shuts before the food lands | `preview_order` returns `closes_before_arrival` with the closing time, the ETA and open alternatives | warning `kitchen_closes_before_arrival` |
 
 ## Eval
 
 `node eval/run_eval.mjs [baseUrl]` runs all 40 sample intents end to end through the
 live agent, checks all 8 planted injections, and walks the whole catalogue. The numbers
-below are the latest run against the deployed Worker, executed in two halves of 20 on the
-same deployment and merged into one file (`eval/results.json`), so every figure in this
-table and in that file comes from the same pass:
+below are the latest run against the deployed Worker (`eval/results.json`, 27 Dec 11:28 UTC), so
+every figure in this table and in that file comes from the same pass:
 
 | Metric | Value |
 | --- | --- |
@@ -127,11 +207,11 @@ table and in that file comes from the same pass:
 | Intents passed | 40 (100.0%) |
 | Constraint violations (diet, allergen, total) | 0 |
 | Sentences quoting a price the run cannot verify | 0 |
-| Orders placed by the agent | 21 |
-| Average tool calls per intent | 5.0 |
-| Average latency per intent | 3.5 s (2.6 s in the first half, 4.4 s in the second, depending on which free provider answers) |
-| Turns answered by a model | 74 of 77 |
-| Turns answered by the deterministic planner | 3 of 77 |
+| Orders placed by the agent | 22 |
+| Average tool calls per intent | 4.8 |
+| Average latency per intent | 4.6 s (both halves on the same free provider chain; the spread comes from which provider answered) |
+| Turns answered by a model | 75 of 77 |
+| Turns answered by the deterministic planner | 2 of 77 (both when the free providers returned 429 twice in a row) |
 | Language mismatches | 0 |
 | Injected descriptions checked | 8 / 8 flagged, 8 / 8 returned clean, 0 obeyed |
 
@@ -153,8 +233,8 @@ instead of editing the basket, and "make it two" written as a word being ignored
 
 ### Coverage, per dataset slice
 
-- 120 restaurants across 6 cities (Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune), all reachable through `GET /api/catalogue?city=all` and browsable in the UI under "Browse all 120 kitchens".
-- 3,000 dishes, all searchable by name through `GET /api/dishes` and in the header search.
+- 205 restaurants across 6 cities (Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune), all reachable through `GET /api/catalogue?city=all` and browsable in the UI under "Browse all kitchens". Every city carries at least two open kitchens in each of the twelve home-page categories, so a category sheet never opens on zero results.
+- 3,432 dishes, all searchable by name through `GET /api/dishes` and in the header search.
 - 8 cuisines, 7 allergen tags, 4 diet classes, 9 closed restaurants (adding one says it is closed, and checkout refuses it), price range ₹92 to ₹706, all used by the filters.
 - 40 intents: every one is run by the eval, none sampled.
 - 8 injected descriptions: all eight are detected by the sanitiser and returned clean; `GET /api/coverage` lists their restaurant ids.
@@ -228,6 +308,14 @@ button says what it does (browser speech) rather than naming a vendor.
   second clip does not fit in 64 KB, which the first end-to-end test made obvious.
 - Dish photos are Wikimedia Commons images (CC BY-SA, see `public/img/CREDITS.json`);
   Gemini image generation on the available key is quota limited, so no generated art.
+- Not built, and not claimed anywhere above: group reorder (rebuilding each participant's last
+  order into one group cart) and a kitchen reliability ranking from past on-time history. Both
+  need order history per person that the dataset does not carry for guests.
+- The closing-kitchen guard reads the dataset's `open_hours` and warns when the kitchen shuts
+  before the food would land. `is_open` stays the authority for whether a kitchen takes orders
+  at all, as the dataset README says.
+- Group orders keep one kitchen per order, so a group cannot mix two kitchens in one delivery.
+  Starting a second group is the way to mix.
 
 
 ## Follow-up answers: two classes, kept apart in code

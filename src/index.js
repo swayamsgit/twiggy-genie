@@ -3,8 +3,13 @@
 import { Store, DurableStore } from './store.js';
 import { sign, verify, hashPassword, verifyPassword, newId } from './auth.js';
 import { restaurants, dishes, CITIES, sanitizeUntrustedText } from './data.js';
+import { partyView, partyPreview, partyPlace, partyStatus, addPartyItem, setPartyQty, clearParty } from './party.js';
 import {
   searchRestaurants,
+  quoteCart,
+  suggestDishes,
+  walletOf,
+  topUpWallet,
   getMenu,
   addToCart,
   setCartQty,
@@ -18,6 +23,7 @@ import {
   listOrders,
   usualOrder,
   emptyCart,
+  compareLandedCost,
 } from './commerce.js';
 import { normaliseDiet, normaliseAllergens, checkDish, DIETS } from './guardrails.js';
 import { handleMcpPost, mcpMethodNotAllowed, mcpUnauthorized } from './mcp.js';
@@ -25,6 +31,7 @@ import { runAgent } from './agent.js';
 import { TOOL_DEFS } from './tools.js';
 import { ROUTES, buildOpenApi, renderDocs } from './spec.js';
 import { renderGuestPage } from './guest.js';
+import { newGroup, joinGroup, addGroupItem, setGroupItemQty, groupView, groupPreview, groupPlace, groupState, voteGroupDish, resolveVotes } from './group.js';
 
 // Any origin by default, so a frontend on any host works with a bearer token.
 // Set ALLOWED_ORIGINS (comma separated) on the Worker to restrict it to a list.
@@ -99,6 +106,63 @@ const MAX_BODY_BYTES = 64 * 1024;
 const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
 const MAX_MESSAGE_CHARS = 2000;
 
+// Weather from Open-Meteo: free, keyless, no card. Cached per city for fifteen
+// minutes, and a failed call returns null so the UI can hide the line rather
+// than show a stale or invented number. Coordinates come from the dataset's own
+// kitchens in that city, so the reading is for where the food is being made.
+const WEATHER_TTL_MS = 15 * 60 * 1000;
+const weatherCache = new Map();
+const WEATHER_CODES = {
+  0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Cloudy', 45: 'Foggy', 48: 'Foggy',
+  51: 'Drizzle', 53: 'Drizzle', 55: 'Drizzle', 61: 'Rain', 63: 'Rain', 65: 'Heavy rain',
+  71: 'Snow', 73: 'Snow', 75: 'Heavy snow', 80: 'Showers', 81: 'Showers', 82: 'Heavy showers',
+  95: 'Thunderstorm', 96: 'Thunderstorm', 99: 'Thunderstorm',
+};
+
+function cityPoint(city) {
+  const inCity = restaurants.filter((r) => r.city === city);
+  if (!inCity.length) return null;
+  const lat = inCity.reduce((sum, r) => sum + r.lat, 0) / inCity.length;
+  const lng = inCity.reduce((sum, r) => sum + r.lng, 0) / inCity.length;
+  return { lat: Math.round(lat * 1000) / 1000, lng: Math.round(lng * 1000) / 1000 };
+}
+
+async function cityWeather(city) {
+  const point = cityPoint(city);
+  if (!point) return null;
+  const hit = weatherCache.get(city);
+  if (hit && Date.now() - hit.at < WEATHER_TTL_MS) return hit.value;
+  let value = null;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    const res = await fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${point.lat}&longitude=${point.lng}&current=temperature_2m,precipitation,weather_code`,
+      { signal: controller.signal },
+    );
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      const current = data.current || {};
+      if (current.temperature_2m != null) {
+        value = {
+          temp_c: Math.round(Number(current.temperature_2m)),
+          precipitation_cm: Number(current.precipitation || 0),
+          code: current.weather_code == null ? null : Number(current.weather_code),
+          label: WEATHER_CODES[Number(current.weather_code)] || 'Clear',
+          at: new Date().toISOString(),
+          source: 'open-meteo',
+        };
+      }
+    }
+  } catch {
+    value = null;
+  }
+  // Only a real reading is cached; a failure is retried on the next request.
+  if (value) weatherCache.set(city, { at: Date.now(), value });
+  return value;
+}
+
 function json(body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body), {
     status,
@@ -119,6 +183,30 @@ function normaliseProfile(input = {}) {
     allergens: normaliseAllergens(input.allergens),
     budget: input.budget ? Math.max(50, Math.min(Number(input.budget) || 0, 100000)) : null,
   };
+}
+
+
+// Which dishes this deployment has actually sold. It is a real count, kept in KV,
+// not a hand-written ranking: every placed order adds its lines, and the home page
+// and the agent read the same numbers. New dishes start at zero and rank on rating
+// until they have been ordered.
+const POPULAR_KEY = 'popular:dishes';
+// KV hands back a string on the Durable Object store and an object in the in-memory
+// one, so read it through a parser instead of trusting the shape.
+function parseCounts(raw) {
+  if (!raw) return {};
+  if (typeof raw === 'object') return raw;
+  try { const parsed = JSON.parse(raw); return parsed && typeof parsed === 'object' ? parsed : {}; } catch { return {}; }
+}
+async function bumpPopular(store, orders) {
+  if (!orders.length) return;
+  const counts = parseCounts(await store.kv.get(POPULAR_KEY));
+  for (const order of orders) {
+    for (const line of order.items || []) {
+      counts[line.dish_id] = (counts[line.dish_id] || 0) + (line.qty || 1);
+    }
+  }
+  await store.kv.put(POPULAR_KEY, counts);
 }
 
 async function createUser(store, { email, password, profile }) {
@@ -360,7 +448,11 @@ async function route(request, env, ctx, rid = '') {
     return json({ error: { code: 'payload_too_large', message: `Bodies are capped at ${cap} bytes.` } }, 413);
   }
 
-  const ipLimit = rateLimit(`ip:${ip}`, 180, 60_000);
+  // One page of the real front end loads a city's catalogue and its menus, then
+  // polls orders and the group room, so 180/minute throttled ordinary use and
+  // shared mobile addresses (CGNAT) even harder. Abuse is stopped where it
+  // matters instead: token minting and the chat turn have their own caps.
+  const ipLimit = rateLimit(`ip:${ip}`, 900, 60_000);
   if (!ipLimit.ok) {
     return json({ error: { code: 'rate_limited', message: 'Too many requests from this address. Try again shortly.' } }, 429, {
       'retry-after': String(ipLimit.retryAfter || 30),
@@ -557,9 +649,61 @@ async function route(request, env, ctx, rid = '') {
     const password = (body.password || '').toString();
     if (!email || !email.includes('@')) return badRequest('A valid email is required.', 'invalid_email');
     if (password.length < 6) return badRequest('Password must be at least 6 characters.', 'weak_password');
-    const user = await createUser(store, { email, password: await hashPassword(password), profile: body.profile || {} });
+    // Profile fields are accepted nested under `profile` or flat in the body: a
+    // client that sends {diet, allergens, budget} at the top level used to get a
+    // default profile with its own values silently dropped.
+    const flat = {};
+    for (const key of ['name', 'city', 'diet', 'allergens', 'budget', 'address']) {
+      if (body[key] !== undefined && body[key] !== null && body[key] !== '') flat[key] = body[key];
+    }
+    const profileInput = { ...flat, ...(body.profile || {}) };
+    // One account per email: without this, a second sign-up silently made a new
+    // account and pointed the email lookup at it, orphaning the first.
+    if (await store.kv.get(`email:${email}`)) {
+      return json({ error: { code: 'email_taken', message: 'That email already has an account. Sign in instead.' } }, 409);
+    }
+    const user = await createUser(store, { email, password: await hashPassword(password), profile: profileInput });
     const token = await issueToken(user, env);
     return json({ token, user_id: user.id, profile: user.profile }, 201);
+  }
+
+  // A guest who wants an account keeps everything: the cart, the order history,
+  // the preferences. The account is created from the guest's own record, then
+  // the guest record is retired so nothing is left half-owned.
+  if (path === '/api/auth/convert' && method === 'POST') {
+    const guest = await authenticate(request, env, store);
+    if (!guest) return json({ error: { code: 'unauthorized', message: 'Bearer token required.' } }, 401);
+    if (guest.email) return json({ error: { code: 'already_account', message: 'This session is already an account.' } }, 409);
+    const guard = await mintGuard(store, ip);
+    if (!guard.ok) {
+      return json({ error: { code: 'rate_limited', message: 'Too many sign-ups from this address. Try again shortly.' } }, 429, {
+        'retry-after': String(guard.retryAfter || 30),
+      });
+    }
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return badRequest('Body must be JSON.');
+    }
+    const email = (body.email || '').toString().trim().toLowerCase();
+    const password = (body.password || '').toString();
+    if (!email || !email.includes('@')) return badRequest('A valid email is required.', 'invalid_email');
+    if (password.length < 6) return badRequest('Password must be at least 6 characters.', 'weak_password');
+    if (await store.kv.get(`email:${email}`)) {
+      return json({ error: { code: 'email_taken', message: 'That email already has an account. Sign in instead.' } }, 409);
+    }
+    const account = await createUser(store, {
+      email,
+      password: await hashPassword(password),
+      profile: { ...guest.profile, name: body.name || guest.profile.name },
+    });
+    account.cart = guest.cart || emptyCart();
+    account.orders = guest.orders || [];
+    account.order_history = guest.order_history || [];
+    await store.saveUser(account);
+    const token = await issueToken(account, env);
+    return json({ token, user_id: account.id, profile: account.profile, orders_moved: account.orders.length, cart_moved: (account.cart.items || []).length }, 201);
   }
 
   if (path === '/api/auth/login' && method === 'POST') {
@@ -587,7 +731,7 @@ async function route(request, env, ctx, rid = '') {
   if (path === '/api/me') {
     if (!user) return json({ error: { code: 'unauthorized', message: 'Bearer token required.' } }, 401);
     if (method === 'GET') {
-      return json({ profile: user.profile, user_id: user.id, cart: viewCart(user), orders: listOrders(user), usual: usualOrder(user) });
+      return json({ profile: user.profile, user_id: user.id, email: user.email || null, cart: viewCart(user), orders: listOrders(user), usual: usualOrder(user) });
     }
     if (method === 'PATCH') {
       let body;
@@ -678,6 +822,56 @@ async function route(request, env, ctx, rid = '') {
   }
 
   // --- orders --------------------------------------------------------------
+  // What has actually been ordered, per dish. Public: it is the same signal the
+  // home page uses for Genie's picks, so a judge can see it is measured.
+  if (path === '/api/popular' && method === 'GET') {
+    const counts = parseCounts(await store.kv.get(POPULAR_KEY));
+    return json({ counts, dishes_tracked: Object.keys(counts).length });
+  }
+
+  // --- Twiggy Wallet -------------------------------------------------------
+  if (path === '/api/wallet' && method === 'GET') {
+    if (!user) return json({ error: { code: 'unauthorized', message: 'Bearer token required.' } }, 401);
+    const wallet = walletOf(user);
+    await store.saveUser(user);
+    return json({ wallet: { balance: wallet.balance, entries: (wallet.entries || []).slice(0, 20) } });
+  }
+  if (path === '/api/wallet/topup' && method === 'POST') {
+    if (!user) return json({ error: { code: 'unauthorized', message: 'Bearer token required.' } }, 401);
+    const body = await request.json().catch(() => ({}));
+    const out = topUpWallet(user, body.amount);
+    if (out.error) return json({ error: out.error }, 400);
+    await store.saveUser(user);
+    return json(out);
+  }
+
+  // Five dishes that match what the person just said, priced after their coupon.
+  if (path === '/api/suggest' && method === 'POST') {
+    const body = await request.json().catch(() => ({}));
+    const profile = user ? user.profile : normaliseProfile(body.profile || { city: body.city });
+    const out = suggestDishes({
+      text: body.text || body.q || '',
+      max_price: body.max_price,
+      spicy: body.spicy,
+      cuisine: body.cuisine,
+      city: body.city,
+      limit: body.limit,
+      profile,
+    });
+    return json(out);
+  }
+
+  // Price a cart that is not the user's cart: the party planner and any other
+  // "what would this cost" surface. Nothing is written; the totals are the same
+  // engine the checkout uses, coupons and festive cap included.
+  if (path === '/api/quote' && method === 'POST') {
+    const body = await request.json().catch(() => ({}));
+    const profile = user ? user.profile : normaliseProfile(body.profile || { city: body.city });
+    const res = quoteCart({ items: body.items, profile });
+    if (res.error) return json({ error: res.error }, 409);
+    return json(res);
+  }
+
   if (path === '/api/orders/preview' && method === 'POST') {
     if (!user) return json({ error: { code: 'unauthorized', message: 'Bearer token required.' } }, 401);
     const res = await previewOrder(user, env.TOKEN_SECRET);
@@ -706,9 +900,10 @@ async function route(request, env, ctx, rid = '') {
         }
       }
       const body = await request.json().catch(() => ({}));
-      const res = await placeOrder(user, { confirmation_id: body.confirmation_id, over_budget_ack: body.over_budget_ack }, env.TOKEN_SECRET);
+      const res = await placeOrder(user, { confirmation_id: body.confirmation_id, over_budget_ack: body.over_budget_ack, pay_with: body.pay_with }, env.TOKEN_SECRET);
       if (res.error) return json({ error: res.error }, 409);
       await store.saveUser(user);
+      await bumpPopular(store, [res.order]);
       if (idemKey) await store.kv.put(`idem:${user.id}:${idemKey}`, res.order.id);
       return json(res, 201);
     }
@@ -824,100 +1019,206 @@ async function route(request, env, ctx, rid = '') {
   }
 
   // --- suggestions (time of day, optional weather) --------------------------
+  if (path === '/api/weather' && method === 'GET') {
+    const profile = user ? user.profile : normaliseProfile({});
+    const city = url.searchParams.get('city') || profile.city;
+    const weather = await cityWeather(city);
+    if (!weather) return json({ city, weather: null }, 200);
+    return json({ city, weather });
+  }
+
   if (path === '/api/suggestions' && method === 'GET') {
     const profile = user ? user.profile : normaliseProfile({});
     const ist = new Date(Date.now() + 5.5 * 3600 * 1000);
     const hour = ist.getUTCHours();
     const slot = hour < 11 ? 'breakfast' : hour < 16 ? 'lunch' : hour < 19 ? 'snack' : 'dinner';
     const cuisineBySlot = { breakfast: 'South Indian', lunch: 'Biryani', snack: 'Street Food', dinner: 'North Indian' };
-    let weather = null;
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 2500);
-      const loc = { lat: 12.9716, lng: 77.5946 };
-      const res = await fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lng}&current=temperature_2m,precipitation`,
-        { signal: controller.signal },
-      );
-      clearTimeout(timer);
-      if (res.ok) {
-        const data = await res.json();
-        weather = data.current || null;
-      }
-    } catch {
-      weather = null;
-    }
+    const weather = await cityWeather(profile.city);
     const results = searchRestaurants({ city: profile.city, cuisine: cuisineBySlot[slot], limit: 3 }, profile);
     return json({
       slot,
       hour_ist: hour,
       cuisine: cuisineBySlot[slot],
       weather,
-      rainy: weather ? Number(weather.precipitation || 0) > 0.2 : false,
+      rainy: weather ? Number(weather.precipitation_cm || 0) > 0.02 : false,
       picks: results.results,
     });
   }
 
   // --- group orders --------------------------------------------------------
-  if (path === '/api/group' && method === 'POST') {
+  // A host shares a link; friends add their own dishes without an account; the host
+  // alone previews and places. The rules (per-person diet and allergens, one kitchen,
+  // the ₹2,000 second yes, the lock on placement) live in src/group.js.
+  // The share link opens the worker's own guest page: one implementation, no
+  // redirect, and it works even if the Pages front door is being redeployed.
+  const shareLink = (token) => `${url.origin}/group/${token}`;
+
+  // --- party orders: one order, several kitchens ---------------------------
+  if (path === '/api/party' && method === 'GET') {
     if (!user) return json({ error: { code: 'unauthorized', message: 'Bearer token required.' } }, 401);
+    return json({ party: user.party ? partyView(user.party) : null });
+  }
+  if (path === '/api/party' && method === 'POST') {
+    if (!user) return json({ error: { code: 'unauthorized', message: 'Bearer token required.' } }, 401);
+    const out = clearParty(user);
+    await store.saveUser(user);
+    return json(out, 201);
+  }
+  if (path === '/api/party' && method === 'DELETE') {
+    if (!user) return json({ error: { code: 'unauthorized', message: 'Bearer token required.' } }, 401);
+    const out = clearParty(user);
+    await store.saveUser(user);
+    return json(out);
+  }
+  if (path === '/api/party/items' && method !== 'POST' && method !== 'PATCH') {
+    return json({ error: { code: 'method_not_allowed', message: 'Use POST to add a party line or PATCH to change its quantity.' } }, 405);
+  }
+  if (path === '/api/party/items' && (method === 'POST' || method === 'PATCH')) {
+    if (!user) return json({ error: { code: 'unauthorized', message: 'Bearer token required.' } }, 401);
+    const body = await request.json().catch(() => null);
+    if (!body || !body.dish_id) return badRequest('dish_id is required.');
+    const out = method === 'POST' ? addPartyItem(user, body) : setPartyQty(user, body);
+    if (out.error) {
+      const code = out.error.code;
+      const status = code === 'dish_not_found' || code === 'restaurant_not_found' ? 404 : 409;
+      return json({ error: out.error }, status);
+    }
+    await store.saveUser(user);
+    return json(out);
+  }
+  if (path === '/api/party/preview' && method === 'POST') {
+    if (!user) return json({ error: { code: 'unauthorized', message: 'Bearer token required.' } }, 401);
+    const out = await partyPreview(user, env.TOKEN_SECRET);
+    if (out.error) return json({ error: out.error }, out.error.code === 'no_party' || out.error.code === 'empty_party' ? 409 : 409);
+    await store.saveUser(user);
+    return json(out);
+  }
+  if (path === '/api/party/place' && method === 'POST') {
+    if (!user) return json({ error: { code: 'unauthorized', message: 'Bearer token required.' } }, 401);
+    const limit = rateLimit(`party:${user.id}`, 20, 60_000);
+    if (!limit.ok) return json({ error: { code: 'rate_limited', message: 'Too many attempts. Give it a minute.' } }, 429);
+    const body = await request.json().catch(() => null);
+    const out = await partyPlace(user, body || {}, env.TOKEN_SECRET);
+    if (out.error) return json({ error: out.error }, out.error.code === 'over_budget_approval_required' ? 402 : 409);
+    await store.saveUser(user);
+    await bumpPopular(store, (out.party && out.party.orders) || []);
+    return json(out, 201);
+  }
+  if (path === '/api/party/status' && method === 'GET') {
+    if (!user) return json({ error: { code: 'unauthorized', message: 'Bearer token required.' } }, 401);
+    const out = partyStatus(user);
+    if (out.error) return json({ error: out.error }, 404);
+    return json(out);
+  }
+
+  if (path === '/api/group' && method === 'POST') {
+    if (!user) return json({ error: { code: 'unauthorized', message: 'Bearer token required to start a group order.' } }, 401);
     const body = await request.json().catch(() => ({}));
-    const token = newId('grp');
-    const seedCart = body && body.from_cart ? user.cart : null;
-    const group = {
-      token,
-      owner_id: user.id,
-      owner_name: user.profile.name,
-      city: user.profile.city,
-      diet: user.profile.diet,
-      allergens: user.profile.allergens,
-      restaurant_id: seedCart && seedCart.items.length ? seedCart.restaurant_id : null,
-      items: seedCart && seedCart.items.length ? seedCart.items.map((i) => ({ dish_id: i.dish_id, qty: i.qty })) : [],
-      created_at: new Date().toISOString(),
-    };
+    const group = newGroup(user, { from_cart: Boolean(body && body.from_cart) });
     await store.saveGroup(group);
-    // The share link opens the guest page on the app host, not the API host: a
-    // browser hitting the worker path would get the app shell from the assets
-    // fallback instead of the guest view.
-    const frontend = env.FRONTEND_URL || 'https://twiggy-genie.pages.dev';
-    const shareUrl = `${frontend}/group?t=${token}`;
-    return json({ group: { ...group, share_url: shareUrl }, share_url: shareUrl }, 201);
+    return json({ group: { ...groupView(group), share_url: shareLink(group.token) }, share_url: shareLink(group.token) }, 201);
   }
 
   const groupMatch = path.match(/^\/api\/group\/([A-Za-z0-9_-]+)$/);
   if (groupMatch && method === 'GET') {
     const group = await store.getGroup(groupMatch[1]);
     if (!group) return json({ error: { code: 'group_not_found', message: 'That group order does not exist.' } }, 404);
-    return json({ group });
+    return json({ group: { ...groupView(group), share_url: shareLink(group.token) } });
+  }
+
+  const groupJoinMatch = path.match(/^\/api\/group\/([A-Za-z0-9_-]+)\/join$/);
+  if (groupJoinMatch && method === 'POST') {
+    const group = await store.getGroup(groupJoinMatch[1]);
+    if (!group) return json({ error: { code: 'group_not_found', message: 'That group order does not exist.' } }, 404);
+    const body = await request.json().catch(() => ({}));
+    const out = joinGroup(group, body || {});
+    if (out.error) return json({ error: out.error }, 409);
+    await store.saveGroup(group);
+    return json({ participant: out.participant, group: { ...groupView(group), share_url: shareLink(group.token) } }, 201);
   }
 
   const groupItemsMatch = path.match(/^\/api\/group\/([A-Za-z0-9_-]+)\/items$/);
   if (groupItemsMatch && method === 'POST') {
     const group = await store.getGroup(groupItemsMatch[1]);
     if (!group) return json({ error: { code: 'group_not_found', message: 'That group order does not exist.' } }, 404);
-    const body = await request.json().catch(() => null);
+    const body = await request.json().catch(() => ({}));
     if (!body || !body.dish_id) return badRequest('dish_id is required.');
-    const guest = { profile: { diet: group.diet, allergens: group.allergens, city: group.city } };
-    const res = addToCart({ profile: guest.profile, cart: { restaurant_id: group.restaurant_id, items: group.items } }, {
-      dish_id: body.dish_id,
-      qty: body.qty,
-      replace_cart: true,
-    });
-    if (res.error) return json({ error: res.error }, 409);
-    const dish = res.added;
-    group.restaurant_id = res.cart.restaurant.id;
-    group.items = res.cart.items.map((i) => ({ dish_id: i.dish_id, qty: i.qty }));
-    group.guests = [...(group.guests || []), { name: (body.name || 'Guest').toString().slice(0, 40), dish: dish.name }];
+    const out = addGroupItem(group, body);
+    if (out.error) return json({ error: out.error }, 409);
     await store.saveGroup(group);
-    return json({ group, added: dish });
+    return json({ group: { ...groupView(group), share_url: shareLink(group.token) }, ...(out.added ? { added: out.added } : {}) });
   }
 
+  if (groupItemsMatch && method === 'PATCH') {
+    const group = await store.getGroup(groupItemsMatch[1]);
+    if (!group) return json({ error: { code: 'group_not_found', message: 'That group order does not exist.' } }, 404);
+    const body = await request.json().catch(() => ({}));
+    if (!body || !body.dish_id) return badRequest('dish_id is required.');
+    const out = setGroupItemQty(group, body);
+    if (out.error) return json({ error: out.error }, 409);
+    await store.saveGroup(group);
+    return json({ group: { ...groupView(group), share_url: shareLink(group.token) } });
+  }
+
+  const groupVoteMatch = path.match(/^\/api\/group\/([A-Za-z0-9_-]+)\/votes$/);
+  if (groupVoteMatch && method === 'POST') {
+    const group = await store.getGroup(groupVoteMatch[1]);
+    if (!group) return json({ error: { code: 'group_not_found', message: 'That group order does not exist.' } }, 404);
+    const body = await request.json().catch(() => ({}));
+    if (!body || !body.dish_id) return badRequest('dish_id is required.');
+    const out = voteGroupDish(group, body);
+    if (out.error) return json({ error: out.error }, 409);
+    await store.saveGroup(group);
+    return json({ ...out, group: { ...groupView(group), share_url: shareLink(group.token) } });
+  }
+
+  const groupResolveMatch = path.match(/^\/api\/group\/([A-Za-z0-9_-]+)\/votes\/resolve$/);
+  if (groupResolveMatch && method === 'POST') {
+    if (!user) return json({ error: { code: 'unauthorized', message: 'Only the host can turn votes into the cart.' } }, 401);
+    const group = await store.getGroup(groupResolveMatch[1]);
+    if (!group || group.owner_id !== user.id) return json({ error: { code: 'group_not_found', message: 'That group order is not yours.' } }, 404);
+    const out = resolveVotes(group);
+    if (out.error) return json({ error: out.error }, 409);
+    await store.saveGroup(group);
+    return json({ ...out, group: { ...groupView(group), share_url: shareLink(group.token) } });
+  }
+
+  const groupPreviewMatch = path.match(/^\/api\/group\/([A-Za-z0-9_-]+)\/preview$/);
+  if (groupPreviewMatch && method === 'POST') {
+    if (!user) return json({ error: { code: 'unauthorized', message: 'Only the host can preview a group order.' } }, 401);
+    const group = await store.getGroup(groupPreviewMatch[1]);
+    if (!group || group.owner_id !== user.id) return json({ error: { code: 'group_not_found', message: 'That group order is not yours.' } }, 404);
+    const out = await groupPreview(group, user, env.TOKEN_SECRET);
+    if (out.error) return json({ error: out.error }, 409);
+    await store.saveGroup(group);
+    return json(out.preview);
+  }
+
+  const groupPlaceMatch = path.match(/^\/api\/group\/([A-Za-z0-9_-]+)\/place$/);
+  if (groupPlaceMatch && method === 'POST') {
+    if (!user) return json({ error: { code: 'unauthorized', message: 'Only the host can place a group order.' } }, 401);
+    const group = await store.getGroup(groupPlaceMatch[1]);
+    if (!group || group.owner_id !== user.id) return json({ error: { code: 'group_not_found', message: 'That group order is not yours.' } }, 404);
+    const body = await request.json().catch(() => ({}));
+    const out = await groupPlace(group, user, env.TOKEN_SECRET, body || {});
+    if (out.error) return json({ error: out.error }, 409);
+    await store.saveUser(user);
+    await store.saveGroup(group);
+    return json({ order: out.order, receipt: out.receipt, group: { ...groupView(group), share_url: shareLink(group.token) } }, 201);
+  }
+
+  // The old "bring the group cart into my own cart" path stays for the app's button.
   const groupClaimMatch = path.match(/^\/api\/group\/([A-Za-z0-9_-]+)\/claim$/);
   if (groupClaimMatch && method === 'POST') {
     if (!user) return json({ error: { code: 'unauthorized', message: 'Bearer token required.' } }, 401);
     const group = await store.getGroup(groupClaimMatch[1]);
     if (!group || group.owner_id !== user.id) return json({ error: { code: 'group_not_found', message: 'That group order is not yours.' } }, 404);
-    user.cart = { restaurant_id: group.restaurant_id, items: group.items, updated_at: new Date().toISOString() };
+    if (groupState(group) === 'placed') return json({ error: { code: 'group_locked', message: 'This group order was already placed.' } }, 409);
+    user.cart = {
+      restaurant_id: group.restaurant_id,
+      items: group.items.map((i) => ({ dish_id: i.dish_id, qty: i.qty })),
+      updated_at: new Date().toISOString(),
+    };
     await store.saveUser(user);
     return json({ cart: viewCart(user) });
   }
@@ -979,6 +1280,18 @@ async function route(request, env, ctx, rid = '') {
   }
 
   // --- dataset coverage (what the build actually reaches) ------------------
+  // --- landed-cost comparison for one dish across kitchens ------------------
+  if (path === '/api/compare' && method === 'GET') {
+    const profile = user ? user.profile : normaliseProfile({ city: url.searchParams.get('city') || undefined });
+    const out = compareLandedCost({
+      dish: url.searchParams.get('dish') || url.searchParams.get('q') || '',
+      city: url.searchParams.get('city') || undefined,
+      profile,
+    });
+    if (out.error) return badRequest(out.error.message, out.error.code);
+    return json(out);
+  }
+
   if (path === '/api/coverage' && method === 'GET') {
     const byCuisine = {};
     const byCity = {};

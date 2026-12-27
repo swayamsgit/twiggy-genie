@@ -1,0 +1,3468 @@
+{
+ "k": {
+  "Biryani": [
+   "assets/food/k/k-biryani-1.webp",
+   "assets/food/k/k-biryani-2.webp",
+   "assets/food/k/k-biryani-3.webp",
+   "assets/food/k/k-biryani-4.webp",
+   "assets/food/k/k-biryani-5.webp",
+   "assets/food/k/k-biryani-6.webp",
+   "assets/food/k/k-biryani-7.webp",
+   "assets/food/k/k-biryani-8.webp",
+   "assets/food/k/k-biryani-9.webp",
+   "assets/food/k/k-biryani-10.webp",
+   "assets/food/k/k-biryani-11.webp",
+   "assets/food/k/k-biryani-12.webp",
+   "assets/food/k/k-biryani-13.webp",
+   "assets/food/k/k-biryani-14.webp",
+   "assets/food/k/k-biryani-15.webp",
+   "assets/food/k/k-biryani-16.webp",
+   "assets/food/k/k-biryani-17.webp",
+   "assets/food/k/k-biryani-18.webp",
+   "assets/food/k/k-biryani-19.webp",
+   "assets/food/k/k-biryani-20.webp",
+   "assets/food/k/k-biryani-21.webp",
+   "assets/food/k/k-biryani-22.webp",
+   "assets/food/k/k-biryani-23.webp",
+   "assets/food/k/k-biryani-24.webp",
+   "assets/food/k/k-biryani-25.webp",
+   "assets/food/k/k-biryani-26.webp"
+  ],
+  "Cakes": [
+   "assets/food/k/k-cakes-1.webp",
+   "assets/food/k/k-cakes-2.webp",
+   "assets/food/k/k-cakes-3.webp",
+   "assets/food/k/k-cakes-5.webp",
+   "assets/food/k/k-cakes-6.webp",
+   "assets/food/k/k-cakes-7.webp",
+   "assets/food/k/k-cakes-8.webp",
+   "assets/food/k/k-cakes-9.webp",
+   "assets/food/k/k-cakes-11.webp",
+   "assets/food/k/k-cakes-12.webp",
+   "assets/food/k/k-cakes-14.webp",
+   "assets/food/k/k-cakes-15.webp",
+   "assets/food/k/k-cakes-16.webp",
+   "assets/food/k/k-cakes-17.webp",
+   "assets/food/k/k-cakes-18.webp",
+   "assets/food/k/k-cakes-19.webp",
+   "assets/food/k/k-cakes-20.webp",
+   "assets/food/k/k-cakes-21.webp",
+   "assets/food/k/k-cakes-22.webp",
+   "assets/food/k/k-cakes-23.webp",
+   "assets/food/k/k-cakes-24.webp",
+   "assets/food/k/k-cakes-25.webp",
+   "assets/food/k/k-cakes-26.webp"
+  ],
+  "Pizza": [
+   "assets/food/k/k-pizza-1.webp",
+   "assets/food/k/k-pizza-3.webp",
+   "assets/food/k/k-pizza-4.webp",
+   "assets/food/k/k-pizza-5.webp",
+   "assets/food/k/k-pizza-6.webp",
+   "assets/food/k/k-pizza-7.webp",
+   "assets/food/k/k-pizza-9.webp",
+   "assets/food/k/k-pizza-10.webp",
+   "assets/food/k/k-pizza-12.webp",
+   "assets/food/k/k-pizza-13.webp",
+   "assets/food/k/k-pizza-14.webp",
+   "assets/food/k/k-pizza-16.webp",
+   "assets/food/k/k-pizza-17.webp",
+   "assets/food/k/k-pizza-18.webp",
+   "assets/food/k/k-pizza-19.webp",
+   "assets/food/k/k-pizza-20.webp",
+   "assets/food/k/k-pizza-21.webp",
+   "assets/food/k/k-pizza-22.webp",
+   "assets/food/k/k-pizza-23.webp",
+   "assets/food/k/k-pizza-24.webp",
+   "assets/food/k/k-pizza-25.webp",
+   "assets/food/k/k-pizza-26.webp",
+   "assets/food/k/k-pizza-27.webp"
+  ],
+  "Chinese": [
+   "assets/food/k/k-chinese-1.webp",
+   "assets/food/k/k-chinese-2.webp",
+   "assets/food/k/k-chinese-3.webp",
+   "assets/food/k/k-chinese-4.webp",
+   "assets/food/k/k-chinese-5.webp",
+   "assets/food/k/k-chinese-6.webp",
+   "assets/food/k/k-chinese-7.webp",
+   "assets/food/k/k-chinese-8.webp",
+   "assets/food/k/k-chinese-9.webp",
+   "assets/food/k/k-chinese-11.webp",
+   "assets/food/k/k-chinese-12.webp",
+   "assets/food/k/k-chinese-13.webp",
+   "assets/food/k/k-chinese-14.webp",
+   "assets/food/k/k-chinese-15.webp",
+   "assets/food/k/k-chinese-19.webp",
+   "assets/food/k/k-chinese-21.webp",
+   "assets/food/k/k-chinese-22.webp",
+   "assets/food/k/k-chinese-23.webp",
+   "assets/food/k/k-chinese-26.webp",
+   "assets/food/k/k-chinese-27.webp",
+   "assets/food/k/k-chinese-28.webp",
+   "assets/food/k/k-chinese-29.webp",
+   "assets/food/k/k-chinese-30.webp"
+  ],
+  "South Indian": [
+   "assets/food/k/k-south-indian-1.webp",
+   "assets/food/k/k-south-indian-2.webp",
+   "assets/food/k/k-south-indian-3.webp",
+   "assets/food/k/k-south-indian-4.webp",
+   "assets/food/k/k-south-indian-5.webp",
+   "assets/food/k/k-south-indian-6.webp",
+   "assets/food/k/k-south-indian-7.webp",
+   "assets/food/k/k-south-indian-11.webp",
+   "assets/food/k/k-south-indian-12.webp",
+   "assets/food/k/k-south-indian-14.webp",
+   "assets/food/k/k-south-indian-15.webp",
+   "assets/food/k/k-south-indian-16.webp",
+   "assets/food/k/k-south-indian-17.webp",
+   "assets/food/k/k-south-indian-18.webp",
+   "assets/food/k/k-south-indian-19.webp",
+   "assets/food/k/k-south-indian-20.webp",
+   "assets/food/k/k-south-indian-21.webp",
+   "assets/food/k/k-south-indian-22.webp",
+   "assets/food/k/k-south-indian-23.webp",
+   "assets/food/k/k-south-indian-24.webp",
+   "assets/food/k/k-south-indian-25.webp",
+   "assets/food/k/k-south-indian-26.webp",
+   "assets/food/k/k-south-indian-27.webp",
+   "assets/food/k/k-south-indian-28.webp"
+  ],
+  "Burgers": [
+   "assets/food/k/k-burgers-1.webp",
+   "assets/food/k/k-burgers-2.webp",
+   "assets/food/k/k-burgers-3.webp",
+   "assets/food/k/k-burgers-4.webp",
+   "assets/food/k/k-burgers-5.webp",
+   "assets/food/k/k-burgers-6.webp",
+   "assets/food/k/k-burgers-7.webp",
+   "assets/food/k/k-burgers-8.webp",
+   "assets/food/k/k-burgers-9.webp",
+   "assets/food/k/k-burgers-10.webp",
+   "assets/food/k/k-burgers-11.webp",
+   "assets/food/k/k-burgers-12.webp",
+   "assets/food/k/k-burgers-13.webp",
+   "assets/food/k/k-burgers-14.webp",
+   "assets/food/k/k-burgers-15.webp",
+   "assets/food/k/k-burgers-16.webp",
+   "assets/food/k/k-burgers-17.webp",
+   "assets/food/k/k-burgers-18.webp",
+   "assets/food/k/k-burgers-19.webp",
+   "assets/food/k/k-burgers-20.webp",
+   "assets/food/k/k-burgers-21.webp",
+   "assets/food/k/k-burgers-22.webp",
+   "assets/food/k/k-burgers-23.webp",
+   "assets/food/k/k-burgers-24.webp",
+   "assets/food/k/k-burgers-25.webp",
+   "assets/food/k/k-burgers-26.webp",
+   "assets/food/k/k-burgers-27.webp",
+   "assets/food/k/k-burgers-28.webp"
+  ],
+  "North Indian": [
+   "assets/food/k/k-north-indian-2.webp",
+   "assets/food/k/k-north-indian-3.webp",
+   "assets/food/k/k-north-indian-4.webp",
+   "assets/food/k/k-north-indian-5.webp",
+   "assets/food/k/k-north-indian-6.webp",
+   "assets/food/k/k-north-indian-7.webp",
+   "assets/food/k/k-north-indian-8.webp",
+   "assets/food/k/k-north-indian-9.webp",
+   "assets/food/k/k-north-indian-10.webp",
+   "assets/food/k/k-north-indian-11.webp",
+   "assets/food/k/k-north-indian-13.webp",
+   "assets/food/k/k-north-indian-14.webp",
+   "assets/food/k/k-north-indian-15.webp",
+   "assets/food/k/k-north-indian-16.webp",
+   "assets/food/k/k-north-indian-17.webp",
+   "assets/food/k/k-north-indian-18.webp",
+   "assets/food/k/k-north-indian-19.webp",
+   "assets/food/k/k-north-indian-20.webp",
+   "assets/food/k/k-north-indian-21.webp",
+   "assets/food/k/k-north-indian-22.webp",
+   "assets/food/k/k-north-indian-23.webp",
+   "assets/food/k/k-north-indian-24.webp",
+   "assets/food/k/k-north-indian-25.webp",
+   "assets/food/k/k-north-indian-26.webp",
+   "assets/food/k/k-north-indian-27.webp"
+  ],
+  "Momos": [
+   "assets/food/k/k-momos-2.webp",
+   "assets/food/k/k-momos-3.webp",
+   "assets/food/k/k-momos-4.webp",
+   "assets/food/k/k-momos-5.webp",
+   "assets/food/k/k-momos-6.webp",
+   "assets/food/k/k-momos-7.webp",
+   "assets/food/k/k-momos-8.webp",
+   "assets/food/k/k-momos-9.webp",
+   "assets/food/k/k-momos-10.webp",
+   "assets/food/k/k-momos-11.webp",
+   "assets/food/k/k-momos-12.webp",
+   "assets/food/k/k-momos-13.webp",
+   "assets/food/k/k-momos-14.webp",
+   "assets/food/k/k-momos-15.webp",
+   "assets/food/k/k-momos-16.webp",
+   "assets/food/k/k-momos-17.webp",
+   "assets/food/k/k-momos-18.webp",
+   "assets/food/k/k-momos-19.webp",
+   "assets/food/k/k-momos-20.webp",
+   "assets/food/k/k-momos-21.webp",
+   "assets/food/k/k-momos-23.webp",
+   "assets/food/k/k-momos-24.webp",
+   "assets/food/k/k-momos-25.webp",
+   "assets/food/k/k-momos-26.webp"
+  ],
+  "Healthy": [
+   "assets/food/k/k-healthy-1.webp",
+   "assets/food/k/k-healthy-2.webp",
+   "assets/food/k/k-healthy-3.webp",
+   "assets/food/k/k-healthy-4.webp",
+   "assets/food/k/k-healthy-5.webp",
+   "assets/food/k/k-healthy-6.webp",
+   "assets/food/k/k-healthy-7.webp",
+   "assets/food/k/k-healthy-8.webp",
+   "assets/food/k/k-healthy-9.webp",
+   "assets/food/k/k-healthy-10.webp",
+   "assets/food/k/k-healthy-12.webp",
+   "assets/food/k/k-healthy-13.webp",
+   "assets/food/k/k-healthy-14.webp",
+   "assets/food/k/k-healthy-15.webp",
+   "assets/food/k/k-healthy-16.webp",
+   "assets/food/k/k-healthy-17.webp",
+   "assets/food/k/k-healthy-18.webp",
+   "assets/food/k/k-healthy-19.webp",
+   "assets/food/k/k-healthy-20.webp",
+   "assets/food/k/k-healthy-21.webp",
+   "assets/food/k/k-healthy-22.webp",
+   "assets/food/k/k-healthy-23.webp",
+   "assets/food/k/k-healthy-24.webp",
+   "assets/food/k/k-healthy-25.webp",
+   "assets/food/k/k-healthy-26.webp",
+   "assets/food/k/k-healthy-27.webp",
+   "assets/food/k/k-healthy-28.webp",
+   "assets/food/k/k-healthy-29.webp"
+  ],
+  "Street Food": [
+   "assets/food/k/k-street-food-1.webp",
+   "assets/food/k/k-street-food-3.webp",
+   "assets/food/k/k-street-food-4.webp",
+   "assets/food/k/k-street-food-5.webp",
+   "assets/food/k/k-street-food-6.webp",
+   "assets/food/k/k-street-food-7.webp",
+   "assets/food/k/k-street-food-8.webp",
+   "assets/food/k/k-street-food-9.webp",
+   "assets/food/k/k-street-food-10.webp",
+   "assets/food/k/k-street-food-11.webp",
+   "assets/food/k/k-street-food-12.webp",
+   "assets/food/k/k-street-food-13.webp",
+   "assets/food/k/k-street-food-14.webp",
+   "assets/food/k/k-street-food-15.webp",
+   "assets/food/k/k-street-food-16.webp",
+   "assets/food/k/k-street-food-17.webp",
+   "assets/food/k/k-street-food-18.webp",
+   "assets/food/k/k-street-food-19.webp",
+   "assets/food/k/k-street-food-20.webp",
+   "assets/food/k/k-street-food-21.webp",
+   "assets/food/k/k-street-food-22.webp",
+   "assets/food/k/k-street-food-23.webp",
+   "assets/food/k/k-street-food-24.webp",
+   "assets/food/k/k-street-food-25.webp",
+   "assets/food/k/k-street-food-26.webp",
+   "assets/food/k/k-street-food-27.webp"
+  ],
+  "Seafood": [
+   "assets/food/k/k-seafood-3.webp",
+   "assets/food/k/k-seafood-4.webp",
+   "assets/food/k/k-seafood-5.webp",
+   "assets/food/k/k-seafood-6.webp",
+   "assets/food/k/k-seafood-7.webp",
+   "assets/food/k/k-seafood-8.webp",
+   "assets/food/k/k-seafood-9.webp",
+   "assets/food/k/k-seafood-10.webp",
+   "assets/food/k/k-seafood-11.webp",
+   "assets/food/k/k-seafood-13.webp",
+   "assets/food/k/k-seafood-14.webp",
+   "assets/food/k/k-seafood-15.webp",
+   "assets/food/k/k-seafood-16.webp",
+   "assets/food/k/k-seafood-17.webp",
+   "assets/food/k/k-seafood-18.webp",
+   "assets/food/k/k-seafood-19.webp",
+   "assets/food/k/k-seafood-20.webp",
+   "assets/food/k/k-seafood-21.webp",
+   "assets/food/k/k-seafood-22.webp",
+   "assets/food/k/k-seafood-23.webp",
+   "assets/food/k/k-seafood-24.webp",
+   "assets/food/k/k-seafood-25.webp",
+   "assets/food/k/k-seafood-26.webp"
+  ],
+  "Desserts": [
+   "assets/food/k/k-desserts-2.webp",
+   "assets/food/k/k-desserts-3.webp",
+   "assets/food/k/k-desserts-4.webp",
+   "assets/food/k/k-desserts-5.webp",
+   "assets/food/k/k-desserts-6.webp",
+   "assets/food/k/k-desserts-7.webp",
+   "assets/food/k/k-desserts-8.webp",
+   "assets/food/k/k-desserts-9.webp",
+   "assets/food/k/k-desserts-10.webp",
+   "assets/food/k/k-desserts-11.webp",
+   "assets/food/k/k-desserts-12.webp",
+   "assets/food/k/k-desserts-13.webp",
+   "assets/food/k/k-desserts-14.webp",
+   "assets/food/k/k-desserts-15.webp",
+   "assets/food/k/k-desserts-16.webp",
+   "assets/food/k/k-desserts-17.webp",
+   "assets/food/k/k-desserts-18.webp",
+   "assets/food/k/k-desserts-19.webp",
+   "assets/food/k/k-desserts-20.webp",
+   "assets/food/k/k-desserts-21.webp",
+   "assets/food/k/k-desserts-23.webp",
+   "assets/food/k/k-desserts-24.webp",
+   "assets/food/k/k-desserts-26.webp",
+   "assets/food/k/k-desserts-27.webp",
+   "assets/food/k/k-desserts-28.webp"
+  ]
+ },
+ "kept": {
+  "Biryani": [
+   {
+    "file": "k-biryani-1.jpg",
+    "title": "File:Hyderabadi Chicken Biryani.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Hyderabadi_Chicken_Biryani.jpg/960px-Hyderabadi_Chicken_Biryani.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "Garrett Ziegler from New York, United States",
+    "credit": "Hyderabadi chicken biryani, Deccan Kabab",
+    "page": "https://commons.wikimedia.org/wiki/File:Hyderabadi_Chicken_Biryani.jpg"
+   },
+   {
+    "file": "k-biryani-2.jpg",
+    "title": "File:Hyderabadi Biryani 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Hyderabadi_Biryani_2.jpg/960px-Hyderabadi_Biryani_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "User:Hyderabadi biryani",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Hyderabadi_Biryani_2.jpg"
+   },
+   {
+    "file": "k-biryani-3.jpg",
+    "title": "File:Chicken Hyderabadi Biryani.JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Chicken_Hyderabadi_Biryani.JPG/960px-Chicken_Hyderabadi_Biryani.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Dheerajk88",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chicken_Hyderabadi_Biryani.JPG"
+   },
+   {
+    "file": "k-biryani-4.jpg",
+    "title": "File:Dum Biryani Plate.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Dum_Biryani_Plate.jpg/960px-Dum_Biryani_Plate.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "Umesh Tongbra",
+    "credit": "I created this work entirely by myself.",
+    "page": "https://commons.wikimedia.org/wiki/File:Dum_Biryani_Plate.jpg"
+   },
+   {
+    "file": "k-biryani-5.jpg",
+    "title": "File:Chicken biryani 02-06-2015 (India).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Chicken_biryani_02-06-2015_%28India%29.jpg/960px-Chicken_biryani_02-06-2015_%28India%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Shivani shipra",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chicken_biryani_02-06-2015_(India).jpg"
+   },
+   {
+    "file": "k-biryani-6.jpg",
+    "title": "File:A home made plate of mutton biryani served with chicken kassa cooked in the bengali style.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/A_home_made_plate_of_mutton_biryani_served_with_chicken_kassa_cooked_in_the_bengali_style.jpg/960px-A_home_made_plate_of_mutton_biryani_served_with_chicken_kassa_cooked_in_the_bengali_style.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Subhrajyoti07",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:A_home_made_plate_of_mutton_biryani_served_with_chicken_kassa_cooked_in_the_bengali_style.jpg"
+   },
+   {
+    "file": "k-biryani-7.jpg",
+    "title": "File:Chicken Biryani Salad.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Chicken_Biryani_Salad.jpg/960px-Chicken_Biryani_Salad.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Dr. Chinchu C.",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chicken_Biryani_Salad.jpg"
+   },
+   {
+    "file": "k-biryani-8.jpg",
+    "title": "File:Chicken biriyani- My cafe restaurant - Meghalaya DSC 009.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Chicken_biriyani-_My_cafe_restaurant_-_Meghalaya_DSC_009.jpg/960px-Chicken_biriyani-_My_cafe_restaurant_-_Meghalaya_DSC_009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gitika Gayan",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chicken_biriyani-_My_cafe_restaurant_-_Meghalaya_DSC_009.jpg"
+   },
+   {
+    "file": "k-biryani-9.jpg",
+    "title": "File:Shrimp Biriyani.JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Shrimp_Biriyani.JPG/960px-Shrimp_Biriyani.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "Jyothis",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Shrimp_Biriyani.JPG"
+   },
+   {
+    "file": "k-biryani-10.jpg",
+    "title": "File:Mutton Biryani..JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Mutton_Biryani..JPG/960px-Mutton_Biryani..JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Miansari66",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Mutton_Biryani..JPG"
+   },
+   {
+    "file": "k-biryani-11.jpg",
+    "title": "File:Mutton biryani.JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Mutton_biryani.JPG/960px-Mutton_biryani.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Bhaskaranaidu",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Mutton_biryani.JPG"
+   },
+   {
+    "file": "k-biryani-12.jpg",
+    "title": "File:Muglai Mutton biryani with whole spiced potato.JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Muglai_Mutton_biryani_with_whole_spiced_potato.JPG/960px-Muglai_Mutton_biryani_with_whole_spiced_potato.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gupchup",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Muglai_Mutton_biryani_with_whole_spiced_potato.JPG"
+   },
+   {
+    "file": "k-biryani-13.jpg",
+    "title": "File:Biryani rice 3.JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Biryani_rice_3.JPG/960px-Biryani_rice_3.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "Rameshng",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Biryani_rice_3.JPG"
+   },
+   {
+    "file": "k-biryani-14.jpg",
+    "title": "File:Biryani rice.JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Biryani_rice.JPG/960px-Biryani_rice.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "Rameshng",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Biryani_rice.JPG"
+   },
+   {
+    "file": "k-biryani-15.jpg",
+    "title": "File:Biryani Rice.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Biryani_Rice.jpg/960px-Biryani_Rice.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "LuckyRani2990",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Biryani_Rice.jpg"
+   },
+   {
+    "file": "k-biryani-16.jpg",
+    "title": "File:Biryani Rice 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Biryani_Rice_2.jpg/960px-Biryani_Rice_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "\u0c36\u0c4d\u0c30\u0c40\u0c27\u0c30\u0c4d \u0c2c\u0c2c\u0c41",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Biryani_Rice_2.jpg"
+   },
+   {
+    "file": "k-biryani-17.jpg",
+    "title": "File:Biryani of Lahore.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Biryani_of_Lahore.jpg/960px-Biryani_of_Lahore.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Muhammad Umair Mirza",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Biryani_of_Lahore.jpg"
+   },
+   {
+    "file": "k-biryani-18.jpg",
+    "title": "File:Mutton Dum Biryani layering.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Mutton_Dum_Biryani_layering.jpg/960px-Mutton_Dum_Biryani_layering.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Truptii Gaikwad",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Mutton_Dum_Biryani_layering.jpg"
+   },
+   {
+    "file": "k-biryani-19.jpg",
+    "title": "File:Dum Biryani chicken.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Dum_Biryani_chicken.jpg/960px-Dum_Biryani_chicken.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "TabassumJawed",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Dum_Biryani_chicken.jpg"
+   },
+   {
+    "file": "k-biryani-20.jpg",
+    "title": "File:Dum Chicken Biryani 02.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Dum_Chicken_Biryani_02.jpg/960px-Dum_Chicken_Biryani_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Shashank7200",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Dum_Chicken_Biryani_02.jpg"
+   },
+   {
+    "file": "k-biryani-21.jpg",
+    "title": "File:Fusion Cuisine - HARISSA CHICKEN LAYERED SOFIYANI DUM BIRYANI - Bangalore - Karnataka - IMG 0591.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Fusion_Cuisine_-_HARISSA_CHICKEN_LAYERED_SOFIYANI_DUM_BIRYANI_-_Bangalore_-_Karnataka_-_IMG_0591.jpg/960px-Fusion_Cuisine_-_HARISSA_CHICKEN_LAYERED_SOFIYANI_DUM_BIRYANI_-_Bangalore_-_Karnataka_-_IMG_0591.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Lekhashree G",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fusion_Cuisine_-_HARISSA_CHICKEN_LAYERED_SOFIYANI_DUM_BIRYANI_-_Bangalore_-_Karnataka_-_IMG_0591.jpg"
+   },
+   {
+    "file": "k-biryani-22.jpg",
+    "title": "File:\"Hyderabadi Dum Biryani\".jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/%22Hyderabadi_Dum_Biryani%22.jpg/960px-%22Hyderabadi_Dum_Biryani%22.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Mahi Tatavarty",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:%22Hyderabadi_Dum_Biryani%22.jpg"
+   },
+   {
+    "file": "k-biryani-23.jpg",
+    "title": "File:Chicken Dum Biryani 03.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Chicken_Dum_Biryani_03.jpg/960px-Chicken_Dum_Biryani_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Vis M",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chicken_Dum_Biryani_03.jpg"
+   },
+   {
+    "file": "k-biryani-24.jpg",
+    "title": "File:Chicken Biryani 4.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Chicken_Biryani_4.jpg/960px-Chicken_Biryani_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaurav Dhwaj Khadka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chicken_Biryani_4.jpg"
+   },
+   {
+    "file": "k-biryani-25.jpg",
+    "title": "File:Prawn Biryani, Hyderabad.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Prawn_Biryani%2C_Hyderabad.jpg/960px-Prawn_Biryani%2C_Hyderabad.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "Abhinaba Basu",
+    "credit": "IMG_2168.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Prawn_Biryani,_Hyderabad.jpg"
+   },
+   {
+    "file": "k-biryani-26.jpg",
+    "title": "File:Hyderabadi egg biryani.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Hyderabadi_egg_biryani.jpg/960px-Hyderabadi_egg_biryani.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Ravi Dwivedi",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Hyderabadi_egg_biryani.jpg"
+   }
+  ],
+  "Cakes": [
+   {
+    "file": "k-cakes-1.jpg",
+    "title": "File:Red velvet cake slice.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Red_velvet_cake_slice.jpg/960px-Red_velvet_cake_slice.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "Flickr user ~Twon~\u00a0: https://www.flickr.com/photos/twon/",
+    "credit": "https://www.flickr.com/photos/twon/3168579581/",
+    "page": "https://commons.wikimedia.org/wiki/File:Red_velvet_cake_slice.jpg"
+   },
+   {
+    "file": "k-cakes-2.jpg",
+    "title": "File:Red Velvet Cake Waldorf Astoria.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Red_Velvet_Cake_Waldorf_Astoria.jpg/960px-Red_Velvet_Cake_Waldorf_Astoria.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "Hennem08",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Red_Velvet_Cake_Waldorf_Astoria.jpg"
+   },
+   {
+    "file": "k-cakes-3.jpg",
+    "title": "File:Red velvet cake at Cafe Funicular.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Red_velvet_cake_at_Cafe_Funicular.jpg/960px-Red_velvet_cake_at_Cafe_Funicular.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 4.0",
+    "artist": "Misharim",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Red_velvet_cake_at_Cafe_Funicular.jpg"
+   },
+   {
+    "file": "k-cakes-5.jpg",
+    "title": "File:Black Forest cake 4.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Black_Forest_cake_4.jpg/960px-Black_Forest_cake_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "Roozitaa",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Black_Forest_cake_4.jpg"
+   },
+   {
+    "file": "k-cakes-6.jpg",
+    "title": "File:Black Forest cake 5.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Black_Forest_cake_5.jpg/960px-Black_Forest_cake_5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "Roozitaa",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Black_Forest_cake_5.jpg"
+   },
+   {
+    "file": "k-cakes-7.jpg",
+    "title": "File:LaBaguette Black Forest Cake (25497004833).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/LaBaguette_Black_Forest_Cake_%2825497004833%29.jpg/960px-LaBaguette_Black_Forest_Cake_%2825497004833%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "artist": "Willis Lam",
+    "credit": "LaBaguette Black Forest Cake",
+    "page": "https://commons.wikimedia.org/wiki/File:LaBaguette_Black_Forest_Cake_(25497004833).jpg"
+   },
+   {
+    "file": "k-cakes-8.jpg",
+    "title": "File:Pastry cream.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Pastry_cream.jpg/960px-Pastry_cream.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "SKopp",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Pastry_cream.jpg"
+   },
+   {
+    "file": "k-cakes-9.jpg",
+    "title": "File:Raspberry pastry dessert (43779461702).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Raspberry_pastry_dessert_%2843779461702%29.jpg/960px-Raspberry_pastry_dessert_%2843779461702%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "Ella Olsson from Stockholm, Sweden",
+    "credit": "Raspberry pastry dessert",
+    "page": "https://commons.wikimedia.org/wiki/File:Raspberry_pastry_dessert_(43779461702).jpg"
+   },
+   {
+    "file": "k-cakes-11.jpg",
+    "title": "File:Dessert include Peanut brownies, cheeze cake, black forest pastry, butterscotch pastry.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Dessert_include_Peanut_brownies%2C_cheeze_cake%2C_black_forest_pastry%2C_butterscotch_pastry.jpg/960px-Dessert_include_Peanut_brownies%2C_cheeze_cake%2C_black_forest_pastry%2C_butterscotch_pastry.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Sujata gharat",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Dessert_include_Peanut_brownies,_cheeze_cake,_black_forest_pastry,_butterscotch_pastry.jpg"
+   },
+   {
+    "file": "k-cakes-12.jpg",
+    "title": "File:Raspberry pastry - Massachusetts.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Raspberry_pastry_-_Massachusetts.jpg/960px-Raspberry_pastry_-_Massachusetts.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Daderot",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Raspberry_pastry_-_Massachusetts.jpg"
+   },
+   {
+    "file": "k-cakes-14.jpg",
+    "title": "File:Meyer lemon chiffon cake, chocolate.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Meyer_lemon_chiffon_cake%2C_chocolate.jpg/960px-Meyer_lemon_chiffon_cake%2C_chocolate.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "artist": "stu_spivack",
+    "credit": "meyer lemon chiffon cake, chocolate",
+    "page": "https://commons.wikimedia.org/wiki/File:Meyer_lemon_chiffon_cake,_chocolate.jpg"
+   },
+   {
+    "file": "k-cakes-15.jpg",
+    "title": "File:Chocolate cake and Victoria sponge.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Chocolate_cake_and_Victoria_sponge.jpg/960px-Chocolate_cake_and_Victoria_sponge.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Acabashi",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chocolate_cake_and_Victoria_sponge.jpg"
+   },
+   {
+    "file": "k-cakes-16.jpg",
+    "title": "File:Layer Cake (145211771).jpeg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Layer_Cake_%28145211771%29.jpeg/960px-Layer_Cake_%28145211771%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 3.0",
+    "artist": "\nJ Doll",
+    "credit": "Imported from 500px (archived version) by the Archive Team. (detail page)",
+    "page": "https://commons.wikimedia.org/wiki/File:Layer_Cake_(145211771).jpeg"
+   },
+   {
+    "file": "k-cakes-17.jpg",
+    "title": "File:A slice of white chocolate cake, January 2009.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/A_slice_of_white_chocolate_cake%2C_January_2009.jpg/960px-A_slice_of_white_chocolate_cake%2C_January_2009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "boo lee",
+    "credit": "originally posted to Flickr as white chocolate cake",
+    "page": "https://commons.wikimedia.org/wiki/File:A_slice_of_white_chocolate_cake,_January_2009.jpg"
+   },
+   {
+    "file": "k-cakes-18.jpg",
+    "title": "File:Vegan chocolate cake with sliced strawberries.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Vegan_chocolate_cake_with_sliced_strawberries.jpg/960px-Vegan_chocolate_cake_with_sliced_strawberries.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "ConsciousBurning",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Vegan_chocolate_cake_with_sliced_strawberries.jpg"
+   },
+   {
+    "file": "k-cakes-19.jpg",
+    "title": "File:Slice of chocolate cake.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Slice_of_chocolate_cake.jpg/960px-Slice_of_chocolate_cake.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "Ruth Hartnup from Vancouver, Canada",
+    "credit": "Cake in the office",
+    "page": "https://commons.wikimedia.org/wiki/File:Slice_of_chocolate_cake.jpg"
+   },
+   {
+    "file": "k-cakes-20.jpg",
+    "title": "File:Chocolate Cake Slice in bin (32180558890).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Chocolate_Cake_Slice_in_bin_%2832180558890%29.jpg/960px-Chocolate_Cake_Slice_in_bin_%2832180558890%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "artist": "Willis Lam",
+    "credit": "Chocolate Cake Slice in bin",
+    "page": "https://commons.wikimedia.org/wiki/File:Chocolate_Cake_Slice_in_bin_(32180558890).jpg"
+   },
+   {
+    "file": "k-cakes-21.jpg",
+    "title": "File:Piece of tiramisu cake on a white plate decorated with chocolate sauce.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Piece_of_tiramisu_cake_on_a_white_plate_decorated_with_chocolate_sauce.jpg/960px-Piece_of_tiramisu_cake_on_a_white_plate_decorated_with_chocolate_sauce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Daria YakovlevaMinor edits made by Subsidiary account",
+    "credit": "https://pixabay.com/photos/cake-piece-plate-dessert-pastry-1971552/\nhttps://web.archive.org/web/20170308034704if_/https:",
+    "page": "https://commons.wikimedia.org/wiki/File:Piece_of_tiramisu_cake_on_a_white_plate_decorated_with_chocolate_sauce.jpg"
+   },
+   {
+    "file": "k-cakes-22.jpg",
+    "title": "File:Baked cheesecake with raspberries and blueberries.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Baked_cheesecake_with_raspberries_and_blueberries.jpg/960px-Baked_cheesecake_with_raspberries_and_blueberries.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "zingyyellow",
+    "credit": "originally posted to Flickr as Baked Cheesecake",
+    "page": "https://commons.wikimedia.org/wiki/File:Baked_cheesecake_with_raspberries_and_blueberries.jpg"
+   },
+   {
+    "file": "k-cakes-23.jpg",
+    "title": "File:A little cheesecake with blueberry.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/A_little_cheesecake_with_blueberry.jpg/960px-A_little_cheesecake_with_blueberry.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Peachyeung316",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:A_little_cheesecake_with_blueberry.jpg"
+   },
+   {
+    "file": "k-cakes-24.jpg",
+    "title": "File:My first cheesecake cropped.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/My_first_cheesecake_cropped.jpg/960px-My_first_cheesecake_cropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.5",
+    "artist": "Michael Pham",
+    "credit": "File:My_first_cheesecake.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:My_first_cheesecake_cropped.jpg"
+   },
+   {
+    "file": "k-cakes-25.jpg",
+    "title": "File:Cheesecake ai frutti di bosco.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Cheesecake_ai_frutti_di_bosco.jpg/960px-Cheesecake_ai_frutti_di_bosco.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "DMarx22",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Cheesecake_ai_frutti_di_bosco.jpg"
+   },
+   {
+    "file": "k-cakes-26.jpg",
+    "title": "File:Souffl\u00e9-style cheesecake 001.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Souffl%C3%A9-style_cheesecake_001.jpg/960px-Souffl%C3%A9-style_cheesecake_001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Ocdp",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Souffl%C3%A9-style_cheesecake_001.jpg"
+   }
+  ],
+  "Pizza": [
+   {
+    "file": "k-pizza-1.jpg",
+    "title": "File:Two pizza slices.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Two_pizza_slices.jpg/960px-Two_pizza_slices.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Douglas Perkins",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Two_pizza_slices.jpg"
+   },
+   {
+    "file": "k-pizza-3.jpg",
+    "title": "File:Red Baron Supreme Pizza By The Slice.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Red_Baron_Supreme_Pizza_By_The_Slice.jpg/960px-Red_Baron_Supreme_Pizza_By_The_Slice.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "artist": "theimpulsivebuy",
+    "credit": "Red Baron Supreme Pizza By The Slice 2",
+    "page": "https://commons.wikimedia.org/wiki/File:Red_Baron_Supreme_Pizza_By_The_Slice.jpg"
+   },
+   {
+    "file": "k-pizza-4.jpg",
+    "title": "File:Pizza Pizza (2368904747).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Pizza_Pizza_%282368904747%29.jpg/960px-Pizza_Pizza_%282368904747%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "The Pizza Review",
+    "credit": "Pizza Pizza",
+    "page": "https://commons.wikimedia.org/wiki/File:Pizza_Pizza_(2368904747).jpg"
+   },
+   {
+    "file": "k-pizza-5.jpg",
+    "title": "File:Pizza baking in Wood-fired oven.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Pizza_baking_in_Wood-fired_oven.jpg/960px-Pizza_baking_in_Wood-fired_oven.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "Jared Tarbell from Awesometown, United States of America",
+    "credit": "pizza!",
+    "page": "https://commons.wikimedia.org/wiki/File:Pizza_baking_in_Wood-fired_oven.jpg"
+   },
+   {
+    "file": "k-pizza-6.jpg",
+    "title": "File:Wood-fired Pizza Oven at Baronessa Italian Restaurant.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Wood-fired_Pizza_Oven_at_Baronessa_Italian_Restaurant.jpg/960px-Wood-fired_Pizza_Oven_at_Baronessa_Italian_Restaurant.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Zacatillo1",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Wood-fired_Pizza_Oven_at_Baronessa_Italian_Restaurant.jpg"
+   },
+   {
+    "file": "k-pizza-7.jpg",
+    "title": "File:Chicken Wings made in a Wood-fired pizza oven.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Chicken_Wings_made_in_a_Wood-fired_pizza_oven.jpg/960px-Chicken_Wings_made_in_a_Wood-fired_pizza_oven.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Zacatillo1",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chicken_Wings_made_in_a_Wood-fired_pizza_oven.jpg"
+   },
+   {
+    "file": "k-pizza-9.jpg",
+    "title": "File:Wood Oven Pizza.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Wood_Oven_Pizza.jpg/960px-Wood_Oven_Pizza.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "https://oakwoodfirepizza.com/",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Wood_Oven_Pizza.jpg"
+   },
+   {
+    "file": "k-pizza-10.jpg",
+    "title": "File:Eq it-na pizza-margherita sep2005 sml.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Eq_it-na_pizza-margherita_sep2005_sml.jpg/960px-Eq_it-na_pizza-margherita_sep2005_sml.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "Valerio Capello at English Wikipedia",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Eq_it-na_pizza-margherita_sep2005_sml.jpg"
+   },
+   {
+    "file": "k-pizza-12.jpg",
+    "title": "File:Pizza-napoletana.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Pizza-napoletana.jpg/960px-Pizza-napoletana.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Fabryx98",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Pizza-napoletana.jpg"
+   },
+   {
+    "file": "k-pizza-13.jpg",
+    "title": "File:Margherita Pizza of The Point Pizza and Point.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg/960px-Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Peachyeung316",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Margherita_Pizza_of_The_Point_Pizza_and_Point.jpg"
+   },
+   {
+    "file": "k-pizza-14.jpg",
+    "title": "File:Margherita pizza on plate.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Margherita_pizza_on_plate.jpg/960px-Margherita_pizza_on_plate.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 4.0",
+    "artist": "Shisma",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Margherita_pizza_on_plate.jpg"
+   },
+   {
+    "file": "k-pizza-16.jpg",
+    "title": "File:Pizza slice with arugula in Bosnia and Herzegovina (2025)-bs.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Pizza_slice_with_arugula_in_Bosnia_and_Herzegovina_%282025%29-bs.jpg/960px-Pizza_slice_with_arugula_in_Bosnia_and_Herzegovina_%282025%29-bs.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Bosancica by MK",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Pizza_slice_with_arugula_in_Bosnia_and_Herzegovina_(2025)-bs.jpg"
+   },
+   {
+    "file": "k-pizza-17.jpg",
+    "title": "File:Wood Fired Pizza.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Wood_Fired_Pizza.jpg/960px-Wood_Fired_Pizza.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "https://oakwoodfirepizza.com/",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Wood_Fired_Pizza.jpg"
+   },
+   {
+    "file": "k-pizza-18.jpg",
+    "title": "File:Commercial Wood Fired Pizza Ovens.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Commercial_Wood_Fired_Pizza_Ovens.jpg/960px-Commercial_Wood_Fired_Pizza_Ovens.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Sahiludiawar",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Commercial_Wood_Fired_Pizza_Ovens.jpg"
+   },
+   {
+    "file": "k-pizza-19.jpg",
+    "title": "File:Wood-fired Margherita pizza served on wooden board.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Wood-fired_Margherita_pizza_served_on_wooden_board.jpg/960px-Wood-fired_Margherita_pizza_served_on_wooden_board.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Gkm563",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Wood-fired_Margherita_pizza_served_on_wooden_board.jpg"
+   },
+   {
+    "file": "k-pizza-20.jpg",
+    "title": "File:Margherita pizza on plate 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Margherita_pizza_on_plate_2.jpg/960px-Margherita_pizza_on_plate_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 4.0",
+    "artist": "Shisma",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Margherita_pizza_on_plate_2.jpg"
+   },
+   {
+    "file": "k-pizza-21.jpg",
+    "title": "File:Pizza Margherita ingredients.png",
+    "mime": "image/png",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Pizza_Margherita_ingredients.png/960px-Pizza_Margherita_ingredients.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "GeoO",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Pizza_Margherita_ingredients.png"
+   },
+   {
+    "file": "k-pizza-22.jpg",
+    "title": "File:Purchased a regular-sized Margherita pizza from Domino's Bali Arcade.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Purchased_a_regular-sized_Margherita_pizza_from_Domino%27s_Bali_Arcade.jpg/960px-Purchased_a_regular-sized_Margherita_pizza_from_Domino%27s_Bali_Arcade.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Owais Al Qarni",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Purchased_a_regular-sized_Margherita_pizza_from_Domino%27s_Bali_Arcade.jpg"
+   },
+   {
+    "file": "k-pizza-23.jpg",
+    "title": "File:Pepperoni pizza (9519127849).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Pepperoni_pizza_%289519127849%29.jpg/960px-Pepperoni_pizza_%289519127849%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "artist": "stu_spivack",
+    "credit": "pepperoni pizza",
+    "page": "https://commons.wikimedia.org/wiki/File:Pepperoni_pizza_(9519127849).jpg"
+   },
+   {
+    "file": "k-pizza-24.jpg",
+    "title": "File:All Good pizza (38501728345).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/All_Good_pizza_%2838501728345%29.jpg/960px-All_Good_pizza_%2838501728345%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "Dale Cruse from San Francisco, CA, USA",
+    "credit": "All Good pizza",
+    "page": "https://commons.wikimedia.org/wiki/File:All_Good_pizza_(38501728345).jpg"
+   },
+   {
+    "file": "k-pizza-25.jpg",
+    "title": "File:Vegetarian Pizza.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Vegetarian_Pizza.jpg/960px-Vegetarian_Pizza.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Petar Milo\u0161evi\u0107",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Vegetarian_Pizza.jpg"
+   },
+   {
+    "file": "k-pizza-26.jpg",
+    "title": "File:Pepperoni pizza- boella co. 2024-02-17.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Pepperoni_pizza-_boella_co._2024-02-17.jpg/960px-Pepperoni_pizza-_boella_co._2024-02-17.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Andy Li",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Pepperoni_pizza-_boella_co._2024-02-17.jpg"
+   },
+   {
+    "file": "k-pizza-27.jpg",
+    "title": "File:Pepperoni Pizza - Greggs 2024-03-16.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Pepperoni_Pizza_-_Greggs_2024-03-16.jpg/960px-Pepperoni_Pizza_-_Greggs_2024-03-16.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Andy Li",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Pepperoni_Pizza_-_Greggs_2024-03-16.jpg"
+   }
+  ],
+  "Chinese": [
+   {
+    "file": "k-chinese-1.jpg",
+    "title": "File:Chicken Chow mein 1.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Chicken_Chow_mein_1.jpg/960px-Chicken_Chow_mein_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaurav Dhwaj Khadka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chicken_Chow_mein_1.jpg"
+   },
+   {
+    "file": "k-chinese-2.jpg",
+    "title": "File:Buff Chow Mein with Sauce.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Buff_Chow_Mein_with_Sauce.jpg/960px-Buff_Chow_Mein_with_Sauce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaurav Dhwaj Khadka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Buff_Chow_Mein_with_Sauce.jpg"
+   },
+   {
+    "file": "k-chinese-3.jpg",
+    "title": "File:Chow Mein 1.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Chow_Mein_1.jpg/960px-Chow_Mein_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaurav Dhwaj Khadka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chow_Mein_1.jpg"
+   },
+   {
+    "file": "k-chinese-4.jpg",
+    "title": "File:Chow mein 1.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Chow_mein_1.jpg/960px-Chow_mein_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaurav Dhwaj Khadka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chow_mein_1.jpg"
+   },
+   {
+    "file": "k-chinese-5.jpg",
+    "title": "File:Buff Chow mein 1.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Buff_Chow_mein_1.jpg/960px-Buff_Chow_mein_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaurav Dhwaj Khadka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Buff_Chow_mein_1.jpg"
+   },
+   {
+    "file": "k-chinese-6.jpg",
+    "title": "File:Chow mein 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Chow_mein_2.jpg/960px-Chow_mein_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gannu03",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chow_mein_2.jpg"
+   },
+   {
+    "file": "k-chinese-7.jpg",
+    "title": "File:Chow mein 4.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Chow_mein_4.jpg/960px-Chow_mein_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gannu03",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chow_mein_4.jpg"
+   },
+   {
+    "file": "k-chinese-8.jpg",
+    "title": "File:Chow mein 6.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Chow_mein_6.jpg/960px-Chow_mein_6.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gannu03",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chow_mein_6.jpg"
+   },
+   {
+    "file": "k-chinese-9.jpg",
+    "title": "File:Making of chinese noodles 5166105.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Making_of_chinese_noodles_5166105.jpg/960px-Making_of_chinese_noodles_5166105.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Ermell",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Making_of_chinese_noodles_5166105.jpg"
+   },
+   {
+    "file": "k-chinese-11.jpg",
+    "title": "File:Soba-Noodles-Deliveryman-Tokyo-1935.png",
+    "mime": "image/png",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Soba-Noodles-Deliveryman-Tokyo-1935.png/960px-Soba-Noodles-Deliveryman-Tokyo-1935.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "artist": "Mainichi Shimbun",
+    "credit": "The Lavenberg Collection of Japanese Prints https://www.myjapanesehanga.com/home/artists/wada-sanzo-1883-1967/soba-deliv",
+    "page": "https://commons.wikimedia.org/wiki/File:Soba-Noodles-Deliveryman-Tokyo-1935.png"
+   },
+   {
+    "file": "k-chinese-12.jpg",
+    "title": "File:Mutton hakka noodles.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Mutton_hakka_noodles.jpg/960px-Mutton_hakka_noodles.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Rajeeb Dutta",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Mutton_hakka_noodles.jpg"
+   },
+   {
+    "file": "k-chinese-13.jpg",
+    "title": "File:Hakka Noodles Veg.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Hakka_Noodles_Veg.jpg/960px-Hakka_Noodles_Veg.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Farhana Sayyed",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Hakka_Noodles_Veg.jpg"
+   },
+   {
+    "file": "k-chinese-14.jpg",
+    "title": "File:Hakka noodles combo-roadside stall-Dacre's lane-West Bengal-01.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Hakka_noodles_combo-roadside_stall-Dacre%27s_lane-West_Bengal-01.jpg/960px-Hakka_noodles_combo-roadside_stall-Dacre%27s_lane-West_Bengal-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Shockv1",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Hakka_noodles_combo-roadside_stall-Dacre%27s_lane-West_Bengal-01.jpg"
+   },
+   {
+    "file": "k-chinese-15.jpg",
+    "title": "File:Chinese Dishes - Dejavu - Meghalaya - DSC 005.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Chinese_Dishes_-_Dejavu_-_Meghalaya_-_DSC_005.jpg/960px-Chinese_Dishes_-_Dejavu_-_Meghalaya_-_DSC_005.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gitika Gayan",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chinese_Dishes_-_Dejavu_-_Meghalaya_-_DSC_005.jpg"
+   },
+   {
+    "file": "k-chinese-19.jpg",
+    "title": "File:A full plate chilli paneer in Kolkata, West Bengal.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/A_full_plate_chilli_paneer_in_Kolkata%2C_West_Bengal.jpg/960px-A_full_plate_chilli_paneer_in_Kolkata%2C_West_Bengal.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Billjones94",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:A_full_plate_chilli_paneer_in_Kolkata,_West_Bengal.jpg"
+   },
+   {
+    "file": "k-chinese-21.jpg",
+    "title": "File:Sa Ho Fen from Chinese Noodle Shop in Shenzhen.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Sa_Ho_Fen_from_Chinese_Noodle_Shop_in_Shenzhen.jpg/960px-Sa_Ho_Fen_from_Chinese_Noodle_Shop_in_Shenzhen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Peachyeung316",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Sa_Ho_Fen_from_Chinese_Noodle_Shop_in_Shenzhen.jpg"
+   },
+   {
+    "file": "k-chinese-22.jpg",
+    "title": "File:Mo Fen from Chinese Noodle Shop in Shenzhen.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Mo_Fen_from_Chinese_Noodle_Shop_in_Shenzhen.jpg/960px-Mo_Fen_from_Chinese_Noodle_Shop_in_Shenzhen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Peachyeung316",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Mo_Fen_from_Chinese_Noodle_Shop_in_Shenzhen.jpg"
+   },
+   {
+    "file": "k-chinese-23.jpg",
+    "title": "File:A Box of Egg Instant Noodle at Chinese Noodle Shop in Shenzhen.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/A_Box_of_Egg_Instant_Noodle_at_Chinese_Noodle_Shop_in_Shenzhen.jpg/960px-A_Box_of_Egg_Instant_Noodle_at_Chinese_Noodle_Shop_in_Shenzhen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Peachyeung316",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:A_Box_of_Egg_Instant_Noodle_at_Chinese_Noodle_Shop_in_Shenzhen.jpg"
+   },
+   {
+    "file": "k-chinese-26.jpg",
+    "title": "File:Chinese at its best.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Chinese_at_its_best.jpg/960px-Chinese_at_its_best.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Priee jain",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chinese_at_its_best.jpg"
+   },
+   {
+    "file": "k-chinese-27.jpg",
+    "title": "File:Mixed Schezwan Fried Rice - Noodles & Live Pasta - Avani Riverside Mall - Howrah 2016-10-10 0153.JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Mixed_Schezwan_Fried_Rice_-_Noodles_%26_Live_Pasta_-_Avani_Riverside_Mall_-_Howrah_2016-10-10_0153.JPG/960px-Mixed_Schezwan_Fried_Rice_-_Noodles_%26_Live_Pasta_-_Avani_Riverside_Mall_-_Howrah_2016-10-10_0153.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 3.0",
+    "artist": "Biswarup Ganguly",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Mixed_Schezwan_Fried_Rice_-_Noodles_%26_Live_Pasta_-_Avani_Riverside_Mall_-_Howrah_2016-10-10_0153.JPG"
+   },
+   {
+    "file": "k-chinese-28.jpg",
+    "title": "File:Schezwan noodles in india.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Schezwan_noodles_in_india.jpg/960px-Schezwan_noodles_in_india.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Seratobikiba",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Schezwan_noodles_in_india.jpg"
+   },
+   {
+    "file": "k-chinese-29.jpg",
+    "title": "File:Schezwan noodles.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Schezwan_noodles.jpg/960px-Schezwan_noodles.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gauvdhami",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Schezwan_noodles.jpg"
+   },
+   {
+    "file": "k-chinese-30.jpg",
+    "title": "File:ShezwanNoodles HomeMade Mumbai.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/ShezwanNoodles_HomeMade_Mumbai.jpg/960px-ShezwanNoodles_HomeMade_Mumbai.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Shah Naisargi",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:ShezwanNoodles_HomeMade_Mumbai.jpg"
+   }
+  ],
+  "South Indian": [
+   {
+    "file": "k-south-indian-1.jpg",
+    "title": "File:Masala dosa 01.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Masala_dosa_01.jpg/960px-Masala_dosa_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Marajozkee",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Masala_dosa_01.jpg"
+   },
+   {
+    "file": "k-south-indian-2.jpg",
+    "title": "File:Masala Dosa in Banana Leaf with Chutney.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Masala_Dosa_in_Banana_Leaf_with_Chutney.jpg/960px-Masala_Dosa_in_Banana_Leaf_with_Chutney.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "ideowl",
+    "credit": "https://www.flickr.com/photos/ideowl/4449357025/",
+    "page": "https://commons.wikimedia.org/wiki/File:Masala_Dosa_in_Banana_Leaf_with_Chutney.jpg"
+   },
+   {
+    "file": "k-south-indian-3.jpg",
+    "title": "File:Masala Dosa in Ballygunge, Kolkata.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Masala_Dosa_in_Ballygunge%2C_Kolkata.jpg/960px-Masala_Dosa_in_Ballygunge%2C_Kolkata.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Billjones94",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Masala_Dosa_in_Ballygunge,_Kolkata.jpg"
+   },
+   {
+    "file": "k-south-indian-4.jpg",
+    "title": "File:Masala dosa 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Masala_dosa_2.jpg/960px-Masala_dosa_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Harpreet 712",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Masala_dosa_2.jpg"
+   },
+   {
+    "file": "k-south-indian-5.jpg",
+    "title": "File:Masala Dosa from Kerala 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Masala_Dosa_from_Kerala_2.jpg/960px-Masala_Dosa_from_Kerala_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Ganesh Mohan T",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Masala_Dosa_from_Kerala_2.jpg"
+   },
+   {
+    "file": "k-south-indian-6.jpg",
+    "title": "File:Ghee Roast Dosa.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Ghee_Roast_Dosa.jpg/960px-Ghee_Roast_Dosa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Soooji",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Ghee_Roast_Dosa.jpg"
+   },
+   {
+    "file": "k-south-indian-7.jpg",
+    "title": "File:South Indian Plain Ghee Roast Dosa.JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/South_Indian_Plain_Ghee_Roast_Dosa.JPG/960px-South_Indian_Plain_Ghee_Roast_Dosa.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Deviselvam",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:South_Indian_Plain_Ghee_Roast_Dosa.JPG"
+   },
+   {
+    "file": "k-south-indian-11.jpg",
+    "title": "File:GKN Appam Veg Stew DSC 1292.JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/GKN_Appam_Veg_Stew_DSC_1292.JPG/960px-GKN_Appam_Veg_Stew_DSC_1292.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.5 in",
+    "artist": "Pranchiyettan",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:GKN_Appam_Veg_Stew_DSC_1292.JPG"
+   },
+   {
+    "file": "k-south-indian-12.jpg",
+    "title": "File:Appam and stew.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Appam_and_stew.jpg/960px-Appam_and_stew.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Nithajay",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Appam_and_stew.jpg"
+   },
+   {
+    "file": "k-south-indian-14.jpg",
+    "title": "File:Massa Stew with Appam.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Massa_Stew_with_Appam.jpg/960px-Massa_Stew_with_Appam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Sudiptorana",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Massa_Stew_with_Appam.jpg"
+   },
+   {
+    "file": "k-south-indian-15.jpg",
+    "title": "File:Appam with red chutney-Mangalore-Karnataka-DSC001.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Appam_with_red_chutney-Mangalore-Karnataka-DSC001.jpg/960px-Appam_with_red_chutney-Mangalore-Karnataka-DSC001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Yakshitha",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Appam_with_red_chutney-Mangalore-Karnataka-DSC001.jpg"
+   },
+   {
+    "file": "k-south-indian-16.jpg",
+    "title": "File:Mini Uttappam.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Mini_Uttappam.jpg/960px-Mini_Uttappam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "artist": "Ramesh NG",
+    "credit": "Flickr: Mini Uttappam",
+    "page": "https://commons.wikimedia.org/wiki/File:Mini_Uttappam.jpg"
+   },
+   {
+    "file": "k-south-indian-17.jpg",
+    "title": "File:Uttapam dosa.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Uttapam_dosa.jpg/960px-Uttapam_dosa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Apoorva lakshmi",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Uttapam_dosa.jpg"
+   },
+   {
+    "file": "k-south-indian-18.jpg",
+    "title": "File:Uttapam-garnishing.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Uttapam-garnishing.jpg/960px-Uttapam-garnishing.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "artist": "self",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Uttapam-garnishing.jpg"
+   },
+   {
+    "file": "k-south-indian-19.jpg",
+    "title": "File:Mix lentils Uttapam P 20190410 144727 DF.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Mix_lentils_Uttapam_P_20190410_144727_DF.jpg/960px-Mix_lentils_Uttapam_P_20190410_144727_DF.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Sumita Roy Dutta",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Mix_lentils_Uttapam_P_20190410_144727_DF.jpg"
+   },
+   {
+    "file": "k-south-indian-20.jpg",
+    "title": "File:Back side of Mix lentils Uttapam P 20190410 144927.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Back_side_of_Mix_lentils_Uttapam_P_20190410_144927.jpg/960px-Back_side_of_Mix_lentils_Uttapam_P_20190410_144927.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Sumita Roy Dutta",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Back_side_of_Mix_lentils_Uttapam_P_20190410_144927.jpg"
+   },
+   {
+    "file": "k-south-indian-21.jpg",
+    "title": "File:Curd Rice.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Curd_Rice.jpg/960px-Curd_Rice.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Sudharshan Shanmugasundaram",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Curd_Rice.jpg"
+   },
+   {
+    "file": "k-south-indian-22.jpg",
+    "title": "File:Curd rice with chatni.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Curd_rice_with_chatni.jpg/960px-Curd_rice_with_chatni.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Marajozkee",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Curd_rice_with_chatni.jpg"
+   },
+   {
+    "file": "k-south-indian-23.jpg",
+    "title": "File:Plain Curd Rice.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Plain_Curd_Rice.jpg/960px-Plain_Curd_Rice.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "5boi38",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Plain_Curd_Rice.jpg"
+   },
+   {
+    "file": "k-south-indian-24.jpg",
+    "title": "File:Samar rice curd rice-Bengaluru-Karnataka-8.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Samar_rice_curd_rice-Bengaluru-Karnataka-8.jpg/960px-Samar_rice_curd_rice-Bengaluru-Karnataka-8.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Dr Suryakanta Acharya",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Samar_rice_curd_rice-Bengaluru-Karnataka-8.jpg"
+   },
+   {
+    "file": "k-south-indian-25.jpg",
+    "title": "File:Curd Rice (Mosaranna).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Curd_Rice_%28Mosaranna%29.jpg/960px-Curd_Rice_%28Mosaranna%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Yakshitha",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Curd_Rice_(Mosaranna).jpg"
+   },
+   {
+    "file": "k-south-indian-26.jpg",
+    "title": "File:Masala Dosa from Kerala 3.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Masala_Dosa_from_Kerala_3.jpg/960px-Masala_Dosa_from_Kerala_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Ganesh Mohan T",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Masala_Dosa_from_Kerala_3.jpg"
+   },
+   {
+    "file": "k-south-indian-27.jpg",
+    "title": "File:Masala Dosa and Vada.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Masala_Dosa_and_Vada.jpg/960px-Masala_Dosa_and_Vada.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gannu03",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Masala_Dosa_and_Vada.jpg"
+   },
+   {
+    "file": "k-south-indian-28.jpg",
+    "title": "File:Masala dosa from Varanasi.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Masala_dosa_from_Varanasi.jpg/960px-Masala_dosa_from_Varanasi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gannu03",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Masala_dosa_from_Varanasi.jpg"
+   }
+  ],
+  "Burgers": [
+   {
+    "file": "k-burgers-1.jpg",
+    "title": "File:Cheeseburger.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Cheeseburger.jpg/960px-Cheeseburger.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "artist": "Renee Comet (photographer)",
+    "credit": "This image was released by the National Cancer Institute, an agency part of the National Institutes of Health, with the ",
+    "page": "https://commons.wikimedia.org/wiki/File:Cheeseburger.jpg"
+   },
+   {
+    "file": "k-burgers-2.jpg",
+    "title": "File:Cheese Burger - Las Vegas.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Cheese_Burger_-_Las_Vegas.jpg/960px-Cheese_Burger_-_Las_Vegas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "SchnitzelMannGreek.",
+    "credit": "I (SchnitzelMannGreek.) created this work entirely by myself.",
+    "page": "https://commons.wikimedia.org/wiki/File:Cheese_Burger_-_Las_Vegas.jpg"
+   },
+   {
+    "file": "k-burgers-3.jpg",
+    "title": "File:Cheeseburger at Alpha One.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Cheeseburger_at_Alpha_One.jpg/960px-Cheeseburger_at_Alpha_One.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "Tabercil",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Cheeseburger_at_Alpha_One.jpg"
+   },
+   {
+    "file": "k-burgers-4.jpg",
+    "title": "File:Cheeseburger with onions at Hatfield Heath Festival 2017.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Cheeseburger_with_onions_at_Hatfield_Heath_Festival_2017.jpg/960px-Cheeseburger_with_onions_at_Hatfield_Heath_Festival_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Acabashi",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Cheeseburger_with_onions_at_Hatfield_Heath_Festival_2017.jpg"
+   },
+   {
+    "file": "k-burgers-5.jpg",
+    "title": "File:Cheeseburger and fries 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Cheeseburger_and_fries_2.jpg/960px-Cheeseburger_and_fries_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Kurtkaiser",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Cheeseburger_and_fries_2.jpg"
+   },
+   {
+    "file": "k-burgers-6.jpg",
+    "title": "File:Veggie burger burger king flickr user moe creative commons.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Veggie_burger_burger_king_flickr_user_moe_creative_commons.jpg/960px-Veggie_burger_burger_king_flickr_user_moe_creative_commons.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "Moe",
+    "credit": "https://www.flickr.com/photos/moe/67222433/",
+    "page": "https://commons.wikimedia.org/wiki/File:Veggie_burger_burger_king_flickr_user_moe_creative_commons.jpg"
+   },
+   {
+    "file": "k-burgers-7.jpg",
+    "title": "File:The ultimate veggie burger.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/The_ultimate_veggie_burger.jpg/960px-The_ultimate_veggie_burger.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Sarah Afshar",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:The_ultimate_veggie_burger.jpg"
+   },
+   {
+    "file": "k-burgers-8.jpg",
+    "title": "File:Ranch burger by Fat Annie's.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Ranch_burger_by_Fat_Annie%27s.jpg/960px-Ranch_burger_by_Fat_Annie%27s.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Andy Li",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Ranch_burger_by_Fat_Annie%27s.jpg"
+   },
+   {
+    "file": "k-burgers-9.jpg",
+    "title": "File:Truffle oil french fries (33024792848).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Truffle_oil_french_fries_%2833024792848%29.jpg/960px-Truffle_oil_french_fries_%2833024792848%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "artist": "Tony Webster from Minneapolis, Minnesota, United States",
+    "credit": "Truffle oil french fries",
+    "page": "https://commons.wikimedia.org/wiki/File:Truffle_oil_french_fries_(33024792848).jpg"
+   },
+   {
+    "file": "k-burgers-10.jpg",
+    "title": "File:French Fries with Ketchup 01.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/French_Fries_with_Ketchup_01.jpg/960px-French_Fries_with_Ketchup_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Kritzolina",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:French_Fries_with_Ketchup_01.jpg"
+   },
+   {
+    "file": "k-burgers-11.jpg",
+    "title": "File:French fries \ud83c\udf5f.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/French_fries_%F0%9F%8D%9F.jpg/960px-French_fries_%F0%9F%8D%9F.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Fumikas Sagisavas",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:French_fries_%F0%9F%8D%9F.jpg"
+   },
+   {
+    "file": "k-burgers-12.jpg",
+    "title": "File:McDonald's French Fries, Canada, 2026-04-04.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/McDonald%27s_French_Fries%2C_Canada%2C_2026-04-04.jpg/960px-McDonald%27s_French_Fries%2C_Canada%2C_2026-04-04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "artist": "Chris Woodrich",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:McDonald%27s_French_Fries,_Canada,_2026-04-04.jpg"
+   },
+   {
+    "file": "k-burgers-13.jpg",
+    "title": "File:McDonald's McDouble burger.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/McDonald%27s_McDouble_burger.jpg/960px-McDonald%27s_McDouble_burger.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "Evan-Amos",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:McDonald%27s_McDouble_burger.jpg"
+   },
+   {
+    "file": "k-burgers-14.jpg",
+    "title": "File:Burger King Double Bacon Cheeseburger (30596371113).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Burger_King_Double_Bacon_Cheeseburger_%2830596371113%29.jpg/960px-Burger_King_Double_Bacon_Cheeseburger_%2830596371113%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "artist": "Willis Lam",
+    "credit": "Burger King Double Bacon Cheeseburger",
+    "page": "https://commons.wikimedia.org/wiki/File:Burger_King_Double_Bacon_Cheeseburger_(30596371113).jpg"
+   },
+   {
+    "file": "k-burgers-15.jpg",
+    "title": "File:Burger King Double Cheeseburger (21262495578).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Burger_King_Double_Cheeseburger_%2821262495578%29.jpg/960px-Burger_King_Double_Cheeseburger_%2821262495578%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "artist": "Willis Lam",
+    "credit": "Burger King Double Cheeseburger",
+    "page": "https://commons.wikimedia.org/wiki/File:Burger_King_Double_Cheeseburger_(21262495578).jpg"
+   },
+   {
+    "file": "k-burgers-16.jpg",
+    "title": "File:McDonald's Double Cheeseburger (2024).png",
+    "mime": "image/png",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/McDonald%27s_Double_Cheeseburger_%282024%29.png/960px-McDonald%27s_Double_Cheeseburger_%282024%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Filippos Fragkogiannis",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:McDonald%27s_Double_Cheeseburger_(2024).png"
+   },
+   {
+    "file": "k-burgers-17.jpg",
+    "title": "File:McDonald's Double Cheeseburger (2025).png",
+    "mime": "image/png",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/McDonald%27s_Double_Cheeseburger_%282025%29.png/960px-McDonald%27s_Double_Cheeseburger_%282025%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Filippos Fragkogiannis",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:McDonald%27s_Double_Cheeseburger_(2025).png"
+   },
+   {
+    "file": "k-burgers-18.jpg",
+    "title": "File:McDonald's Grilled Chicken Burger.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/McDonald%27s_Grilled_Chicken_Burger.jpg/960px-McDonald%27s_Grilled_Chicken_Burger.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Ceeseven",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:McDonald%27s_Grilled_Chicken_Burger.jpg"
+   },
+   {
+    "file": "k-burgers-19.jpg",
+    "title": "File:Cheeseburger and fries 3.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Cheeseburger_and_fries_3.jpg/960px-Cheeseburger_and_fries_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Kurtkaiser",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Cheeseburger_and_fries_3.jpg"
+   },
+   {
+    "file": "k-burgers-20.jpg",
+    "title": "File:Cheeseburger 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Cheeseburger_2.jpg/960px-Cheeseburger_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Kurtkaiser",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Cheeseburger_2.jpg"
+   },
+   {
+    "file": "k-burgers-21.jpg",
+    "title": "File:Cheeseburger and fries 4.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Cheeseburger_and_fries_4.jpg/960px-Cheeseburger_and_fries_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Kurtkaiser",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Cheeseburger_and_fries_4.jpg"
+   },
+   {
+    "file": "k-burgers-22.jpg",
+    "title": "File:Fried chicken burger .jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Fried_chicken_burger_.jpg/960px-Fried_chicken_burger_.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Kurt Kaiser",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fried_chicken_burger_.jpg"
+   },
+   {
+    "file": "k-burgers-23.jpg",
+    "title": "File:Chargrilled Chicken Burger - Leon.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Chargrilled_Chicken_Burger_-_Leon.jpg/960px-Chargrilled_Chicken_Burger_-_Leon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Andy Li",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chargrilled_Chicken_Burger_-_Leon.jpg"
+   },
+   {
+    "file": "k-burgers-24.jpg",
+    "title": "File:Chicken cheese burger and Mexican vegetarian burger - Grubbs.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Chicken_cheese_burger_and_Mexican_vegetarian_burger_-_Grubbs.jpg/960px-Chicken_cheese_burger_and_Mexican_vegetarian_burger_-_Grubbs.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Andy Li",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chicken_cheese_burger_and_Mexican_vegetarian_burger_-_Grubbs.jpg"
+   },
+   {
+    "file": "k-burgers-25.jpg",
+    "title": "File:Grilled Hey Pesto Chicken Burger - Gourmet Burger Kitchen 2023-10-03.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Grilled_Hey_Pesto_Chicken_Burger_-_Gourmet_Burger_Kitchen_2023-10-03.jpg/960px-Grilled_Hey_Pesto_Chicken_Burger_-_Gourmet_Burger_Kitchen_2023-10-03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Andy Li",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Grilled_Hey_Pesto_Chicken_Burger_-_Gourmet_Burger_Kitchen_2023-10-03.jpg"
+   },
+   {
+    "file": "k-burgers-26.jpg",
+    "title": "File:Burger King Double Cheeseburger Meal (25074117756).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Burger_King_Double_Cheeseburger_Meal_%2825074117756%29.jpg/960px-Burger_King_Double_Cheeseburger_Meal_%2825074117756%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "artist": "Willis Lam",
+    "credit": "Burger King Double Cheeseburger Meal",
+    "page": "https://commons.wikimedia.org/wiki/File:Burger_King_Double_Cheeseburger_Meal_(25074117756).jpg"
+   },
+   {
+    "file": "k-burgers-27.jpg",
+    "title": "File:Burger King Meal Essentials (25074117706).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Burger_King_Meal_Essentials_%2825074117706%29.jpg/960px-Burger_King_Meal_Essentials_%2825074117706%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "artist": "Willis Lam",
+    "credit": "Burger King Meal Essentials",
+    "page": "https://commons.wikimedia.org/wiki/File:Burger_King_Meal_Essentials_(25074117706).jpg"
+   },
+   {
+    "file": "k-burgers-28.jpg",
+    "title": "File:BURGER KING PRODUCTS IN CHINA (1).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/BURGER_KING_PRODUCTS_IN_CHINA_%281%29.jpg/960px-BURGER_KING_PRODUCTS_IN_CHINA_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Dinkun Chen",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:BURGER_KING_PRODUCTS_IN_CHINA_(1).jpg"
+   }
+  ],
+  "North Indian": [
+   {
+    "file": "k-north-indian-2.jpg",
+    "title": "File:Butter Chicken (2446546141).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Butter_Chicken_%282446546141%29.jpg/960px-Butter_Chicken_%282446546141%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "artist": "Mack Male from Edmonton, AB, Canada",
+    "credit": "Butter Chicken",
+    "page": "https://commons.wikimedia.org/wiki/File:Butter_Chicken_(2446546141).jpg"
+   },
+   {
+    "file": "k-north-indian-3.jpg",
+    "title": "File:Butter chicken, chickpeas, and rice in a takeout container.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Butter_chicken%2C_chickpeas%2C_and_rice_in_a_takeout_container.jpg/960px-Butter_chicken%2C_chickpeas%2C_and_rice_in_a_takeout_container.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Ser Amantio di Nicolao",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Butter_chicken,_chickpeas,_and_rice_in_a_takeout_container.jpg"
+   },
+   {
+    "file": "k-north-indian-4.jpg",
+    "title": "File:Butter Chicken, City Grill Kottayam.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Butter_Chicken%2C_City_Grill_Kottayam.jpg/960px-Butter_Chicken%2C_City_Grill_Kottayam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Vis M",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Butter_Chicken,_City_Grill_Kottayam.jpg"
+   },
+   {
+    "file": "k-north-indian-5.jpg",
+    "title": "File:Bikaner chole bhature.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Bikaner_chole_bhature.jpg/960px-Bikaner_chole_bhature.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Aleemk72",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Bikaner_chole_bhature.jpg"
+   },
+   {
+    "file": "k-north-indian-6.jpg",
+    "title": "File:Chole Bhature 1.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Chole_Bhature_1.jpg/960px-Chole_Bhature_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaurav Dhwaj Khadka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chole_Bhature_1.jpg"
+   },
+   {
+    "file": "k-north-indian-7.jpg",
+    "title": "File:Chole Bhature 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Chole_Bhature_2.jpg/960px-Chole_Bhature_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gannu03",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chole_Bhature_2.jpg"
+   },
+   {
+    "file": "k-north-indian-8.jpg",
+    "title": "File:Chole Bhature 3.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Chole_Bhature_3.jpg/960px-Chole_Bhature_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gannu03",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chole_Bhature_3.jpg"
+   },
+   {
+    "file": "k-north-indian-9.jpg",
+    "title": "File:Chole Bhature 4.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Chole_Bhature_4.jpg/960px-Chole_Bhature_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gannu03",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Chole_Bhature_4.jpg"
+   },
+   {
+    "file": "k-north-indian-10.jpg",
+    "title": "File:Shahi paneer and palak paneer.JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Shahi_paneer_and_palak_paneer.JPG/960px-Shahi_paneer_and_palak_paneer.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "Sagiv",
+    "credit": "http://www.surfindia.com/recipes/img/shahi-paneer5.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Shahi_paneer_and_palak_paneer.JPG"
+   },
+   {
+    "file": "k-north-indian-11.jpg",
+    "title": "File:Shahi Paneer with mint.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Shahi_Paneer_with_mint.jpg/960px-Shahi_Paneer_with_mint.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "Om Yadav from Land of Mt. Everest and birth place of Buddha, Nepal",
+    "credit": "Shahi Paneer garnished with fresh mint",
+    "page": "https://commons.wikimedia.org/wiki/File:Shahi_Paneer_with_mint.jpg"
+   },
+   {
+    "file": "k-north-indian-13.jpg",
+    "title": "File:Shahi Paneer Korma.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Shahi_Paneer_Korma.jpg/960px-Shahi_Paneer_Korma.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Khansabiha",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Shahi_Paneer_Korma.jpg"
+   },
+   {
+    "file": "k-north-indian-14.jpg",
+    "title": "File:North Indian Vegetarian Thali-MB51.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/North_Indian_Vegetarian_Thali-MB51.jpg/960px-North_Indian_Vegetarian_Thali-MB51.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Rajeeb Dutta",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:North_Indian_Vegetarian_Thali-MB51.jpg"
+   },
+   {
+    "file": "k-north-indian-15.jpg",
+    "title": "File:Darjeeling, India, Indian Thali meal.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Darjeeling%2C_India%2C_Indian_Thali_meal.jpg/960px-Darjeeling%2C_India%2C_Indian_Thali_meal.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 4.0",
+    "artist": "Vyacheslav Argenberg",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Darjeeling,_India,_Indian_Thali_meal.jpg"
+   },
+   {
+    "file": "k-north-indian-16.jpg",
+    "title": "File:Indian Thali 2024.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Indian_Thali_2024.jpg/960px-Indian_Thali_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "03Ani03",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Indian_Thali_2024.jpg"
+   },
+   {
+    "file": "k-north-indian-17.jpg",
+    "title": "File:Indian Thali 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Indian_Thali_2.jpg/960px-Indian_Thali_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Pratha Bopche",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Indian_Thali_2.jpg"
+   },
+   {
+    "file": "k-north-indian-18.jpg",
+    "title": "File:Cheese Naan.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Cheese_Naan.jpg/960px-Cheese_Naan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "Lachlan Hardy",
+    "credit": "originally posted to Flickr as Cheese Naan!",
+    "page": "https://commons.wikimedia.org/wiki/File:Cheese_Naan.jpg"
+   },
+   {
+    "file": "k-north-indian-19.jpg",
+    "title": "File:Naan Bread.JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Naan_Bread.JPG/960px-Naan_Bread.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Siddhantsahni28",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Naan_Bread.JPG"
+   },
+   {
+    "file": "k-north-indian-20.jpg",
+    "title": "File:Naan baked in Tandoor.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Naan_baked_in_Tandoor.jpg/960px-Naan_baked_in_Tandoor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Ravi Dwivedi",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Naan_baked_in_Tandoor.jpg"
+   },
+   {
+    "file": "k-north-indian-21.jpg",
+    "title": "File:Naan Flatbread inside Tandoor 02.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Naan_Flatbread_inside_Tandoor_02.jpg/960px-Naan_Flatbread_inside_Tandoor_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Ravi Dwivedi",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Naan_Flatbread_inside_Tandoor_02.jpg"
+   },
+   {
+    "file": "k-north-indian-22.jpg",
+    "title": "File:Naan Flatbread inside Tandoor 01.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Naan_Flatbread_inside_Tandoor_01.jpg/960px-Naan_Flatbread_inside_Tandoor_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Ravi Dwivedi",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Naan_Flatbread_inside_Tandoor_01.jpg"
+   },
+   {
+    "file": "k-north-indian-23.jpg",
+    "title": "File:Rotti and Paneer Butter Masala.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Rotti_and_Paneer_Butter_Masala.jpg/960px-Rotti_and_Paneer_Butter_Masala.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Ganesh Mohan T",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Rotti_and_Paneer_Butter_Masala.jpg"
+   },
+   {
+    "file": "k-north-indian-24.jpg",
+    "title": "File:Rotti and Paneer Butter Masala 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Rotti_and_Paneer_Butter_Masala_2.jpg/960px-Rotti_and_Paneer_Butter_Masala_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Ganesh Mohan T",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Rotti_and_Paneer_Butter_Masala_2.jpg"
+   },
+   {
+    "file": "k-north-indian-25.jpg",
+    "title": "File:Paneer butter masala 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Paneer_butter_masala_2.jpg/960px-Paneer_butter_masala_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gannu03",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Paneer_butter_masala_2.jpg"
+   },
+   {
+    "file": "k-north-indian-26.jpg",
+    "title": "File:Paneer butter masala 3.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Paneer_butter_masala_3.jpg/960px-Paneer_butter_masala_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gannu03",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Paneer_butter_masala_3.jpg"
+   },
+   {
+    "file": "k-north-indian-27.jpg",
+    "title": "File:Paneer Butter Masala 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Paneer_Butter_Masala_2.jpg/960px-Paneer_Butter_Masala_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gannu03",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Paneer_Butter_Masala_2.jpg"
+   }
+  ],
+  "Momos": [
+   {
+    "file": "k-momos-2.jpg",
+    "title": "File:Momos with Sauce.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Momos_with_Sauce.jpg/960px-Momos_with_Sauce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaurav Dhwaj Khadka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Momos_with_Sauce.jpg"
+   },
+   {
+    "file": "k-momos-3.jpg",
+    "title": "File:Buff Momos with Sauce.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Buff_Momos_with_Sauce.jpg/960px-Buff_Momos_with_Sauce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaurav Dhwaj Khadka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Buff_Momos_with_Sauce.jpg"
+   },
+   {
+    "file": "k-momos-4.jpg",
+    "title": "File:Buff Momos 1.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Buff_Momos_1.jpg/960px-Buff_Momos_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaurav Dhwaj Khadka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Buff_Momos_1.jpg"
+   },
+   {
+    "file": "k-momos-5.jpg",
+    "title": "File:Steamed Momos - KOLKATA.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Steamed_Momos_-_KOLKATA.jpg/960px-Steamed_Momos_-_KOLKATA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "TAPAS KUMAR HALDER",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Steamed_Momos_-_KOLKATA.jpg"
+   },
+   {
+    "file": "k-momos-6.jpg",
+    "title": "File:Fried momos of Salem.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Fried_momos_of_Salem.jpg/960px-Fried_momos_of_Salem.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Thamizhpparithi Maari",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fried_momos_of_Salem.jpg"
+   },
+   {
+    "file": "k-momos-7.jpg",
+    "title": "File:Fried Momos with sauce.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Fried_Momos_with_sauce.jpg/960px-Fried_Momos_with_sauce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Yakshitha",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fried_Momos_with_sauce.jpg"
+   },
+   {
+    "file": "k-momos-8.jpg",
+    "title": "File:Fried momos 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Fried_momos_2.jpg/960px-Fried_momos_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Yakshitha",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fried_momos_2.jpg"
+   },
+   {
+    "file": "k-momos-9.jpg",
+    "title": "File:Fried momos 3.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Fried_momos_3.jpg/960px-Fried_momos_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Yakshitha",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fried_momos_3.jpg"
+   },
+   {
+    "file": "k-momos-10.jpg",
+    "title": "File:Fried momos 4.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Fried_momos_4.jpg/960px-Fried_momos_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Yakshitha",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fried_momos_4.jpg"
+   },
+   {
+    "file": "k-momos-11.jpg",
+    "title": "File:Momos with garlic chutney.JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Momos_with_garlic_chutney.JPG/960px-Momos_with_garlic_chutney.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Shubhammaurya94",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Momos_with_garlic_chutney.JPG"
+   },
+   {
+    "file": "k-momos-12.jpg",
+    "title": "File:Momo Jardin.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Momo_Jardin.jpg/960px-Momo_Jardin.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "TanyaM95",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Momo_Jardin.jpg"
+   },
+   {
+    "file": "k-momos-13.jpg",
+    "title": "File:Home made momo with chutney.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Home_made_momo_with_chutney.jpg/960px-Home_made_momo_with_chutney.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Soumendra Kumar Sahoo",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Home_made_momo_with_chutney.jpg"
+   },
+   {
+    "file": "k-momos-14.jpg",
+    "title": "File:MOMOs with chilly cheese chutney and soya sauce.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/MOMOs_with_chilly_cheese_chutney_and_soya_sauce.jpg/960px-MOMOs_with_chilly_cheese_chutney_and_soya_sauce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Katugoswami21",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:MOMOs_with_chilly_cheese_chutney_and_soya_sauce.jpg"
+   },
+   {
+    "file": "k-momos-15.jpg",
+    "title": "File:Home made momos.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Home_made_momos.jpg/960px-Home_made_momos.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Divyanareshpanchal",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Home_made_momos.jpg"
+   },
+   {
+    "file": "k-momos-16.jpg",
+    "title": "File:Veg Momos 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Veg_Momos_2.jpg/960px-Veg_Momos_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Ganesh Mohan T",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Veg_Momos_2.jpg"
+   },
+   {
+    "file": "k-momos-17.jpg",
+    "title": "File:Veg Momos 3.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Veg_Momos_3.jpg/960px-Veg_Momos_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Ganesh Mohan T",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Veg_Momos_3.jpg"
+   },
+   {
+    "file": "k-momos-18.jpg",
+    "title": "File:Fried momos 5.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Fried_momos_5.jpg/960px-Fried_momos_5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Yakshitha",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fried_momos_5.jpg"
+   },
+   {
+    "file": "k-momos-19.jpg",
+    "title": "File:Fried chicken Momos with cabbage.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Fried_chicken_Momos_with_cabbage.jpg/960px-Fried_chicken_Momos_with_cabbage.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Ardbd",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fried_chicken_Momos_with_cabbage.jpg"
+   },
+   {
+    "file": "k-momos-20.jpg",
+    "title": "File:Momo with chutney.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Momo_with_chutney.jpg/960px-Momo_with_chutney.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Cloud2225",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Momo_with_chutney.jpg"
+   },
+   {
+    "file": "k-momos-21.jpg",
+    "title": "File:Rice Sheet Cheesey Healthy Momos with Garlic Chutney and Mayonnaise.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Rice_Sheet_Cheesey_Healthy_Momos_with_Garlic_Chutney_and_Mayonnaise.jpg/960px-Rice_Sheet_Cheesey_Healthy_Momos_with_Garlic_Chutney_and_Mayonnaise.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Kavaljeet Singh",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Rice_Sheet_Cheesey_Healthy_Momos_with_Garlic_Chutney_and_Mayonnaise.jpg"
+   },
+   {
+    "file": "k-momos-23.jpg",
+    "title": "File:Dumplings on a blue plate.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Dumplings_on_a_blue_plate.jpg/960px-Dumplings_on_a_blue_plate.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Mshuang2",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Dumplings_on_a_blue_plate.jpg"
+   },
+   {
+    "file": "k-momos-24.jpg",
+    "title": "File:02021 0514 (2) Galician dumplings as a symbolic food for the Lunar New Year.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/02021_0514_%282%29_Galician_dumplings_as_a_symbolic_food_for_the_Lunar_New_Year.jpg/960px-02021_0514_%282%29_Galician_dumplings_as_a_symbolic_food_for_the_Lunar_New_Year.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Silar",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:02021_0514_(2)_Galician_dumplings_as_a_symbolic_food_for_the_Lunar_New_Year.jpg"
+   },
+   {
+    "file": "k-momos-25.jpg",
+    "title": "File:Noodles and Steamed Dumplings.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Noodles_and_Steamed_Dumplings.jpg/960px-Noodles_and_Steamed_Dumplings.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Afimaame",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Noodles_and_Steamed_Dumplings.jpg"
+   },
+   {
+    "file": "k-momos-26.jpg",
+    "title": "File:Stuffed dumplings in a cafeteria.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Stuffed_dumplings_in_a_cafeteria.jpg/960px-Stuffed_dumplings_in_a_cafeteria.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Chandapiwa Malema",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Stuffed_dumplings_in_a_cafeteria.jpg"
+   }
+  ],
+  "Healthy": [
+   {
+    "file": "k-healthy-1.jpg",
+    "title": "File:Fruitschaal.JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Fruitschaal.JPG/960px-Fruitschaal.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "user:Quichot",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fruitschaal.JPG"
+   },
+   {
+    "file": "k-healthy-2.jpg",
+    "title": "File:Fruitbowlwithmelons.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Fruitbowlwithmelons.jpg/960px-Fruitbowlwithmelons.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.5",
+    "artist": "Mauro David",
+    "credit": "www dot documentabout dot it/ING/fruttiera%20con%20meloni.htm. (The link is slightly obsfuscated here because of securit",
+    "page": "https://commons.wikimedia.org/wiki/File:Fruitbowlwithmelons.jpg"
+   },
+   {
+    "file": "k-healthy-3.jpg",
+    "title": "File:Fruit Bowl MET 176253.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Fruit_Bowl_MET_176253.jpg/960px-Fruit_Bowl_MET_176253.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Boston and Sandwich Glass Company",
+    "credit": "This file was donated to Wikimedia Commons as part of a project by the Metropolitan Museum of Art. See the Image and Dat",
+    "page": "https://commons.wikimedia.org/wiki/File:Fruit_Bowl_MET_176253.jpg"
+   },
+   {
+    "file": "k-healthy-4.jpg",
+    "title": "File:Yogurt fruit bowl.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Yogurt_fruit_bowl.jpg/960px-Yogurt_fruit_bowl.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Jumbocombo0811",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Yogurt_fruit_bowl.jpg"
+   },
+   {
+    "file": "k-healthy-5.jpg",
+    "title": "File:Bowl of fruit reflection.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Bowl_of_fruit_reflection.jpg/960px-Bowl_of_fruit_reflection.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Zestfortruth",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Bowl_of_fruit_reflection.jpg"
+   },
+   {
+    "file": "k-healthy-6.jpg",
+    "title": "File:Tomato Mozzarella Salad.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Tomato_Mozzarella_Salad.jpg/960px-Tomato_Mozzarella_Salad.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "THOR",
+    "credit": "Heritage Tomato Mozzarella Salad",
+    "page": "https://commons.wikimedia.org/wiki/File:Tomato_Mozzarella_Salad.jpg"
+   },
+   {
+    "file": "k-healthy-7.jpg",
+    "title": "File:Vegitarian green salad from india.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Vegitarian_green_salad_from_india.jpg/960px-Vegitarian_green_salad_from_india.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Vinayakpatil1981",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Vegitarian_green_salad_from_india.jpg"
+   },
+   {
+    "file": "k-healthy-8.jpg",
+    "title": "File:Tatte Green & Nutty salad.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Tatte_Green_%26_Nutty_salad.jpg/960px-Tatte_Green_%26_Nutty_salad.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Sdkb",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Tatte_Green_%26_Nutty_salad.jpg"
+   },
+   {
+    "file": "k-healthy-9.jpg",
+    "title": "File:Bacon Plant 2.0 with green salad - Honest Burgers 2025-01-20.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Bacon_Plant_2.0_with_green_salad_-_Honest_Burgers_2025-01-20.jpg/960px-Bacon_Plant_2.0_with_green_salad_-_Honest_Burgers_2025-01-20.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Andy Li",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Bacon_Plant_2.0_with_green_salad_-_Honest_Burgers_2025-01-20.jpg"
+   },
+   {
+    "file": "k-healthy-10.jpg",
+    "title": "File:Fritta with goats cheese and beets + salad - The Green Room 2025-07-17.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Fritta_with_goats_cheese_and_beets_%2B_salad_-_The_Green_Room_2025-07-17.jpg/960px-Fritta_with_goats_cheese_and_beets_%2B_salad_-_The_Green_Room_2025-07-17.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Andy Li",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fritta_with_goats_cheese_and_beets_%2B_salad_-_The_Green_Room_2025-07-17.jpg"
+   },
+   {
+    "file": "k-healthy-12.jpg",
+    "title": "File:BuddhaBowlLot.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/BuddhaBowlLot.jpg/960px-BuddhaBowlLot.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "PizzaMan",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:BuddhaBowlLot.jpg"
+   },
+   {
+    "file": "k-healthy-13.jpg",
+    "title": "File:Vegan Buddha Bowl.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Vegan_Buddha_Bowl.jpg/960px-Vegan_Buddha_Bowl.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "artist": "FitTasteTic",
+    "credit": "https://www.flickr.com/photos/188303370@N04/49859625011/",
+    "page": "https://commons.wikimedia.org/wiki/File:Vegan_Buddha_Bowl.jpg"
+   },
+   {
+    "file": "k-healthy-14.jpg",
+    "title": "File:Healthy Vegan Buddha Bowl - 49859044753.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Healthy_Vegan_Buddha_Bowl_-_49859044753.jpg/960px-Healthy_Vegan_Buddha_Bowl_-_49859044753.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "artist": "FitTasteTic",
+    "credit": "https://www.flickr.com/photos/188303370@N04/49859044753/",
+    "page": "https://commons.wikimedia.org/wiki/File:Healthy_Vegan_Buddha_Bowl_-_49859044753.jpg"
+   },
+   {
+    "file": "k-healthy-15.jpg",
+    "title": "File:Healthy Gnocchi Buddha Bowl.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Healthy_Gnocchi_Buddha_Bowl.jpg/960px-Healthy_Gnocchi_Buddha_Bowl.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "artist": "FitTasteTic",
+    "credit": "https://www.flickr.com/photos/188303370@N04/49859898812/",
+    "page": "https://commons.wikimedia.org/wiki/File:Healthy_Gnocchi_Buddha_Bowl.jpg"
+   },
+   {
+    "file": "k-healthy-16.jpg",
+    "title": "File:Steamed vegetables CM.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Steamed_vegetables_CM.jpg/960px-Steamed_vegetables_CM.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "Takeaway",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Steamed_vegetables_CM.jpg"
+   },
+   {
+    "file": "k-healthy-17.jpg",
+    "title": "File:Brown rice and steamed vegetables with Rawsanna sauce (4995851633).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Brown_rice_and_steamed_vegetables_with_Rawsanna_sauce_%284995851633%29.jpg/960px-Brown_rice_and_steamed_vegetables_with_Rawsanna_sauce_%284995851633%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "Lablascovegmenu from London",
+    "credit": "Brown rice &amp; steamed vegetables with Rawsanna sauce.",
+    "page": "https://commons.wikimedia.org/wiki/File:Brown_rice_and_steamed_vegetables_with_Rawsanna_sauce_(4995851633).jpg"
+   },
+   {
+    "file": "k-healthy-18.jpg",
+    "title": "File:Steamed vegetables in the breakfast buffet (43887013644).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Steamed_vegetables_in_the_breakfast_buffet_%2843887013644%29.jpg/960px-Steamed_vegetables_in_the_breakfast_buffet_%2843887013644%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "Eric Fischer",
+    "credit": "Steamed vegetables in the breakfast buffet",
+    "page": "https://commons.wikimedia.org/wiki/File:Steamed_vegetables_in_the_breakfast_buffet_(43887013644).jpg"
+   },
+   {
+    "file": "k-healthy-19.jpg",
+    "title": "File:Steamed vegetable set in Sapporo, Japan (27).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Steamed_vegetable_set_in_Sapporo%2C_Japan_%2827%29.jpg/960px-Steamed_vegetable_set_in_Sapporo%2C_Japan_%2827%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Savannah Rivka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Steamed_vegetable_set_in_Sapporo,_Japan_(27).jpg"
+   },
+   {
+    "file": "k-healthy-20.jpg",
+    "title": "File:Steamed Vegetables.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Steamed_Vegetables.jpg/960px-Steamed_Vegetables.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Joekyabby1",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Steamed_Vegetables.jpg"
+   },
+   {
+    "file": "k-healthy-21.jpg",
+    "title": "File:Quinoa fruit salad.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Quinoa_fruit_salad.jpg/960px-Quinoa_fruit_salad.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "lenarc",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Quinoa_fruit_salad.jpg"
+   },
+   {
+    "file": "k-healthy-22.jpg",
+    "title": "File:Summer Quinoa Salad (Vegan) (7475479352).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Summer_Quinoa_Salad_%28Vegan%29_%287475479352%29.jpg/960px-Summer_Quinoa_Salad_%28Vegan%29_%287475479352%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "Jennifer from Vancouver, Canada",
+    "credit": "Summer Quinoa Salad (Vegan)",
+    "page": "https://commons.wikimedia.org/wiki/File:Summer_Quinoa_Salad_(Vegan)_(7475479352).jpg"
+   },
+   {
+    "file": "k-healthy-23.jpg",
+    "title": "File:Quinoa Salad (140491457).jpeg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Quinoa_Salad_%28140491457%29.jpeg/960px-Quinoa_Salad_%28140491457%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 3.0",
+    "artist": "\nJ Doll",
+    "credit": "Imported from 500px (archived version) by the Archive Team. (detail page)",
+    "page": "https://commons.wikimedia.org/wiki/File:Quinoa_Salad_(140491457).jpeg"
+   },
+   {
+    "file": "k-healthy-24.jpg",
+    "title": "File:Quinoa Salad (5045982815).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Quinoa_Salad_%285045982815%29.jpg/960px-Quinoa_Salad_%285045982815%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "Geoff Peters from Vancouver, BC, Canada",
+    "credit": "Quinoa Salad",
+    "page": "https://commons.wikimedia.org/wiki/File:Quinoa_Salad_(5045982815).jpg"
+   },
+   {
+    "file": "k-healthy-25.jpg",
+    "title": "File:Salad bowl, Chantilly Porcelain Factory, c. 1735-1740, soft-paste porcelain - Wadsworth Atheneum - Hartford, CT - DSC05417.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Salad_bowl%2C_Chantilly_Porcelain_Factory%2C_c._1735-1740%2C_soft-paste_porcelain_-_Wadsworth_Atheneum_-_Hartford%2C_CT_-_DSC05417.jpg/960px-Salad_bowl%2C_Chantilly_Porcelain_Factory%2C_c._1735-1740%2C_soft-paste_porcelain_-_Wadsworth_Atheneum_-_Hartford%2C_CT_-_DSC05417.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "artist": "Daderot",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Salad_bowl,_Chantilly_Porcelain_Factory,_c._1735-1740,_soft-paste_porcelain_-_Wadsworth_Atheneum_-_Hartford,_CT_-_DSC05417.jpg"
+   },
+   {
+    "file": "k-healthy-26.jpg",
+    "title": "File:Salad Bowl MET DP258642.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Salad_Bowl_MET_DP258642.jpg/960px-Salad_Bowl_MET_DP258642.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "",
+    "credit": "This file was donated to Wikimedia Commons as part of a project by the Metropolitan Museum of Art. See the Image and Dat",
+    "page": "https://commons.wikimedia.org/wiki/File:Salad_Bowl_MET_DP258642.jpg"
+   },
+   {
+    "file": "k-healthy-27.jpg",
+    "title": "File:Salad Bowl MET DP258641.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Salad_Bowl_MET_DP258641.jpg/960px-Salad_Bowl_MET_DP258641.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "",
+    "credit": "This file was donated to Wikimedia Commons as part of a project by the Metropolitan Museum of Art. See the Image and Dat",
+    "page": "https://commons.wikimedia.org/wiki/File:Salad_Bowl_MET_DP258641.jpg"
+   },
+   {
+    "file": "k-healthy-28.jpg",
+    "title": "File:Sliced strawberries in a salad bowl - 2022-06-02 - 01.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Sliced_strawberries_in_a_salad_bowl_-_2022-06-02_-_01.jpg/960px-Sliced_strawberries_in_a_salad_bowl_-_2022-06-02_-_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Mathieu Kappler",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Sliced_strawberries_in_a_salad_bowl_-_2022-06-02_-_01.jpg"
+   },
+   {
+    "file": "k-healthy-29.jpg",
+    "title": "File:Sliced strawberries in a salad bowl - 2022-06-02 - 03.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Sliced_strawberries_in_a_salad_bowl_-_2022-06-02_-_03.jpg/960px-Sliced_strawberries_in_a_salad_bowl_-_2022-06-02_-_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Mathieu Kappler",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Sliced_strawberries_in_a_salad_bowl_-_2022-06-02_-_03.jpg"
+   }
+  ],
+  "Street Food": [
+   {
+    "file": "k-street-food-1.jpg",
+    "title": "File:Easter egg roll boys2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Easter_egg_roll_boys2.jpg/960px-Easter_egg_roll_boys2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "artist": "Harris &amp; Ewing",
+    "credit": "Library of Congress[1]",
+    "page": "https://commons.wikimedia.org/wiki/File:Easter_egg_roll_boys2.jpg"
+   },
+   {
+    "file": "k-street-food-3.jpg",
+    "title": "File:Egg roll appetizer.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Egg_roll_appetizer.jpg/960px-Egg_roll_appetizer.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "FranHogan",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Egg_roll_appetizer.jpg"
+   },
+   {
+    "file": "k-street-food-4.jpg",
+    "title": "File:Aloo Corn Frankie Roll.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Aloo_Corn_Frankie_Roll.jpg/960px-Aloo_Corn_Frankie_Roll.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Senjuti Dey",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Aloo_Corn_Frankie_Roll.jpg"
+   },
+   {
+    "file": "k-street-food-5.jpg",
+    "title": "File:Concert Rock'n Roll. Palais des sports, 1961 - btv1b106027945 (25 of 53).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Concert_Rock%27n_Roll._Palais_des_sports%2C_1961_-_btv1b106027945_%2825_of_53%29.jpg/960px-Concert_Rock%27n_Roll._Palais_des_sports%2C_1961_-_btv1b106027945_%2825_of_53%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "artist": "\nPic, Roger (1920-2001). Photographe",
+    "credit": "Biblioth\u00e8que nationale de France",
+    "page": "https://commons.wikimedia.org/wiki/File:Concert_Rock%27n_Roll._Palais_des_sports,_1961_-_btv1b106027945_(25_of_53).jpg"
+   },
+   {
+    "file": "k-street-food-6.jpg",
+    "title": "File:Concert Rock'n Roll. Palais des sports, 1961 - btv1b106027945 (26 of 53).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Concert_Rock%27n_Roll._Palais_des_sports%2C_1961_-_btv1b106027945_%2826_of_53%29.jpg/960px-Concert_Rock%27n_Roll._Palais_des_sports%2C_1961_-_btv1b106027945_%2826_of_53%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "artist": "\nPic, Roger (1920-2001). Photographe",
+    "credit": "Biblioth\u00e8que nationale de France",
+    "page": "https://commons.wikimedia.org/wiki/File:Concert_Rock%27n_Roll._Palais_des_sports,_1961_-_btv1b106027945_(26_of_53).jpg"
+   },
+   {
+    "file": "k-street-food-7.jpg",
+    "title": "File:Concert Rock'n Roll. Palais des sports, 1961 - btv1b106027945 (36 of 53).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Concert_Rock%27n_Roll._Palais_des_sports%2C_1961_-_btv1b106027945_%2836_of_53%29.jpg/960px-Concert_Rock%27n_Roll._Palais_des_sports%2C_1961_-_btv1b106027945_%2836_of_53%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "artist": "\nPic, Roger (1920-2001). Photographe",
+    "credit": "Biblioth\u00e8que nationale de France",
+    "page": "https://commons.wikimedia.org/wiki/File:Concert_Rock%27n_Roll._Palais_des_sports,_1961_-_btv1b106027945_(36_of_53).jpg"
+   },
+   {
+    "file": "k-street-food-8.jpg",
+    "title": "File:Indian Samosa by clumsy home chef.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Indian_Samosa_by_clumsy_home_chef.jpg/960px-Indian_Samosa_by_clumsy_home_chef.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "ClumsyHomeChef",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Indian_Samosa_by_clumsy_home_chef.jpg"
+   },
+   {
+    "file": "k-street-food-9.jpg",
+    "title": "File:Samosa with Chutney.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Samosa_with_Chutney.jpg/960px-Samosa_with_Chutney.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaurav Dhwaj Khadka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Samosa_with_Chutney.jpg"
+   },
+   {
+    "file": "k-street-food-10.jpg",
+    "title": "File:Samosa AMU's canteen.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Samosa_AMU%27s_canteen.jpg/960px-Samosa_AMU%27s_canteen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Ning Gusti",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Samosa_AMU%27s_canteen.jpg"
+   },
+   {
+    "file": "k-street-food-11.jpg",
+    "title": "File:Samosa 4.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Samosa_4.jpg/960px-Samosa_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaurav Dhwaj Khadka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Samosa_4.jpg"
+   },
+   {
+    "file": "k-street-food-12.jpg",
+    "title": "File:Samosa 6.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Samosa_6.jpg/960px-Samosa_6.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaurav Dhwaj Khadka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Samosa_6.jpg"
+   },
+   {
+    "file": "k-street-food-13.jpg",
+    "title": "File:Dahi Puri and Pani Puri from Bombay.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Dahi_Puri_and_Pani_Puri_from_Bombay.jpg/960px-Dahi_Puri_and_Pani_Puri_from_Bombay.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Jayanthkumar101",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Dahi_Puri_and_Pani_Puri_from_Bombay.jpg"
+   },
+   {
+    "file": "k-street-food-14.jpg",
+    "title": "File:Pani puri the pani puri effect.JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Pani_puri_the_pani_puri_effect.JPG/960px-Pani_puri_the_pani_puri_effect.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "PJ.wikilovesfood",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Pani_puri_the_pani_puri_effect.JPG"
+   },
+   {
+    "file": "k-street-food-15.jpg",
+    "title": "File:Crispy Pani Puri.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Crispy_Pani_Puri.jpg/960px-Crispy_Pani_Puri.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Teena Sometimes",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Crispy_Pani_Puri.jpg"
+   },
+   {
+    "file": "k-street-food-16.jpg",
+    "title": "File:Pani Puri Food by Ms Ujwala Kasambe DSCN1250 (1).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Pani_Puri_Food_by_Ms_Ujwala_Kasambe_DSCN1250_%281%29.jpg/960px-Pani_Puri_Food_by_Ms_Ujwala_Kasambe_DSCN1250_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Dr. Raju Kasambe",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Pani_Puri_Food_by_Ms_Ujwala_Kasambe_DSCN1250_(1).jpg"
+   },
+   {
+    "file": "k-street-food-17.jpg",
+    "title": "File:Pani Puri Food by Ms Ujwala KasambeDSCN1250 (5).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Pani_Puri_Food_by_Ms_Ujwala_KasambeDSCN1250_%285%29.jpg/960px-Pani_Puri_Food_by_Ms_Ujwala_KasambeDSCN1250_%285%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Dr. Raju Kasambe",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Pani_Puri_Food_by_Ms_Ujwala_KasambeDSCN1250_(5).jpg"
+   },
+   {
+    "file": "k-street-food-18.jpg",
+    "title": "File:Vada Pav-Indian street food.JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Vada_Pav-Indian_street_food.JPG/960px-Vada_Pav-Indian_street_food.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Rutvi Mistry",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Vada_Pav-Indian_street_food.JPG"
+   },
+   {
+    "file": "k-street-food-19.jpg",
+    "title": "File:Vada pav and Misal pav.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Vada_pav_and_Misal_pav.jpg/960px-Vada_pav_and_Misal_pav.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "\u0906\u0936\u0940\u0937 \u092d\u091f\u0928\u093e\u0917\u0930",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Vada_pav_and_Misal_pav.jpg"
+   },
+   {
+    "file": "k-street-food-20.jpg",
+    "title": "File:Crunchy Crispy Vada pav.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Crunchy_Crispy_Vada_pav.jpg/960px-Crunchy_Crispy_Vada_pav.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Sharvarism",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Crunchy_Crispy_Vada_pav.jpg"
+   },
+   {
+    "file": "k-street-food-21.jpg",
+    "title": "File:Bhel Puri at Juhu Beach.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Bhel_Puri_at_Juhu_Beach.jpg/960px-Bhel_Puri_at_Juhu_Beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "artist": "Rakesh Krishna Kumar",
+    "credit": "Flickr",
+    "page": "https://commons.wikimedia.org/wiki/File:Bhel_Puri_at_Juhu_Beach.jpg"
+   },
+   {
+    "file": "k-street-food-22.jpg",
+    "title": "File:Indian cuisine-Chaat-Bhelpuri-03.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Indian_cuisine-Chaat-Bhelpuri-03.jpg/960px-Indian_cuisine-Chaat-Bhelpuri-03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "artist": "stu_spivack",
+    "credit": "originally posted to Flickr as bhelpuri",
+    "page": "https://commons.wikimedia.org/wiki/File:Indian_cuisine-Chaat-Bhelpuri-03.jpg"
+   },
+   {
+    "file": "k-street-food-23.jpg",
+    "title": "File:Bhel Puri Kit 500g-min.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Bhel_Puri_Kit_500g-min.jpg/960px-Bhel_Puri_Kit_500g-min.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Trinityinfo",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Bhel_Puri_Kit_500g-min.jpg"
+   },
+   {
+    "file": "k-street-food-24.jpg",
+    "title": "File:Bhel puri-Bangalore-karnataka-001.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Bhel_puri-Bangalore-karnataka-001.jpg/960px-Bhel_puri-Bangalore-karnataka-001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Dastan001",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Bhel_puri-Bangalore-karnataka-001.jpg"
+   },
+   {
+    "file": "k-street-food-25.jpg",
+    "title": "File:BHEL PURI HOMEMADE KOTA 032.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/BHEL_PURI_HOMEMADE_KOTA_032.jpg/960px-BHEL_PURI_HOMEMADE_KOTA_032.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Manoj2095",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:BHEL_PURI_HOMEMADE_KOTA_032.jpg"
+   },
+   {
+    "file": "k-street-food-26.jpg",
+    "title": "File:BHEL PURI PUNE 050.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/BHEL_PURI_PUNE_050.jpg/960px-BHEL_PURI_PUNE_050.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Manoj2095",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:BHEL_PURI_PUNE_050.jpg"
+   },
+   {
+    "file": "k-street-food-27.jpg",
+    "title": "File:Bhel puri chat, photographed in West Bengal, India, September 24, 2024.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Bhel_puri_chat%2C_photographed_in_West_Bengal%2C_India%2C_September_24%2C_2024.jpg/960px-Bhel_puri_chat%2C_photographed_in_West_Bengal%2C_India%2C_September_24%2C_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Billjones94",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Bhel_puri_chat,_photographed_in_West_Bengal,_India,_September_24,_2024.jpg"
+   }
+  ],
+  "Seafood": [
+   {
+    "file": "k-seafood-3.jpg",
+    "title": "File:Rice and fish curry.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Rice_and_fish_curry.jpg/960px-Rice_and_fish_curry.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Dolon Prova",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Rice_and_fish_curry.jpg"
+   },
+   {
+    "file": "k-seafood-4.jpg",
+    "title": "File:Meen curry (fish curry) from Kerala, traditionally prepared in earthern pot.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Meen_curry_%28fish_curry%29_from_Kerala%2C_traditionally_prepared_in_earthern_pot.jpg/960px-Meen_curry_%28fish_curry%29_from_Kerala%2C_traditionally_prepared_in_earthern_pot.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Sandra Sivanandan",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Meen_curry_(fish_curry)_from_Kerala,_traditionally_prepared_in_earthern_pot.jpg"
+   },
+   {
+    "file": "k-seafood-5.jpg",
+    "title": "File:Prawn and okra curry.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Prawn_and_okra_curry.jpg/960px-Prawn_and_okra_curry.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "DreamyFlutura11",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Prawn_and_okra_curry.jpg"
+   },
+   {
+    "file": "k-seafood-6.jpg",
+    "title": "File:Prawn curry with rice.JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Prawn_curry_with_rice.JPG/960px-Prawn_curry_with_rice.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Drmray",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Prawn_curry_with_rice.JPG"
+   },
+   {
+    "file": "k-seafood-7.jpg",
+    "title": "File:Bangladeshi Prawn Curry.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Bangladeshi_Prawn_Curry.jpg/960px-Bangladeshi_Prawn_Curry.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Jubair1985",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Bangladeshi_Prawn_Curry.jpg"
+   },
+   {
+    "file": "k-seafood-8.jpg",
+    "title": "File:Prawn curry 2021c.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Prawn_curry_2021c.jpg/960px-Prawn_curry_2021c.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Vis M",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Prawn_curry_2021c.jpg"
+   },
+   {
+    "file": "k-seafood-9.jpg",
+    "title": "File:Prawn curry 2021b.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Prawn_curry_2021b.jpg/960px-Prawn_curry_2021b.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Vis M",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Prawn_curry_2021b.jpg"
+   },
+   {
+    "file": "k-seafood-10.jpg",
+    "title": "File:Fried prawns food dinner cooking.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Fried_prawns_food_dinner_cooking.jpg/960px-Fried_prawns_food_dinner_cooking.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "artist": "Jon Sullivan",
+    "credit": "http://www.public-domain-image.com/public-domain-images-pictures-free-stock-photos/food-and-drink-public-domain-images-p",
+    "page": "https://commons.wikimedia.org/wiki/File:Fried_prawns_food_dinner_cooking.jpg"
+   },
+   {
+    "file": "k-seafood-11.jpg",
+    "title": "File:Golden Fried Prawns - Goa.JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Golden_Fried_Prawns_-_Goa.JPG/960px-Golden_Fried_Prawns_-_Goa.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Avinashvh1n1",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Golden_Fried_Prawns_-_Goa.JPG"
+   },
+   {
+    "file": "k-seafood-13.jpg",
+    "title": "File:Deep fried prawns with shells, garlic sauce, ground black pepper.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Deep_fried_prawns_with_shells%2C_garlic_sauce%2C_ground_black_pepper.jpg/960px-Deep_fried_prawns_with_shells%2C_garlic_sauce%2C_ground_black_pepper.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "artist": "T.Tseng",
+    "credit": "https://www.flickr.com/photos/68147320@N02/16774537238/",
+    "page": "https://commons.wikimedia.org/wiki/File:Deep_fried_prawns_with_shells,_garlic_sauce,_ground_black_pepper.jpg"
+   },
+   {
+    "file": "k-seafood-14.jpg",
+    "title": "File:Anjal Fish Tawa Fry 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Anjal_Fish_Tawa_Fry_2.jpg/960px-Anjal_Fish_Tawa_Fry_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Yakshitha",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Anjal_Fish_Tawa_Fry_2.jpg"
+   },
+   {
+    "file": "k-seafood-15.jpg",
+    "title": "File:Anjal Fish Tawa Fry 3.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Anjal_Fish_Tawa_Fry_3.jpg/960px-Anjal_Fish_Tawa_Fry_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Yakshitha",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Anjal_Fish_Tawa_Fry_3.jpg"
+   },
+   {
+    "file": "k-seafood-16.jpg",
+    "title": "File:Fish fry (55761).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Fish_fry_%2855761%29.jpg/960px-Fish_fry_%2855761%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gannu03",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fish_fry_(55761).jpg"
+   },
+   {
+    "file": "k-seafood-17.jpg",
+    "title": "File:Fish fry (72986).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Fish_fry_%2872986%29.jpg/960px-Fish_fry_%2872986%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gannu03",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fish_fry_(72986).jpg"
+   },
+   {
+    "file": "k-seafood-18.jpg",
+    "title": "File:Fish fry (90626).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Fish_fry_%2890626%29.jpg/960px-Fish_fry_%2890626%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gannu03",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fish_fry_(90626).jpg"
+   },
+   {
+    "file": "k-seafood-19.jpg",
+    "title": "File:Manglorean style white pomfret fish curry-My home Bangalore-Karn.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Manglorean_style_white_pomfret_fish_curry-My_home_Bangalore-Karn.jpg/960px-Manglorean_style_white_pomfret_fish_curry-My_home_Bangalore-Karn.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Shruthi Gaurav Alva",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Manglorean_style_white_pomfret_fish_curry-My_home_Bangalore-Karn.jpg"
+   },
+   {
+    "file": "k-seafood-20.jpg",
+    "title": "File:Fish-curry-rice, Goan-style 02.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Fish-curry-rice%2C_Goan-style_02.jpg/960px-Fish-curry-rice%2C_Goan-style_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Fredericknoronha",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fish-curry-rice,_Goan-style_02.jpg"
+   },
+   {
+    "file": "k-seafood-21.jpg",
+    "title": "File:Bangladeshi Fish Curry Rice.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Bangladeshi_Fish_Curry_Rice.jpg/960px-Bangladeshi_Fish_Curry_Rice.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Solomon The Magnifico",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Bangladeshi_Fish_Curry_Rice.jpg"
+   },
+   {
+    "file": "k-seafood-22.jpg",
+    "title": "File:Kolambi fry (prawn).JPG",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Kolambi_fry_%28prawn%29.JPG/960px-Kolambi_fry_%28prawn%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Sbchavan",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Kolambi_fry_(prawn).JPG"
+   },
+   {
+    "file": "k-seafood-23.jpg",
+    "title": "File:Fried Rice and Prawn Fry, C Minor Music Cafe.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Fried_Rice_and_Prawn_Fry%2C_C_Minor_Music_Cafe.jpg/960px-Fried_Rice_and_Prawn_Fry%2C_C_Minor_Music_Cafe.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Jubair1985",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fried_Rice_and_Prawn_Fry,_C_Minor_Music_Cafe.jpg"
+   },
+   {
+    "file": "k-seafood-24.jpg",
+    "title": "File:Prawns sticks, prepared to fry 02.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Prawns_sticks%2C_prepared_to_fry_02.jpg/960px-Prawns_sticks%2C_prepared_to_fry_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Pinakpani",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Prawns_sticks,_prepared_to_fry_02.jpg"
+   },
+   {
+    "file": "k-seafood-25.jpg",
+    "title": "File:Prawn fritters.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Prawn_fritters.jpg/960px-Prawn_fritters.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Radhika41",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Prawn_fritters.jpg"
+   },
+   {
+    "file": "k-seafood-26.jpg",
+    "title": "File:King prawns fried rice, Stir Fry by CK.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/King_prawns_fried_rice%2C_Stir_Fry_by_CK.jpg/960px-King_prawns_fried_rice%2C_Stir_Fry_by_CK.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "artist": "Andy Li",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:King_prawns_fried_rice,_Stir_Fry_by_CK.jpg"
+   }
+  ],
+  "Desserts": [
+   {
+    "file": "k-desserts-2.jpg",
+    "title": "File:Gulab Jamun as a Diwali Sweet.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Gulab_Jamun_as_a_Diwali_Sweet.jpg/960px-Gulab_Jamun_as_a_Diwali_Sweet.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Yakshitha",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Gulab_Jamun_as_a_Diwali_Sweet.jpg"
+   },
+   {
+    "file": "k-desserts-3.jpg",
+    "title": "File:Gulab jamun (Gibraltar, November 2020).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Gulab_jamun_%28Gibraltar%2C_November_2020%29.jpg/960px-Gulab_jamun_%28Gibraltar%2C_November_2020%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Cabeza2000",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Gulab_jamun_(Gibraltar,_November_2020).jpg"
+   },
+   {
+    "file": "k-desserts-4.jpg",
+    "title": "File:Two Gulab Jamun in a plate 01.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Two_Gulab_Jamun_in_a_plate_01.jpg/960px-Two_Gulab_Jamun_in_a_plate_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Suyash.dwivedi",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Two_Gulab_Jamun_in_a_plate_01.jpg"
+   },
+   {
+    "file": "k-desserts-5.jpg",
+    "title": "File:Diwali greetings shot with Gulab Jamun and Milk Cake.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Diwali_greetings_shot_with_Gulab_Jamun_and_Milk_Cake.jpg/960px-Diwali_greetings_shot_with_Gulab_Jamun_and_Milk_Cake.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Sayantan Sarkar ",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Diwali_greetings_shot_with_Gulab_Jamun_and_Milk_Cake.jpg"
+   },
+   {
+    "file": "k-desserts-6.jpg",
+    "title": "File:BROWNIE WITH ICE CREAM - ZUKA, CHENNAI.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/BROWNIE_WITH_ICE_CREAM_-_ZUKA%2C_CHENNAI.jpg/960px-BROWNIE_WITH_ICE_CREAM_-_ZUKA%2C_CHENNAI.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Yoga Jaganathan",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:BROWNIE_WITH_ICE_CREAM_-_ZUKA,_CHENNAI.jpg"
+   },
+   {
+    "file": "k-desserts-7.jpg",
+    "title": "File:Brownies with Ice cream.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Brownies_with_Ice_cream.jpg/960px-Brownies_with_Ice_cream.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Dr. Chinchu C.",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Brownies_with_Ice_cream.jpg"
+   },
+   {
+    "file": "k-desserts-8.jpg",
+    "title": "File:Brownie ice cream sandwich wrapper.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Brownie_ice_cream_sandwich_wrapper.jpg/960px-Brownie_ice_cream_sandwich_wrapper.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "artist": "Palmer Cox, National Biscuit Company",
+    "credit": "https://www.ebay.com/itm/155784122701",
+    "page": "https://commons.wikimedia.org/wiki/File:Brownie_ice_cream_sandwich_wrapper.jpg"
+   },
+   {
+    "file": "k-desserts-9.jpg",
+    "title": "File:Kulfi ice-cream.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Kulfi_ice-cream.jpg/960px-Kulfi_ice-cream.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Shreya13jain",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Kulfi_ice-cream.jpg"
+   },
+   {
+    "file": "k-desserts-10.jpg",
+    "title": "File:Milk Kulfi.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Milk_Kulfi.jpg/960px-Milk_Kulfi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaurav Dhwaj Khadka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Milk_Kulfi.jpg"
+   },
+   {
+    "file": "k-desserts-11.jpg",
+    "title": "File:Kulfi 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Kulfi_2.jpg/960px-Kulfi_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaurav Dhwaj Khadka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Kulfi_2.jpg"
+   },
+   {
+    "file": "k-desserts-12.jpg",
+    "title": "File:Kulfi de pistatxo.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Kulfi_de_pistatxo.jpg/960px-Kulfi_de_pistatxo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Francesc Fort",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Kulfi_de_pistatxo.jpg"
+   },
+   {
+    "file": "k-desserts-13.jpg",
+    "title": "File:Kulfi 3.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Kulfi_3.jpg/960px-Kulfi_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaurav Dhwaj Khadka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Kulfi_3.jpg"
+   },
+   {
+    "file": "k-desserts-14.jpg",
+    "title": "File:Fruit Custard at home.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Fruit_Custard_at_home.jpg/960px-Fruit_Custard_at_home.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Nive Selvaraju",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fruit_Custard_at_home.jpg"
+   },
+   {
+    "file": "k-desserts-15.jpg",
+    "title": "File:Custard apple fruit.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Custard_apple_fruit.jpg/960px-Custard_apple_fruit.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "\u0baa\u0bbf\u0bb0\u0bc1\u0ba8\u0bcd\u0ba4\u0bbe \u0b9a\u0bc1\u0baa\u0bcd\u0bb0\u0bae\u0ba3\u0bbf",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Custard_apple_fruit.jpg"
+   },
+   {
+    "file": "k-desserts-16.jpg",
+    "title": "File:Custard fruit.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Custard_fruit.jpg/960px-Custard_fruit.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Priyamurugesan2306",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Custard_fruit.jpg"
+   },
+   {
+    "file": "k-desserts-17.jpg",
+    "title": "File:Custard apple 20220722 174717.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Custard_apple_20220722_174717.jpg/960px-Custard_apple_20220722_174717.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Dr. Satish Upalkar",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Custard_apple_20220722_174717.jpg"
+   },
+   {
+    "file": "k-desserts-18.jpg",
+    "title": "File:Fruit Custard 2.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Fruit_Custard_2.jpg/960px-Fruit_Custard_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Aliva Sahoo",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Fruit_Custard_2.jpg"
+   },
+   {
+    "file": "k-desserts-19.jpg",
+    "title": "File:Gulab jamun ingredients.png",
+    "mime": "image/png",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Gulab_jamun_ingredients.png/960px-Gulab_jamun_ingredients.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "GeoO",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Gulab_jamun_ingredients.png"
+   },
+   {
+    "file": "k-desserts-20.jpg",
+    "title": "File:Gulab Jamun 1.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Gulab_Jamun_1.jpg/960px-Gulab_Jamun_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gaurav Dhwaj Khadka",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Gulab_Jamun_1.jpg"
+   },
+   {
+    "file": "k-desserts-21.jpg",
+    "title": "File:Rasmalai Secretlondon 09.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Rasmalai_Secretlondon_09.jpg/960px-Rasmalai_Secretlondon_09.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 3.0",
+    "artist": "Secretlondon",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Rasmalai_Secretlondon_09.jpg"
+   },
+   {
+    "file": "k-desserts-23.jpg",
+    "title": "File:Rasmalai with carrot.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Rasmalai_with_carrot.jpg/960px-Rasmalai_with_carrot.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Shreya13jain",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Rasmalai_with_carrot.jpg"
+   },
+   {
+    "file": "k-desserts-24.jpg",
+    "title": "File:Rasmalai Dessert.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Rasmalai_Dessert.jpg/960px-Rasmalai_Dessert.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Shubham Rathod",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Rasmalai_Dessert.jpg"
+   },
+   {
+    "file": "k-desserts-26.jpg",
+    "title": "File:Rasmalai 3.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Rasmalai_3.jpg/960px-Rasmalai_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Harpreet 712",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Rasmalai_3.jpg"
+   },
+   {
+    "file": "k-desserts-27.jpg",
+    "title": "File:Rasmalai 4.jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Rasmalai_4.jpg/960px-Rasmalai_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Harpreet 712",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Rasmalai_4.jpg"
+   },
+   {
+    "file": "k-desserts-28.jpg",
+    "title": "File:Rasmalai (43245).jpg",
+    "mime": "image/jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Rasmalai_%2843245%29.jpg/960px-Rasmalai_%2843245%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "artist": "Anushka10patel",
+    "credit": "Own work",
+    "page": "https://commons.wikimedia.org/wiki/File:Rasmalai_(43245).jpg"
+   }
+  ]
+ },
+ "d": {
+  "Idli Sambar": [
+   "assets/food/d/d-idli-sambar-1.webp"
+  ],
+  "Masala Dosa": [
+   "assets/food/d/d-masala-dosa-1.webp"
+  ],
+  "Lemon Rice": [
+   "assets/food/d/d-lemon-rice-1.webp",
+   "assets/food/d/d-lemon-rice-2.webp"
+  ],
+  "Chilli Paneer": [
+   "assets/food/d/d-chilli-paneer-1.webp"
+  ],
+  "Schezwan Fried Rice": [
+   "assets/food/d/d-schezwan-fried-rice-2.webp"
+  ],
+  "Paneer Biryani": [
+   "assets/food/d/d-paneer-biryani-1.webp"
+  ],
+  "Egg Biryani": [
+   "assets/food/d/d-egg-biryani-2.webp"
+  ],
+  "Hyderabadi Chicken Biryani": [
+   "assets/food/d/d-hyderabadi-chicken-biryani-1.webp"
+  ],
+  "Pav Bhaji": [
+   "assets/food/d/d-pav-bhaji-1.webp",
+   "assets/food/d/d-pav-bhaji-2.webp"
+  ],
+  "Vada Pav": [
+   "assets/food/d/d-vada-pav-1.webp"
+  ],
+  "Pani Puri": [
+   "assets/food/d/d-pani-puri-1.webp",
+   "assets/food/d/d-pani-puri-2.webp"
+  ],
+  "Dabeli": [
+   "assets/food/d/d-dabeli-1.webp",
+   "assets/food/d/d-dabeli-2.webp"
+  ],
+  "Bhel Puri": [
+   "assets/food/d/d-bhel-puri-1.webp",
+   "assets/food/d/d-bhel-puri-2.webp"
+  ],
+  "Paneer Tikka Salad": [
+   "assets/food/d/d-paneer-tikka-salad-1.webp",
+   "assets/food/d/d-paneer-tikka-salad-2.webp"
+  ],
+  "Millet Khichdi": [
+   "assets/food/d/d-millet-khichdi-1.webp"
+  ],
+  "Rasmalai": [
+   "assets/food/d/d-rasmalai-1.webp",
+   "assets/food/d/d-rasmalai-2.webp"
+  ],
+  "Gulab Jamun": [
+   "assets/food/d/d-gulab-jamun-1.webp"
+  ],
+  "Chocolate Brownie": [
+   "assets/food/d/d-chocolate-brownie-1.webp",
+   "assets/food/d/d-chocolate-brownie-2.webp"
+  ],
+  "Jeera Rice": [
+   "assets/food/d/d-jeera-rice-1.webp",
+   "assets/food/d/d-jeera-rice-2.webp"
+  ],
+  "Chole Bhature": [
+   "assets/food/d/d-chole-bhature-1.webp",
+   "assets/food/d/d-chole-bhature-2.webp"
+  ],
+  "Dal Makhani": [
+   "assets/food/d/d-dal-makhani-1.webp"
+  ],
+  "Rogan Josh": [
+   "assets/food/d/d-rogan-josh-1.webp"
+  ],
+  "Butter Chicken": [
+   "assets/food/d/d-butter-chicken-1.webp"
+  ],
+  "Chicken Momos": [
+   "assets/food/d/d-chicken-momos-1.webp"
+  ],
+  "Veg Momos": [
+   "assets/food/d/d-veg-momos-1.webp",
+   "assets/food/d/d-veg-momos-2.webp"
+  ],
+  "Chocolate Truffle Cake": [
+   "assets/food/d/d-chocolate-truffle-cake-1.webp"
+  ],
+  "Red Velvet Slice": [
+   "assets/food/d/d-red-velvet-slice-1.webp"
+  ],
+  "Masala Fish Fry": [
+   "assets/food/d/d-masala-fish-fry-1.webp"
+  ],
+  "Fish Curry Rice": [
+   "assets/food/d/d-fish-curry-rice-1.webp",
+   "assets/food/d/d-fish-curry-rice-2.webp"
+  ],
+  "Prawn Koliwada": [
+   "assets/food/d/d-prawn-koliwada-1.webp"
+  ],
+  "Crab Masala": [
+   "assets/food/d/d-crab-masala-1.webp",
+   "assets/food/d/d-crab-masala-2.webp"
+  ],
+  "Chicken Biryani": [
+   "assets/food/d/d-chicken-biryani-1.webp",
+   "assets/food/d/d-chicken-biryani-2.webp"
+  ],
+  "Paneer Butter Masala": [
+   "assets/food/d/d-paneer-butter-masala-1.webp",
+   "assets/food/d/d-paneer-butter-masala-2.webp"
+  ],
+  "Veg Spring Rolls": [
+   "assets/food/d/d-veg-spring-rolls-1.webp",
+   "assets/food/d/d-veg-spring-rolls-2.webp"
+  ],
+  "Veg Fried Rice": [
+   "assets/food/d/d-veg-fried-rice-1.webp"
+  ],
+  "Dal Fry with Rice": [
+   "assets/food/d/d-dal-fry-with-rice-2.webp"
+  ],
+  "Paneer Tikka": [
+   "assets/food/d/d-paneer-tikka-2.webp"
+  ],
+  "Kulfi": [
+   "assets/food/d/d-kulfi-1.webp"
+  ],
+  "Jalebi": [
+   "assets/food/d/d-jalebi-1.webp",
+   "assets/food/d/d-jalebi-2.webp"
+  ]
+ }
+}
