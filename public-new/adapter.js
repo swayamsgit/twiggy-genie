@@ -79,7 +79,10 @@ const api = (() => {
 
   async function loadCity(city) {
     const cat = await call('/api/catalogue?city=' + encodeURIComponent(city) + '&limit=60');
-    const kitchens = (cat.results || []).slice(0, 24);
+    // Every kitchen the city has, not a first page of them: the browse and search
+    // screens can only find what is in this list, and the API already returns the
+    // whole city, so cutting it here hid a third of the catalogue from the UI.
+    const kitchens = cat.results || [];
     const menusByKitchen = {};
     const queue = kitchens.slice();
     const workers = Array.from({ length: 6 }, async () => {
