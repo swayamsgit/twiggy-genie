@@ -492,3 +492,22 @@ test('an ETA filter and the card ETA are the same number', async () => {
   assert.ok(quick.results.length > 0);
   assert.ok(quick.results.every((r) => r.eta_minutes <= 30), 'every row is inside the ETA the card shows');
 });
+
+test('wallet: a wallet-paid order still says so when it is reopened from history', async () => {
+  const token = await newUser({ diet: 'veg', city: 'Bengaluru' });
+  await call('/api/cart', { method: 'POST', body: JSON.stringify({ dish_id: 'D0012', qty: 1 }) }, token);
+  const preview = await (await call('/api/orders/preview', { method: 'POST', body: '{}' }, token)).json();
+  const top = await (await call('/api/wallet/topup', { method: 'POST', body: JSON.stringify({ amount: 1000 }) }, token)).json();
+  assert.ok(top.wallet.balance >= preview.totals.total);
+  const placed = await (await call('/api/orders', {
+    method: 'POST',
+    body: JSON.stringify({ confirmation_id: preview.confirmation_id, pay_with: 'wallet' }),
+  }, token)).json();
+  assert.equal(placed.receipt.paid_with, 'twiggy_wallet');
+  // The history endpoint is what a reload reads, so the payment has to survive there.
+  const listed = await (await call('/api/orders', {}, token)).json();
+  const row = listed.orders.find((o) => o.order_id === placed.order.id);
+  assert.equal(row.paid_with, 'twiggy_wallet');
+  assert.equal(typeof row.wallet_balance_after, 'number');
+  assert.equal(row.wallet_balance_after, placed.receipt.wallet_balance_after);
+});

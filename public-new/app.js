@@ -454,6 +454,14 @@ async function signoutNow(){
 function ordersView(){
  return history.map(o=>`<button class="row" data-go="track" data-id="${o.id}"><span class="grow"><b>${esc(o.name)} · ${money(o.total)}</b><small>${o.id} · ${new Date(o.start).toLocaleString('en-IN')}</small><small>${o.lines.map(l=>l.qty+' × '+esc(l.name)).join(', ')}</small><b class="accent">${label(o)}</b></span>Track ${icon('next',16)}</button>`).join('')||blank('No orders yet','Orders you place will appear here.')
 }
+// The line under the order has to match where the order actually is: offering a
+// cancellation window on a delivered order is a promise the app cannot keep.
+function trackNote(step){
+ if(step<0)return 'This order was cancelled.';
+ if(step<2)return 'Cancellation is available until preparation starts.';
+ if(step<4)return 'The kitchen is on it. Cancellation closes once preparation starts.';
+ return 'Delivered. Hope it was good.';
+}
 function tracking(o){
  const {step,mins}=api.stage(o);
  const paidLine=o.paidWith==='twiggy_wallet'
@@ -470,7 +478,7 @@ function tracking(o){
   <div class="ridercard" id="ridercard"></div>
   <button class="jbtn" id="jplay" type="button">Watch the full journey</button>
  </div>
- <small>${esc(o.address)} · ${money(o.total)}</small><div class="note">Live from the kitchen. Cancellation is available until preparation starts.</div>`+([0,1].includes(step)?primary('cancel','Cancel order',o.id,'secondary'):'')
+ <small>${esc(o.address)} · ${money(o.total)}</small><div class="note">${trackNote(step)}</div>`+([0,1].includes(step)?primary('cancel','Cancel order',o.id,'secondary'):'')
 }
 const seen=Object.fromEntries(history.map(o=>[o.id,api.stage(o).step]));
 async function updateOrders(){

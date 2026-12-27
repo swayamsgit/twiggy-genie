@@ -929,6 +929,10 @@ export function listOrders(user) {
       eta_minutes: o.eta_minutes || null,
       estimated_delivery_at: o.estimated_delivery_at || null,
       items: o.items.map((i) => `${i.qty}x ${i.name}`),
+      // How it was paid has to survive a reload: a wallet-paid order still says so
+      // when it is reopened from history, not only on the screen that placed it.
+      paid_with: o.paid_with || null,
+      wallet_balance_after: o.wallet_balance_after == null ? null : o.wallet_balance_after,
     };
   });
 }
