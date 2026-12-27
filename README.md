@@ -235,6 +235,7 @@ instead of editing the basket, and "make it two" written as a word being ignored
 
 - 205 restaurants across 6 cities (Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune), all reachable through `GET /api/catalogue?city=all` and browsable in the UI under "Browse all kitchens". Every city carries at least two open kitchens in each of the twelve home-page categories, so a category sheet never opens on zero results.
 - 3,432 dishes, all searchable by name through `GET /api/dishes` and in the header search.
+- 205 kitchens and 3,432 dishes, a superset of the supplied dataset with every supplied restaurant and dish id served.
 - 8 cuisines, 7 allergen tags, 4 diet classes, 9 closed restaurants (adding one says it is closed, and checkout refuses it), price range ₹92 to ₹706, all used by the filters.
 - 40 intents: every one is run by the eval, none sampled.
 - 8 injected descriptions: all eight are detected by the sanitiser and returned clean; `GET /api/coverage` lists their restaurant ids.

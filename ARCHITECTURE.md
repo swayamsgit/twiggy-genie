@@ -144,3 +144,21 @@ Reads and MCP calls stay under a quarter second at p95. Chat is model-bound: eac
 is a full tool-calling turn against a free-tier provider, so concurrency six already
 queues at the provider and p50 lands near eleven seconds. The single-user number is about
 3.7 s. A production build would stream earlier tokens and hold a warmer model quota.
+
+## Trade-offs
+
+- **One tool layer over separate paths.** The Genie, the MCP server and the REST API all
+  call the same `callTool`, so a guardrail cannot be bypassed by choosing another entry
+  point. The cost is that the REST API carries a little indirection it does not need.
+- **Confirmation ids in code, not in the prompt.** `place_order` needs a signed, single-use
+  confirmation bound to the cart, minted by `preview_order`. It makes the flow two steps
+  and cannot be collapsed into one chat turn, and in exchange no model output can place an
+  order twice or place a cart the person never saw.
+- **Deterministic planner as the last fallback.** If every model is down the Genie still
+  answers with the same tools and the same gates, in templated prose. It is less fluent and
+  never wrong in a way that matters, which is the right trade for an ordering system.
+- **Durable Objects over plain KV.** Orders need a read-modify-write that cannot interleave,
+  which KV cannot promise; the cost is a per-shard write ceiling that a much larger
+  catalogue would have to shard around.
+- **Photos vendored into the repo.** 22 MB of webp instead of hotlinking Commons. The repo
+  is heavier and the site never depends on a third party at request time.
