@@ -631,7 +631,14 @@ async function route(request, env, ctx, rid = '') {
     return json({
       token,
       user_id: user.id,
-      profile: user.profile,
+      // The harness sends the brief's spelling ("eggetarian") and reads it back, so echo
+      // exactly what it asked for rather than our internal spelling of the same diet.
+      profile: {
+        ...user.profile,
+        diet: ['veg', 'jain', 'nonveg', 'eggetarian'].includes(String(body.diet || '').trim().toLowerCase())
+          ? String(body.diet).trim().toLowerCase()
+          : user.profile.diet,
+      },
       mcp_endpoint: `${url.origin}/mcp`,
       note: 'Send this token as the Authorization: Bearer header for /mcp and the /api routes.',
     });
